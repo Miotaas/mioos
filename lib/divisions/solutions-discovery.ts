@@ -11,8 +11,13 @@ export const discoveryFields=[
 ] as const;
 export type Notes=Record<(typeof discoveryFields)[number][0],string>;
 export type Proposal={finishedAt:string;stages:Stage[]};
+export type EngineeringOrder={
+  caseId:string;revision:number;approvedAt:string;owner:"Solutions · Engineering";
+  status:"waiting_for_engineering";scope:string;problem:string;success:string;
+  design:string;dependencies:string;acceptanceTests:string;
+};
 export type DiscoveryCase={
-  id:string;revision:number;notes:Notes;confirmed:boolean;updatedAt:string;proposal:Proposal|null;
+  id:string;revision:number;notes:Notes;confirmed:boolean;updatedAt:string;proposal:Proposal|null;order?:EngineeringOrder|null;
 };
 export const emptyNotes:Notes={label:"",source:"",problem:"",evidence:"",impact:"",success:"",questions:""};
 export const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -31,4 +36,15 @@ export function readyForReview(notes:Notes):boolean{
 }
 export function discoveryStory(notes:Notes):string{
   return discoveryFields.filter(([id])=>id!=="label"&&id!=="questions").map(([id,label])=>label+": "+notes[id]).join("\n");
+}
+
+
+export function makeEngineeringOrder(item:DiscoveryCase,scope:unknown,approvedAt:string):EngineeringOrder|null{
+  if(!item.confirmed||!readyForReview(item.notes)||!item.proposal||typeof scope!=="string"||scope.length>1000||scope.trim().length<15)return null;
+  const engineering=item.proposal.stages.find(stage=>stage.title==="Engineering")?.fields;
+  const delivery=item.proposal.stages.find(stage=>stage.title==="Delivery")?.fields;
+  if(!engineering?.Oplossing||!engineering.Werkwijze||!engineering.Afhankelijkheden||!delivery?.Acceptatietests)return null;
+  return {caseId:item.id,revision:item.revision,approvedAt,owner:"Solutions · Engineering",status:"waiting_for_engineering",scope:scope.trim(),
+    problem:item.notes.problem,success:item.notes.success,design:engineering.Oplossing+"\n"+engineering.Werkwijze,
+    dependencies:engineering.Afhankelijkheden,acceptanceTests:delivery.Acceptatietests};
 }

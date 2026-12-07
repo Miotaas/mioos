@@ -82,3 +82,13 @@ in het private environment-bestand. Publiceer poort 11434 niet. Alleen
 geanonimiseerde bevestigde casevelden gaan naar het lokale model; geen modeltools,
 providercredentials of outreach. De vaste interne demo staat apart van de
 klantcases en is geen productworkflow.
+
+### Van voorstel naar Engineering
+
+Een oprichter kan na beoordeling een kleine testopdracht klaarzetten. De
+opdracht bevat de goedgekeurde afbakening, het bevestigde klantdoel, het
+ontwerp, de afhankelijkheden en voorgestelde acceptatietests. Eén opdracht
+per caseversie; dubbele goedkeuring start geen tweede opdracht. Gewijzigde
+klantnotities maken het voorstel en de bouwopdracht ongeldig. De status
+`Wacht op Engineering` staat bij de case: er start geen werker, er wordt geen
+code uitgevoerd, geen zakelijke taak uitgezet en niets verstuurd of uitgerold.
