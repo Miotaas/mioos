@@ -26,9 +26,9 @@ const STATUS_LABEL: Record<string, string> = {
 
 const STATUS_COLOR: Record<string, string> = {
   discovered: "text-text-muted",
-  validating: "text-[#00D4FF]",
+  validating: "text-[#315843]",
   approved:   "text-accent-green",
-  testing:    "text-[#00D4FF]",
+  testing:    "text-[#315843]",
   live:       "text-accent-green",
   archived:   "text-text-ghost",
   rejected:   "text-accent-red",
@@ -58,7 +58,7 @@ function RevenueCard({
   label: string; value: string; sub: string; color: string;
 }) {
   return (
-    <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] p-5 md:p-6">
+    <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line p-5 md:p-6">
       <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-4 font-medium">{label}</p>
       <p className="text-[36px] md:text-[44px] font-bold font-mono leading-none mb-2" style={{ color }}>
         {value}
@@ -133,31 +133,31 @@ export function RevenueView() {
             label="Live Revenue"
             value={liveRev > 0 ? fmtEuro(liveRev) : "—"}
             sub={liveEntries.length > 0 ? `${liveEntries.length} active stream${liveEntries.length !== 1 ? "s" : ""}` : "No live revenue yet"}
-            color="#10b981"
+            color="#37654d"
           />
           <RevenueCard
             label="Pipeline Revenue"
             value={pipeline > 0 ? fmtEuro(pipeline) : "—"}
             sub="Building toward revenue"
-            color="#00D4FF"
+            color="#315843"
           />
           <RevenueCard
             label="Potential Revenue"
             value={potential > 0 ? fmtEuro(potential) : "—"}
             sub="Early stage, high upside"
-            color="#8b5cf6"
+            color="#475d4d"
           />
           <RevenueCard
             label="Active Sources"
             value={String(totalActive || activeOpp.length)}
             sub="Revenue streams tracked"
-            color="#f59e0b"
+            color="#86541f"
           />
         </div>
 
         {/* Revenue entries list */}
-        <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden mb-4">
-          <div className="px-6 py-5 border-b border-white/[0.04] flex items-center justify-between">
+        <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden mb-4">
+          <div className="px-6 py-5 border-b border-studio-line flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <TrendingUp className="w-4 h-4 text-accent-green" />
               <span className="text-[13px] font-semibold text-text-primary">
@@ -179,11 +179,11 @@ export function RevenueView() {
               <p className="text-[13px] text-text-muted">Loading…</p>
             </div>
           ) : !useLegacy ? (
-            <div className="divide-y divide-white/[0.03]">
+            <div className="divide-y divide-studio-line">
               {revenueEntries.filter(e => e.status === "active").map(entry => (
                 <div
                   key={entry.id}
-                  className="flex items-center gap-4 px-6 py-4 hover:bg-white/[0.015] transition-colors"
+                  className="flex items-center gap-4 px-6 py-4 hover:bg-studio-tone/5 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] text-text-primary font-medium leading-snug">{entry.title}</p>
@@ -203,7 +203,7 @@ export function RevenueView() {
                     <p className={cn(
                       "text-[13px] font-mono font-medium",
                       entry.revenueType === "live"     ? "text-accent-green" :
-                      entry.revenueType === "pipeline" ? "text-[#00D4FF]" :
+                      entry.revenueType === "pipeline" ? "text-[#315843]" :
                       "text-text-secondary"
                     )}>
                       {fmtEuro(entry.amount)}/mo
@@ -223,11 +223,11 @@ export function RevenueView() {
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.03]">
+            <div className="divide-y divide-studio-line">
               {activeOpp.slice(0, 12).map(opp => (
                 <div
                   key={opp.id}
-                  className="flex items-center gap-4 px-6 py-4 hover:bg-white/[0.015] transition-colors"
+                  className="flex items-center gap-4 px-6 py-4 hover:bg-studio-tone/5 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] text-text-primary font-medium leading-snug">{opp.title}</p>
@@ -257,12 +257,12 @@ export function RevenueView() {
 
         {/* Revenue Intelligence */}
         {intel && (intel.atRisk.length > 0 || intel.fastestPath || intel.byProject.length > 0) && (
-          <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden mb-4">
-            <div className="px-6 py-5 border-b border-white/[0.04] flex items-center gap-2.5">
+          <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden mb-4">
+            <div className="px-6 py-5 border-b border-studio-line flex items-center gap-2.5">
               <Zap className="w-4 h-4 text-accent-amber" />
               <span className="text-[13px] font-semibold text-text-primary">Revenue Intelligence</span>
             </div>
-            <div className="divide-y divide-white/[0.03]">
+            <div className="divide-y divide-studio-line">
 
               {/* Fastest path */}
               {intel.fastestPath && (
@@ -307,9 +307,9 @@ export function RevenueView() {
               {intel.forecast30d > 0 && (
                 <div className="px-6 py-4">
                   <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-2 flex items-center gap-1.5">
-                    <TrendingUp className="w-3 h-3 text-[#00D4FF]" /> 30-day revenue forecast
+                    <TrendingUp className="w-3 h-3 text-[#315843]" /> 30-day revenue forecast
                   </p>
-                  <p className="text-[22px] font-bold font-mono text-[#00D4FF]">{fmtEuro(intel.forecast30d)}</p>
+                  <p className="text-[22px] font-bold font-mono text-[#315843]">{fmtEuro(intel.forecast30d)}</p>
                   <p className="text-[11px] text-text-ghost mt-0.5">Live + 30% of weighted pipeline</p>
                 </div>
               )}
@@ -337,9 +337,9 @@ export function RevenueView() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <button
             onClick={() => setActiveView("prospects")}
-            className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-[#0d1220] border border-white/[0.04] hover:border-white/[0.08] transition-colors text-left"
+            className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-[#fdfbf5] border border-studio-line hover:border-studio-line transition-colors text-left"
           >
-            <Users2 className="w-4 h-4 text-[#00D4FF] flex-shrink-0" />
+            <Users2 className="w-4 h-4 text-[#315843] flex-shrink-0" />
             <div className="flex-1 min-w-0">
               <p className="text-[13px] text-text-primary font-medium">Prospects</p>
               <p className="text-[11px] text-text-muted">Qualified leads in your pipeline</p>
@@ -348,7 +348,7 @@ export function RevenueView() {
           </button>
           <button
             onClick={() => setActiveView("campaigns")}
-            className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-[#0d1220] border border-white/[0.04] hover:border-white/[0.08] transition-colors text-left"
+            className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-[#fdfbf5] border border-studio-line hover:border-studio-line transition-colors text-left"
           >
             <Megaphone className="w-4 h-4 text-accent-green flex-shrink-0" />
             <div className="flex-1 min-w-0">

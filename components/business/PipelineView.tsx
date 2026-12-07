@@ -22,7 +22,7 @@ interface Lead {
 }
 
 const PRIORITY_COLOR: Record<string, string> = {
-  low: "#10b981", medium: "#f59e0b", high: "#f97316", urgent: "#ef4444",
+  low: "#37654d", medium: "#86541f", high: "#8d402d", urgent: "#983e34",
 };
 
 const ACTIVE_STAGES = PIPELINE_STAGES.filter((s) => s.id !== "lost" && s.id !== "archived");
@@ -71,7 +71,7 @@ export function PipelineView() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-studio-line">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <GitBranch className="w-5 h-5 text-accent-purple" />
@@ -85,7 +85,7 @@ export function PipelineView() {
         </div>
         <button
           onClick={() => setShowArchived((v) => !v)}
-          className="text-xs text-text-muted hover:text-text-secondary px-3 py-1.5 rounded-lg border border-white/[0.06] hover:border-white/[0.12] transition-all"
+          className="text-xs text-text-muted hover:text-text-secondary px-3 py-1.5 rounded-lg border border-studio-line hover:border-studio-line transition-all"
         >
           {showArchived ? "Hide archived" : "Show archived"}
         </button>
@@ -100,9 +100,9 @@ export function PipelineView() {
             {stages.map((stage) => {
               const stageLeads = leads.filter((l) => l.status === stage.id);
               return (
-                <div key={stage.id} className="border border-white/[0.06] rounded-xl overflow-hidden">
+                <div key={stage.id} className="border border-studio-line rounded-xl overflow-hidden">
                   {/* Stage header */}
-                  <div className="flex items-center gap-3 px-4 py-3 bg-surface-2 border-b border-white/[0.04]">
+                  <div className="flex items-center gap-3 px-4 py-3 bg-surface-2 border-b border-studio-line">
                     <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: stage.color }} />
                     <span className="text-xs font-semibold text-text-secondary">{stage.label}</span>
                     <span className="text-[10px] text-text-ghost font-mono">{stageLeads.length}</span>
@@ -123,7 +123,7 @@ export function PipelineView() {
                             key={lead.id}
                             className={cn(
                               "p-3 rounded-xl border transition-all",
-                              overdue ? "border-accent-red/25 bg-accent-red/5" : "border-white/[0.04] bg-white/[0.01] hover:bg-white/[0.03]"
+                              overdue ? "border-accent-red/25 bg-accent-red/5" : "border-studio-line bg-studio-tone/5 hover:bg-studio-tone/5"
                             )}
                           >
                             <div className="flex items-start justify-between gap-3">
@@ -160,7 +160,7 @@ export function PipelineView() {
                                   value={lead.status}
                                   onChange={(e) => updateStatus(lead.id, e.target.value)}
                                   onClick={(e) => e.stopPropagation()}
-                                  className="text-[10px] bg-surface-3 border border-white/[0.08] rounded px-1.5 py-1 text-text-muted focus:outline-none focus:border-accent-purple/50 cursor-pointer"
+                                  className="text-[10px] bg-surface-3 border border-studio-line rounded px-1.5 py-1 text-text-muted focus:outline-none focus:border-accent-purple/50 cursor-pointer"
                                 >
                                   {LEAD_STATUSES.map((s) => (
                                     <option key={s} value={s}>{LEAD_STATUS_LABELS[s]}</option>

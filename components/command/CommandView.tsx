@@ -95,7 +95,7 @@ const STATUS_COLORS: Record<string, string> = {
   approved: "bg-accent-green",
   in_review: "bg-accent-amber",
   draft: "bg-text-ghost",
-  in_progress: "bg-[#00D4FF]",
+  in_progress: "bg-[#315843]",
 };
 
 export function CommandView() {
@@ -149,9 +149,9 @@ export function CommandView() {
         </div>
 
         {/* Brief */}
-        <div className="bg-[#0d1424] border border-white/[0.06] rounded-2xl p-6 mb-8">
+        <div className="bg-[#fdfbf5] border border-studio-line rounded-2xl p-6 mb-8">
           <div className="flex items-start gap-3">
-            <Zap className="w-4 h-4 text-[#00D4FF] mt-0.5 flex-shrink-0" />
+            <Zap className="w-4 h-4 text-[#315843] mt-0.5 flex-shrink-0" />
             <p className="text-[15px] text-text-secondary leading-relaxed">
               {brief}
             </p>
@@ -162,10 +162,10 @@ export function CommandView() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
           <button
             onClick={() => setActiveView("revenue")}
-            className="bg-[#0d1424] border border-white/[0.06] rounded-xl p-4 text-left hover:border-[#00D4FF]/20 transition-colors group"
+            className="bg-[#fdfbf5] border border-studio-line rounded-xl p-4 text-left hover:border-[#315843]/20 transition-colors group"
           >
             <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-1">Revenue</p>
-            <p className="text-xl font-bold text-text-primary group-hover:text-[#00D4FF] transition-colors">
+            <p className="text-xl font-bold text-text-primary group-hover:text-[#315843] transition-colors">
               {loading ? "—" : formatEur(revenue?.actual ?? 0)}
             </p>
             <p className="text-[11px] text-text-ghost mt-0.5">actual</p>
@@ -173,10 +173,10 @@ export function CommandView() {
 
           <button
             onClick={() => setActiveView("revenue")}
-            className="bg-[#0d1424] border border-white/[0.06] rounded-xl p-4 text-left hover:border-[#00D4FF]/20 transition-colors group"
+            className="bg-[#fdfbf5] border border-studio-line rounded-xl p-4 text-left hover:border-[#315843]/20 transition-colors group"
           >
             <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-1">Pipeline</p>
-            <p className="text-xl font-bold text-text-primary group-hover:text-[#00D4FF] transition-colors">
+            <p className="text-xl font-bold text-text-primary group-hover:text-[#315843] transition-colors">
               {loading ? "—" : formatEur(revenue?.pipeline ?? 0)}
             </p>
             <p className="text-[11px] text-text-ghost mt-0.5">in motion</p>
@@ -184,10 +184,10 @@ export function CommandView() {
 
           <button
             onClick={() => setActiveView("opportunities")}
-            className="bg-[#0d1424] border border-white/[0.06] rounded-xl p-4 text-left hover:border-[#00D4FF]/20 transition-colors group"
+            className="bg-[#fdfbf5] border border-studio-line rounded-xl p-4 text-left hover:border-[#315843]/20 transition-colors group"
           >
             <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-1">Opportunities</p>
-            <p className="text-xl font-bold text-text-primary group-hover:text-[#00D4FF] transition-colors">
+            <p className="text-xl font-bold text-text-primary group-hover:text-[#315843] transition-colors">
               {loading ? "—" : activeOpps}
             </p>
             <p className="text-[11px] text-text-ghost mt-0.5">active</p>
@@ -195,10 +195,10 @@ export function CommandView() {
 
           <button
             onClick={() => setActiveView("decisions")}
-            className="bg-[#0d1424] border border-white/[0.06] rounded-xl p-4 text-left hover:border-amber-400/20 transition-colors group"
+            className="bg-[#fdfbf5] border border-studio-line rounded-xl p-4 text-left hover:border-accent-amber/20 transition-colors group"
           >
             <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-1">Decisions</p>
-            <p className={`text-xl font-bold transition-colors ${pendingCount > 0 ? "text-amber-400 group-hover:text-amber-300" : "text-text-primary"}`}>
+            <p className={`text-xl font-bold transition-colors ${pendingCount > 0 ? "text-accent-amber group-hover:text-accent-amber" : "text-text-primary"}`}>
               {loading ? "—" : pendingCount}
             </p>
             <p className="text-[11px] text-text-ghost mt-0.5">pending</p>
@@ -214,12 +214,12 @@ export function CommandView() {
               </p>
               <button
                 onClick={() => setActiveView("opportunities")}
-                className="text-[11px] text-text-ghost hover:text-[#00D4FF] transition-colors flex items-center gap-1"
+                className="text-[11px] text-text-ghost hover:text-[#315843] transition-colors flex items-center gap-1"
               >
                 All opportunities <ArrowRight className="w-3 h-3" />
               </button>
             </div>
-            <div className="bg-[#0d1424] border border-white/[0.06] rounded-xl p-5">
+            <div className="bg-[#fdfbf5] border border-studio-line rounded-xl p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -227,8 +227,8 @@ export function CommandView() {
                       topOpp.score >= 8
                         ? "bg-accent-green/15 text-accent-green"
                         : topOpp.score >= 6
-                        ? "bg-amber-400/15 text-amber-400"
-                        : "bg-white/[0.06] text-text-muted"
+                        ? "bg-accent-amber/15 text-accent-amber"
+                        : "bg-studio-tone/5 text-text-muted"
                     }`}>
                       {topOpp.score}/10
                     </span>
@@ -263,12 +263,12 @@ export function CommandView() {
               </p>
               <button
                 onClick={() => setActiveView("workforce")}
-                className="text-[11px] text-text-ghost hover:text-[#00D4FF] transition-colors flex items-center gap-1"
+                className="text-[11px] text-text-ghost hover:text-[#315843] transition-colors flex items-center gap-1"
               >
                 View workforce <ArrowRight className="w-3 h-3" />
               </button>
             </div>
-            <div className="bg-[#0d1424] border border-white/[0.06] rounded-xl divide-y divide-white/[0.04]">
+            <div className="bg-[#fdfbf5] border border-studio-line rounded-xl divide-y divide-studio-line">
               {recentOutputs.map((o) => (
                 <div key={o.id} className="flex items-start gap-3 px-5 py-3.5">
                   <div className={`w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 ${STATUS_COLORS[o.status] ?? "bg-text-ghost"}`} />
@@ -302,7 +302,7 @@ export function CommandView() {
             </p>
             <button
               onClick={() => setActiveView("workforce")}
-              className="mt-4 text-[13px] text-[#00D4FF] hover:text-[#00D4FF]/80 transition-colors flex items-center gap-1 mx-auto"
+              className="mt-4 text-[13px] text-[#315843] hover:text-[#315843]/80 transition-colors flex items-center gap-1 mx-auto"
             >
               View Workforce <ArrowRight className="w-3.5 h-3.5" />
             </button>

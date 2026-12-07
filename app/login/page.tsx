@@ -42,7 +42,7 @@ export default function LoginPage() {
   }
 
   const inputCls =
-    "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
+    "w-full text-sm bg-surface-3 border border-studio-line rounded-xl px-4 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
 
   return (
     <div className="h-full flex items-center justify-center p-4 bg-void">
@@ -54,13 +54,13 @@ export default function LoginPage() {
             <Brain className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-text-primary leading-none">MioOS</h1>
+            <h1 className="studio-title text-3xl text-text-primary leading-none">MioOS</h1>
             <p className="text-[11px] text-text-muted mt-0.5">Business Operating System</p>
           </div>
         </div>
 
         {/* Card */}
-        <div className="bg-surface-1 border border-white/[0.08] rounded-2xl p-6 shadow-2xl">
+        <div className="bg-surface-1 border border-studio-line rounded-xl p-6 shadow-card">
           <p className="text-sm font-semibold text-text-primary mb-1">Sign in</p>
           <p className="text-xs text-text-muted mb-5">Private access — owner only</p>
 

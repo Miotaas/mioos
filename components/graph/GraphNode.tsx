@@ -39,8 +39,8 @@ export const GraphNode = memo(function GraphNode({ data }: NodeProps) {
   // Safe fallbacks — node data may come from old SQLite records
   const safeType = node?.type || "project";
   const safeStatus = node?.status || "inbox";
-  const color = node?.color || NODE_COLORS[safeType] || "#6366f1";
-  const statusColor = STATUS_COLORS[safeStatus] || "#94a3b8";
+  const color = node?.color || NODE_COLORS[safeType] || "#315843";
+  const statusColor = STATUS_COLORS[safeStatus] || "#535f54";
   const IconComp = ICON_MAP[node?.icon || ""] || FolderOpen;
   const label = node?.label?.trim() || "Untitled";
 
@@ -53,12 +53,12 @@ export const GraphNode = memo(function GraphNode({ data }: NodeProps) {
       <Handle
         type="target"
         position={Position.Left}
-        style={{ background: color, border: "2px solid rgba(255,255,255,0.2)", width: 10, height: 10 }}
+        style={{ background: color, border: "2px solid rgba(65,84,66,0.2)", width: 10, height: 10 }}
       />
       <Handle
         type="source"
         position={Position.Right}
-        style={{ background: color, border: "2px solid rgba(255,255,255,0.2)", width: 10, height: 10 }}
+        style={{ background: color, border: "2px solid rgba(65,84,66,0.2)", width: 10, height: 10 }}
       />
 
       {/* Glow */}
@@ -71,9 +71,9 @@ export const GraphNode = memo(function GraphNode({ data }: NodeProps) {
       <div
         className="rounded-xl border p-3 transition-all duration-200 group-hover:scale-[1.02]"
         style={{
-          background: `linear-gradient(135deg, rgba(18,18,28,0.95) 0%, rgba(${hexToRgb(color)},0.08) 100%)`,
+          background: `linear-gradient(135deg, rgba(253,251,245,0.95) 0%, rgba(${hexToRgb(color)},0.08) 100%)`,
           borderColor: `${color}30`,
-          boxShadow: `0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04)`,
+          boxShadow: `0 4px 24px rgba(34,46,38,0.16), inset 0 1px 0 rgba(65,84,66,0.04)`,
         }}
       >
         {/* Top row: icon + type */}

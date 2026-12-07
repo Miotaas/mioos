@@ -7,17 +7,17 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const NODE_COLORS: Record<NodeType, string> = {
-  project: "#6366f1",
-  idea: "#ec4899",
-  task: "#3b82f6",
-  goal: "#10b981",
-  note: "#f59e0b",
-  person: "#8b5cf6",
-  workflow: "#06b6d4",
-  decision: "#ef4444",
-  problem: "#f97316",
+  project: "#315843",
+  idea: "#795064",
+  task: "#315843",
+  goal: "#37654d",
+  note: "#86541f",
+  person: "#475d4d",
+  workflow: "#315843",
+  decision: "#983e34",
+  problem: "#8d402d",
   roadmap: "#14b8a6",
-  system: "#6366f1",
+  system: "#315843",
 };
 
 export const NODE_ICONS: Record<NodeType, string> = {
@@ -35,33 +35,33 @@ export const NODE_ICONS: Record<NodeType, string> = {
 };
 
 export const STATUS_COLORS: Record<NodeStatus, string> = {
-  inbox: "#94a3b8",
-  active: "#10b981",
-  blocked: "#ef4444",
-  done: "#6366f1",
-  archived: "#475569",
+  inbox: "#535f54",
+  active: "#37654d",
+  blocked: "#983e34",
+  done: "#315843",
+  archived: "#5a665b",
 };
 
 export const PRIORITY_COLORS: Record<Priority, string> = {
-  low: "#94a3b8",
-  medium: "#f59e0b",
-  high: "#f97316",
-  urgent: "#ef4444",
+  low: "#535f54",
+  medium: "#86541f",
+  high: "#8d402d",
+  urgent: "#983e34",
 };
 
 export const TASK_STATUS_COLORS: Record<TaskStatus, string> = {
-  todo: "#94a3b8",
-  in_progress: "#3b82f6",
-  blocked: "#ef4444",
-  done: "#10b981",
-  cancelled: "#475569",
+  todo: "#535f54",
+  in_progress: "#315843",
+  blocked: "#983e34",
+  done: "#37654d",
+  cancelled: "#5a665b",
 };
 
 export const GOAL_STATUS_COLORS: Record<GoalStatus, string> = {
-  active: "#10b981",
-  achieved: "#6366f1",
-  abandoned: "#475569",
-  paused: "#f59e0b",
+  active: "#37654d",
+  achieved: "#315843",
+  abandoned: "#5a665b",
+  paused: "#86541f",
 };
 
 export function formatDate(date: string | Date | null | undefined): string {

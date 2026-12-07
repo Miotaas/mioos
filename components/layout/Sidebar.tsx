@@ -21,28 +21,28 @@ const navGroups: {
   {
     label: "",
     items: [
-      { id: "today",  label: "Start",  icon: Sun,   accentColor: "#F59E0B" },
-      { id: "company", label: "Bedrijf", icon: Building2, accentColor: "#00D4FF" },
-      { id: "decide", label: "Decide", icon: Scale, accentColor: "#EF4444" },
+      { id: "today",  label: "Start",  icon: Sun,   accentColor: "#315843" },
+      { id: "company", label: "Bedrijf", icon: Building2, accentColor: "#315843" },
+      { id: "decide", label: "Besluiten", icon: Scale, accentColor: "#315843" },
     ],
   },
   {
     label: "Workforce",
     items: [
-      { id: "workforce", label: "Workforce", icon: Users2,    accentColor: "#00D4FF" },
-      { id: "projects",  label: "Projects",  icon: Briefcase, accentColor: "#6366f1" },
+      { id: "workforce", label: "Teams", icon: Users2,    accentColor: "#315843" },
+      { id: "projects",  label: "Projecten",  icon: Briefcase, accentColor: "#315843" },
     ],
   },
   {
     label: "Personal",
     items: [
-      { id: "life", label: "Life", icon: Calendar, accentColor: "#8B5CF6" },
+      { id: "life", label: "Privé", icon: Calendar, accentColor: "#315843" },
     ],
   },
   {
     label: "System",
     items: [
-      { id: "settings", label: "Settings", icon: Settings, accentColor: "#6b7280" },
+      { id: "settings", label: "Instellingen", icon: Settings, accentColor: "#315843" },
     ],
   },
 ];
@@ -53,24 +53,24 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "flex flex-col h-full border-r border-white/[0.05] bg-[#0a0f1e] transition-all duration-300 relative z-20",
+        "flex flex-col h-full border-r border-studio-line bg-surface-1 transition-all duration-300 relative z-20",
         sidebarCollapsed ? "w-[60px]" : "w-52"
       )}
     >
       {/* Logo */}
       <div className={cn(
-        "flex items-center gap-3 px-4 py-5 border-b border-white/[0.05]",
+        "flex items-center gap-3 px-4 py-5 border-b border-studio-line",
         sidebarCollapsed && "justify-center px-0"
       )}>
         <div className="relative flex-shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00D4FF]/20 to-[#00D4FF]/5 border border-[#00D4FF]/20 flex items-center justify-center">
-            <Brain className="w-4 h-4 text-[#00D4FF]" />
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#315843]/20 to-[#315843]/5 border border-[#315843]/20 flex items-center justify-center">
+            <Brain className="w-4 h-4 text-[#315843]" />
           </div>
         </div>
         {!sidebarCollapsed && (
           <div>
-            <h1 className="text-[13px] font-semibold text-text-primary tracking-wide leading-none">MioOS</h1>
-            <p className="text-[10px] text-text-ghost mt-0.5">AI Command Center</p>
+            <p className="font-serif text-lg leading-none text-text-primary">MioOS</p>
+            <p className="text-[10px] text-text-ghost mt-0.5">Werkruimte</p>
           </div>
         )}
       </div>
@@ -102,7 +102,7 @@ export function Sidebar() {
                       sidebarCollapsed && "justify-center px-0",
                       active
                         ? "border-transparent"
-                        : "text-text-muted hover:text-text-secondary hover:bg-white/[0.03] border-transparent"
+                        : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5 border-transparent"
                     )}
                   >
                     <Icon
@@ -137,17 +137,17 @@ export function Sidebar() {
             "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-all duration-100 group border",
             sidebarCollapsed && "justify-center px-0",
             aiPanelOpen
-              ? "bg-[#00D4FF]/10 text-[#00D4FF] border-[#00D4FF]/15"
-              : "text-text-muted hover:text-text-secondary hover:bg-white/[0.03] border-transparent"
+              ? "bg-[#315843]/10 text-[#315843] border-[#315843]/15"
+              : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5 border-transparent"
           )}
         >
-          <Sparkles className={cn("w-[15px] h-[15px] flex-shrink-0", aiPanelOpen && "text-[#00D4FF]")} />
+          <Sparkles className={cn("w-[15px] h-[15px] flex-shrink-0", aiPanelOpen && "text-[#315843]")} />
           {!sidebarCollapsed && <span className="font-medium">AI</span>}
         </button>
       </div>
 
       {/* Logout */}
-      <div className="px-2 pb-4 pt-1 border-t border-white/[0.05] mt-1 space-y-0.5">
+      <div className="px-2 pb-4 pt-1 border-t border-studio-line mt-1 space-y-0.5">
         <button
           onClick={logout}
           title={sidebarCollapsed ? "Sign out" : undefined}
@@ -164,7 +164,7 @@ export function Sidebar() {
       {/* Collapse toggle */}
       <button
         onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-        className="absolute -right-3 top-[76px] w-6 h-6 rounded-full bg-[#0a0f1e] border border-white/[0.08] flex items-center justify-center text-text-ghost hover:text-text-muted transition-colors z-30"
+        className="absolute -right-3 top-[76px] w-6 h-6 rounded-full bg-surface-1 border border-studio-line flex items-center justify-center text-text-ghost hover:text-text-muted transition-colors z-30"
       >
         {sidebarCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
       </button>

@@ -63,10 +63,10 @@ function hasContent(out: BriefingOutput): boolean {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  completed: "#10b981",
-  running:   "#06b6d4",
-  pending:   "#f59e0b",
-  failed:    "#ef4444",
+  completed: "#37654d",
+  running:   "#315843",
+  pending:   "#86541f",
+  failed:    "#983e34",
 };
 
 // ── main component ────────────────────────────────────────────────
@@ -132,7 +132,7 @@ export function StrategicBriefingView() {
 
   const current = briefings[currentIndex] ?? null;
   const parsed = current ? parseBriefingOutput(current.output) : null;
-  const statusColor = current ? (STATUS_COLOR[current.status] ?? "#94a3b8") : "#94a3b8";
+  const statusColor = current ? (STATUS_COLOR[current.status] ?? "#535f54") : "#535f54";
 
   return (
     <div className="h-full overflow-y-auto bg-void">
@@ -158,7 +158,7 @@ export function StrategicBriefingView() {
             <button
               onClick={load}
               disabled={loading}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-2 border border-white/[0.08] text-text-muted hover:text-text-secondary text-xs transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-2 border border-studio-line text-text-muted hover:text-text-secondary text-xs transition-all disabled:opacity-50"
             >
               <RefreshCw className={cn("w-3.5 h-3.5", loading && "animate-spin")} />
               Refresh
@@ -182,7 +182,7 @@ export function StrategicBriefingView() {
 
         {/* ── Empty state ──────────────────────────────────────── */}
         {!loading && briefings.length === 0 && (
-          <div className="rounded-xl border border-white/[0.06] bg-surface-1 py-16 flex flex-col items-center text-center px-6">
+          <div className="rounded-xl border border-studio-line bg-surface-1 py-16 flex flex-col items-center text-center px-6">
             <div className="w-14 h-14 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center mb-4">
               <FileBarChart className="w-7 h-7 text-accent-cyan opacity-60" />
             </div>
@@ -215,7 +215,7 @@ export function StrategicBriefingView() {
           <div className="space-y-4">
 
             {/* Meta + navigation bar */}
-            <div className="rounded-xl border border-white/[0.06] bg-surface-1 px-5 py-4 flex items-center justify-between gap-4">
+            <div className="rounded-xl border border-studio-line bg-surface-1 px-5 py-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center flex-shrink-0">
                   <FileBarChart className="w-4 h-4 text-accent-cyan" />
@@ -240,7 +240,7 @@ export function StrategicBriefingView() {
                 <button
                   onClick={() => setCurrentIndex(i => Math.min(briefings.length - 1, i + 1))}
                   disabled={currentIndex >= briefings.length - 1}
-                  className="p-3 md:p-2 rounded-lg bg-surface-2 border border-white/[0.06] text-text-muted hover:text-text-secondary disabled:opacity-25 disabled:cursor-not-allowed transition-all"
+                  className="p-3 md:p-2 rounded-lg bg-surface-2 border border-studio-line text-text-muted hover:text-text-secondary disabled:opacity-25 disabled:cursor-not-allowed transition-all"
                   title="Older briefing"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export function StrategicBriefingView() {
                 <button
                   onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
                   disabled={currentIndex <= 0}
-                  className="p-3 md:p-2 rounded-lg bg-surface-2 border border-white/[0.06] text-text-muted hover:text-text-secondary disabled:opacity-25 disabled:cursor-not-allowed transition-all"
+                  className="p-3 md:p-2 rounded-lg bg-surface-2 border border-studio-line text-text-muted hover:text-text-secondary disabled:opacity-25 disabled:cursor-not-allowed transition-all"
                   title="Newer briefing"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -414,19 +414,19 @@ export function StrategicBriefingView() {
 
             {/* Briefing history */}
             {briefings.length > 1 && (
-              <div className="rounded-xl border border-white/[0.06] bg-surface-1 overflow-hidden">
-                <div className="px-4 pt-3.5 pb-3 border-b border-white/[0.04]">
+              <div className="rounded-xl border border-studio-line bg-surface-1 overflow-hidden">
+                <div className="px-4 pt-3.5 pb-3 border-b border-studio-line">
                   <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-widest">
                     Briefing History
                   </span>
                 </div>
-                <div className="divide-y divide-white/[0.03]">
+                <div className="divide-y divide-studio-line">
                   {briefings.map((b, i) => (
                     <button
                       key={b.id}
                       onClick={() => setCurrentIndex(i)}
                       className={cn(
-                        "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.02]",
+                        "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-studio-tone/5",
                         i === currentIndex && "bg-accent-cyan/[0.04]"
                       )}
                     >
@@ -469,8 +469,8 @@ function BriefingSection({ icon, title, children }: {
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-surface-1 overflow-hidden">
-      <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-3 border-b border-white/[0.04]">
+    <div className="rounded-xl border border-studio-line bg-surface-1 overflow-hidden">
+      <div className="flex items-center gap-2.5 px-4 pt-3.5 pb-3 border-b border-studio-line">
         {icon}
         <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-widest">
           {title}

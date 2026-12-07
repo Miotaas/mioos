@@ -12,20 +12,20 @@ import {
 
 // ── color maps ───────────────────────────────────────────────
 const HEALTH_CFG = {
-  healthy: { label: "Healthy",  color: "#10b981", bg: "#10b98115", border: "#10b98125", dot: "bg-accent-green" },
-  warning: { label: "Warning",  color: "#f59e0b", bg: "#f59e0b15", border: "#f59e0b25", dot: "bg-accent-amber" },
-  offline: { label: "Offline",  color: "#ef4444", bg: "#ef444415", border: "#ef444425", dot: "bg-accent-red"   },
+  healthy: { label: "Healthy",  color: "#37654d", bg: "#37654d15", border: "#37654d25", dot: "bg-accent-green" },
+  warning: { label: "Warning",  color: "#86541f", bg: "#86541f15", border: "#86541f25", dot: "bg-accent-amber" },
+  offline: { label: "Offline",  color: "#983e34", bg: "#983e3415", border: "#983e3425", dot: "bg-accent-red"   },
 } as const;
 
 const PRESSURE_CFG = {
-  low:    { label: "Low",    color: "#475569", bg: "#47556920" },
-  medium: { label: "Medium", color: "#f59e0b", bg: "#f59e0b18" },
-  high:   { label: "High",   color: "#ef4444", bg: "#ef444418" },
+  low:    { label: "Low",    color: "#5a665b", bg: "#5a665b20" },
+  medium: { label: "Medium", color: "#86541f", bg: "#86541f18" },
+  high:   { label: "High",   color: "#983e34", bg: "#983e3418" },
 } as const;
 
 const TYPE_COLOR: Record<string, string> = {
-  strategy: "#6366f1", research: "#8b5cf6", lead_generation: "#3b82f6",
-  outreach: "#06b6d4", project_management: "#10b981", custom: "#475569",
+  strategy: "#315843", research: "#475d4d", lead_generation: "#315843",
+  outreach: "#315843", project_management: "#37654d", custom: "#5a665b",
 };
 
 // ── helpers ──────────────────────────────────────────────────
@@ -53,10 +53,10 @@ function ScoreRing({ value, size = 72 }: { value: number; size?: number }) {
   const r      = (size - 8) / 2;
   const circ   = 2 * Math.PI * r;
   const offset = circ * (1 - value / 100);
-  const color  = value >= 70 ? "#10b981" : value >= 45 ? "#f59e0b" : "#ef4444";
+  const color  = value >= 70 ? "#37654d" : value >= 45 ? "#86541f" : "#983e34";
   return (
     <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }} aria-hidden>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="5" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(65,84,66,0.05)" strokeWidth="5" />
       <circle
         cx={size / 2} cy={size / 2} r={r} fill="none"
         stroke={color} strokeWidth="5"
@@ -85,7 +85,7 @@ function SummaryCard({
 function RateBar({ value, color }: { value: number; color: string }) {
   return (
     <div className="flex items-center gap-2 mt-1">
-      <div className="flex-1 h-1 rounded-full bg-white/[0.05] overflow-hidden">
+      <div className="flex-1 h-1 rounded-full bg-studio-tone/5 overflow-hidden">
         <div className="h-full rounded-full transition-all" style={{ width: `${value}%`, backgroundColor: color }} />
       </div>
       <span className="text-[10px] font-mono tabular-nums" style={{ color }}>{value}%</span>
@@ -96,11 +96,11 @@ function RateBar({ value, color }: { value: number; color: string }) {
 function AgentCard({ record, onDetail }: { record: AgentHealthRecord; onDetail: () => void }) {
   const hCfg   = HEALTH_CFG[record.healthStatus];
   const pCfg   = PRESSURE_CFG[record.approvalPressure];
-  const tColor = TYPE_COLOR[record.agentType] ?? "#475569";
+  const tColor = TYPE_COLOR[record.agentType] ?? "#5a665b";
 
   return (
     <div
-      className="rounded-xl border bg-surface-1 p-4 flex flex-col gap-3 hover:border-white/[0.1] transition-all cursor-pointer group"
+      className="rounded-xl border bg-surface-1 p-4 flex flex-col gap-3 hover:border-studio-line transition-all cursor-pointer group"
       style={{ borderColor: hCfg.border }}
       onClick={onDetail}
       role="button"
@@ -111,7 +111,7 @@ function AgentCard({ record, onDetail }: { record: AgentHealthRecord; onDetail: 
       <div className="flex items-start gap-2.5">
         <div className={cn("w-2 h-2 rounded-full flex-shrink-0 mt-1.5", hCfg.dot)} />
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-semibold text-text-primary truncate group-hover:text-white transition-colors">{record.name}</p>
+          <p className="text-xs font-semibold text-text-primary truncate group-hover:text-accent-cyan transition-colors">{record.name}</p>
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
             <span className="text-[9px] px-1.5 py-0.5 rounded font-medium capitalize" style={{ color: tColor, background: `${tColor}18` }}>
               {record.agentType.replace("_", " ")}
@@ -135,7 +135,7 @@ function AgentCard({ record, onDetail }: { record: AgentHealthRecord; onDetail: 
           <span className="text-[10px] font-mono text-accent-green tabular-nums">{record.successRate}%</span>
         </div>
         {record.totalRuns > 0 && (
-          <RateBar value={record.successRate} color="#10b981" />
+          <RateBar value={record.successRate} color="#37654d" />
         )}
         <div className="flex items-center justify-between">
           <span className="text-[10px] text-text-muted">Total runs</span>
@@ -144,7 +144,7 @@ function AgentCard({ record, onDetail }: { record: AgentHealthRecord; onDetail: 
       </div>
 
       {/* Bottom row: approval pressure + counts */}
-      <div className="flex items-center justify-between pt-1 border-t border-white/[0.04]">
+      <div className="flex items-center justify-between pt-1 border-t border-studio-line">
         <div className="flex items-center gap-2">
           <span className="text-[9px] px-1.5 py-0.5 rounded font-medium" style={{ color: pCfg.color, background: pCfg.bg }}>
             {pCfg.label} pressure
@@ -190,10 +190,10 @@ export function AgentFleetView() {
   useEffect(() => { load(); }, []);
 
   const filtered = agents.filter(a => filter === "all" || a.healthStatus === filter);
-  const scoreColor = !summary ? "#475569"
-    : summary.fleetHealthScore >= 70 ? "#10b981"
-    : summary.fleetHealthScore >= 45 ? "#f59e0b"
-    : "#ef4444";
+  const scoreColor = !summary ? "#5a665b"
+    : summary.fleetHealthScore >= 70 ? "#37654d"
+    : summary.fleetHealthScore >= 45 ? "#86541f"
+    : "#983e34";
 
   return (
     <div className="h-full overflow-y-auto bg-void">
@@ -219,7 +219,7 @@ export function AgentFleetView() {
           </div>
           <button
             onClick={load}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-text-muted hover:text-text-secondary text-xs transition-all flex-shrink-0"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-studio-tone/5 border border-studio-line text-text-muted hover:text-text-secondary text-xs transition-all flex-shrink-0"
           >
             <RefreshCw className={cn("w-3.5 h-3.5", loading && "animate-spin")} />
             Refresh
@@ -230,7 +230,7 @@ export function AgentFleetView() {
         {summary && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Fleet Health Score */}
-            <div className="rounded-xl border border-white/[0.06] bg-surface-1 p-4 flex items-center gap-4">
+            <div className="rounded-xl border border-studio-line bg-surface-1 p-4 flex items-center gap-4">
               <div className="relative flex-shrink-0">
                 <ScoreRing value={summary.fleetHealthScore} size={64} />
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -252,23 +252,23 @@ export function AgentFleetView() {
             <SummaryCard
               label="Healthy"
               value={summary.healthy}
-              color="#10b981"
-              bg="#10b98110"
-              border="#10b98125"
+              color="#37654d"
+              bg="#37654d10"
+              border="#37654d25"
             />
             <SummaryCard
               label="Warning"
               value={summary.warning}
-              color="#f59e0b"
-              bg="#f59e0b10"
-              border="#f59e0b25"
+              color="#86541f"
+              bg="#86541f10"
+              border="#86541f25"
             />
             <SummaryCard
               label="Offline"
               value={summary.offline}
-              color="#ef4444"
-              bg="#ef444410"
-              border="#ef444425"
+              color="#983e34"
+              bg="#983e3410"
+              border="#983e3425"
             />
           </div>
         )}
@@ -287,8 +287,8 @@ export function AgentFleetView() {
                   className={cn(
                     "text-xs px-2.5 py-1.5 rounded-lg border capitalize transition-all",
                     filter === f
-                      ? "border-white/[0.12] text-text-primary bg-white/[0.05]"
-                      : "border-white/[0.04] text-text-muted hover:text-text-secondary",
+                      ? "border-studio-line text-text-primary bg-studio-tone/5"
+                      : "border-studio-line text-text-muted hover:text-text-secondary",
                   )}
                   style={filter === f && cfg ? { borderColor: `${cfg.color}40`, color: cfg.color } : {}}
                 >
@@ -339,7 +339,7 @@ export function AgentFleetView() {
 
         {/* Legend */}
         {!loading && agents.length > 0 && (
-          <div className="flex items-start gap-6 px-4 py-3.5 rounded-xl bg-surface-1 border border-white/[0.06]">
+          <div className="flex items-start gap-6 px-4 py-3.5 rounded-xl bg-surface-1 border border-studio-line">
             <p className="text-[10px] font-semibold text-text-muted uppercase tracking-wider flex-shrink-0 mt-0.5">Legend</p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-2 flex-1">
               {(["healthy", "warning", "offline"] as const).map((h) => {

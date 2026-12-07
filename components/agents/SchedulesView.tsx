@@ -33,7 +33,7 @@ interface ScheduleForm {
 
 const DEFAULT_FORM: ScheduleForm = { agentId: "", enabled: true, frequency: "daily", timeOfDay: "08:00" };
 
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
 
 export function SchedulesView() {
   const { showToast } = useAppStore();
@@ -140,7 +140,7 @@ export function SchedulesView() {
         {triggered !== null && (
           <div className={cn(
             "flex items-center gap-2 px-4 py-3 rounded-xl border text-sm",
-            triggered > 0 ? "bg-accent-green/5 border-accent-green/20 text-accent-green" : "bg-surface-2 border-white/[0.06] text-text-muted",
+            triggered > 0 ? "bg-accent-green/5 border-accent-green/20 text-accent-green" : "bg-surface-2 border-studio-line text-text-muted",
           )}>
             {triggered > 0 ? <Play className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
             {triggered > 0 ? `${triggered} scheduled run${triggered !== 1 ? "s" : ""} triggered.` : "No runs were due."}
@@ -159,7 +159,7 @@ export function SchedulesView() {
                     key={s.id}
                     className={cn(
                       "rounded-xl border bg-surface-1 px-4 py-3.5 flex items-center gap-4",
-                      overdue ? "border-accent-amber/20" : "border-white/[0.06]",
+                      overdue ? "border-accent-amber/20" : "border-studio-line",
                     )}
                   >
                     <div className="flex-shrink-0">
@@ -188,7 +188,7 @@ export function SchedulesView() {
                     </div>
                     <button
                       onClick={() => openSchedule(s.agentId)}
-                      className="flex-shrink-0 text-[10px] px-2.5 py-1.5 rounded-lg bg-surface-3 border border-white/[0.08] text-text-muted hover:text-text-primary hover:border-accent-cyan/30 transition-all"
+                      className="flex-shrink-0 text-[10px] px-2.5 py-1.5 rounded-lg bg-surface-3 border border-studio-line text-text-muted hover:text-text-primary hover:border-accent-cyan/30 transition-all"
                     >
                       Edit
                     </button>
@@ -205,7 +205,7 @@ export function SchedulesView() {
             <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-3">Agents Without a Schedule</p>
             <div className="space-y-2">
               {unscheduledAgents.map((a) => (
-                <div key={a.id} className="rounded-xl border border-white/[0.04] bg-surface-1 px-4 py-3.5 flex items-center gap-4">
+                <div key={a.id} className="rounded-xl border border-studio-line bg-surface-1 px-4 py-3.5 flex items-center gap-4">
                   <div className="w-2 h-2 rounded-full bg-text-ghost flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-text-primary truncate">{a.name}</p>
@@ -232,7 +232,7 @@ export function SchedulesView() {
         )}
 
         {/* Scheduler info */}
-        <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-surface-2 border border-white/[0.06]">
+        <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-surface-2 border border-studio-line">
           <AlertCircle className="w-3.5 h-3.5 text-text-muted flex-shrink-0 mt-0.5" />
           <p className="text-[11px] text-text-muted leading-relaxed">
             <span className="text-text-secondary font-medium">Internal scheduler.</span> No external cron service required.
@@ -246,7 +246,7 @@ export function SchedulesView() {
       {/* Schedule Edit Modal */}
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={`Schedule — ${editingAgent?.name ?? "Agent"}`}>
         <div className="space-y-4">
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-3 border border-white/[0.06]">
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-3 border border-studio-line">
             <input type="checkbox" id="schedEnabled" checked={form.enabled}
               onChange={(e) => setForm((f) => ({ ...f, enabled: e.target.checked }))}
               className="w-3.5 h-3.5 rounded accent-cyan-500" />

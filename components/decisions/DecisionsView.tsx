@@ -53,11 +53,11 @@ function decisionTypeLabel(type: string): string {
 }
 
 const CATEGORY_CONFIG: Record<DecisionCategory, { color: string; Icon: React.ComponentType<{ className?: string }> }> = {
-  "Financial":        { color: "#22C55E", Icon: DollarSign },
-  "External Contact": { color: "#F59E0B", Icon: Users },
-  "High Risk":        { color: "#EF4444", Icon: AlertTriangle },
-  "Strategic":        { color: "#6366f1", Icon: Target },
-  "Content":          { color: "#00D4FF", Icon: CheckCircle2 },
+  "Financial":        { color: "#37654d", Icon: DollarSign },
+  "External Contact": { color: "#86541f", Icon: Users },
+  "High Risk":        { color: "#983e34", Icon: AlertTriangle },
+  "Strategic":        { color: "#315843", Icon: Target },
+  "Content":          { color: "#315843", Icon: CheckCircle2 },
 };
 
 // ── Types ──────────────────────────────────────────────────────────────
@@ -88,9 +88,9 @@ const DRAFT_TYPE_LABELS: Record<DraftType, string> = {
 };
 
 const URGENCY_BAR: Record<UrgencyLevel, string> = {
-  red:   "bg-[#EF4444]",
-  amber: "bg-[#F59E0B]",
-  cyan:  "bg-[#00D4FF]",
+  red:   "bg-[#983e34]",
+  amber: "bg-[#86541f]",
+  cyan:  "bg-[#315843]",
 };
 
 function fmtTime(iso: string): string {
@@ -227,23 +227,23 @@ export function DecisionsView() {
       <div className={cn(
         "flex flex-col overflow-hidden transition-all duration-200",
         selected
-          ? "hidden md:flex md:w-[360px] md:flex-shrink-0 border-r border-white/[0.05]"
+          ? "hidden md:flex md:w-[360px] md:flex-shrink-0 border-r border-studio-line"
           : "flex-1"
       )}>
         {/* Header */}
-        <div className="px-6 pt-7 pb-4 border-b border-white/[0.05] flex-shrink-0">
+        <div className="px-6 pt-7 pb-4 border-b border-studio-line flex-shrink-0">
           <div className="flex items-center gap-3 mb-1">
             <h1 className="text-[26px] font-semibold text-text-primary tracking-tight leading-tight flex-1">
               Decide
             </h1>
             <div className="flex items-center gap-1.5">
               {urgentCount > 0 && (
-                <span className="text-[10px] font-bold text-[#EF4444] bg-[#EF4444]/10 border border-[#EF4444]/20 px-2 py-0.5 rounded-lg">
+                <span className="text-[10px] font-bold text-[#983e34] bg-[#983e34]/10 border border-[#983e34]/20 px-2 py-0.5 rounded-lg">
                   {urgentCount} urgent
                 </span>
               )}
               {items.length > 0 && (
-                <span className="text-[10px] text-text-muted bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-lg">
+                <span className="text-[10px] text-text-muted bg-studio-tone/5 border border-studio-line px-2 py-0.5 rounded-lg">
                   {items.length}
                 </span>
               )}
@@ -256,7 +256,7 @@ export function DecisionsView() {
 
         {/* Filter bar */}
         {items.length > 0 && (
-          <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-white/[0.04] overflow-x-auto flex-shrink-0">
+          <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-studio-line overflow-x-auto flex-shrink-0">
             {(["all", "red", "amber", "Financial", "External Contact"] as FilterMode[]).map(f => {
               const count =
                 f === "all"              ? items.length :
@@ -276,10 +276,10 @@ export function DecisionsView() {
                   className={cn(
                     "text-[10px] px-2.5 py-1 rounded-lg whitespace-nowrap transition-all font-medium",
                     filter === f
-                      ? f === "red"   ? "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/25" :
-                        f === "amber" ? "bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/25" :
-                        "bg-white/[0.07] text-text-secondary border border-white/[0.1]"
-                      : "text-text-ghost hover:text-text-muted hover:bg-white/[0.03]"
+                      ? f === "red"   ? "bg-[#983e34]/15 text-[#983e34] border border-[#983e34]/25" :
+                        f === "amber" ? "bg-[#86541f]/15 text-[#86541f] border border-[#86541f]/25" :
+                        "bg-studio-tone/5 text-text-secondary border border-studio-line"
+                      : "text-text-ghost hover:text-text-muted hover:bg-studio-tone/5"
                   )}
                 >
                   {label} {count > 0 && <span className="opacity-60 ml-0.5">{count}</span>}
@@ -326,7 +326,7 @@ export function DecisionsView() {
           onDefer={() => handleDefer(selected)}
         />
       ) : (
-        <div className="hidden md:flex flex-1 items-center justify-center bg-[#08101e] border-l border-white/[0.04]">
+        <div className="hidden md:flex flex-1 items-center justify-center bg-[#f4f1e9] border-l border-studio-line">
           <div className="text-center">
             <CheckCheck className="w-9 h-9 text-text-ghost opacity-20 mx-auto mb-3" />
             <p className="text-[13px] text-text-ghost">Select a decision to review</p>
@@ -351,8 +351,8 @@ function DecisionListItem({
       className={cn(
         "w-full text-left flex items-stretch rounded-xl overflow-hidden border transition-all",
         selected
-          ? "bg-white/[0.05] border-white/[0.1]"
-          : "bg-[#0b1020] border-white/[0.05] hover:border-white/[0.09] hover:bg-[#0d1220]"
+          ? "bg-studio-tone/5 border-studio-line"
+          : "bg-[#f4f1e9] border-studio-line hover:border-studio-line hover:bg-[#fdfbf5]"
       )}
     >
       <div className={cn("w-[3px] flex-shrink-0", URGENCY_BAR[item.urgency])} />
@@ -397,13 +397,13 @@ function DecisionDetail({
   const catConfig = CATEGORY_CONFIG[item.category];
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#08101e] border-l border-white/[0.04]">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#f4f1e9] border-l border-studio-line">
       {/* Header */}
-      <div className="px-5 py-4 border-b border-white/[0.05] flex-shrink-0">
+      <div className="px-5 py-4 border-b border-studio-line flex-shrink-0">
         <div className="flex items-start gap-3">
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-ghost hover:text-text-muted hover:bg-white/[0.04] transition-colors flex-shrink-0 mt-0.5"
+            className="p-1.5 rounded-lg text-text-ghost hover:text-text-muted hover:bg-studio-tone/5 transition-colors flex-shrink-0 mt-0.5"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -452,9 +452,9 @@ function DecisionDetail({
                 <p className="text-[10px] text-text-ghost uppercase tracking-[0.08em] mb-1.5">Urgency</p>
                 <span className={cn(
                   "text-[11px] font-medium px-2.5 py-1 rounded-lg border capitalize inline-block",
-                  approval.priority === "urgent" ? "text-[#EF4444] bg-[#EF4444]/10 border-[#EF4444]/20" :
-                  approval.priority === "high"   ? "text-[#F59E0B] bg-[#F59E0B]/10 border-[#F59E0B]/20" :
-                                                   "text-text-muted bg-white/[0.04] border-white/[0.07]"
+                  approval.priority === "urgent" ? "text-[#983e34] bg-[#983e34]/10 border-[#983e34]/20" :
+                  approval.priority === "high"   ? "text-[#86541f] bg-[#86541f]/10 border-[#86541f]/20" :
+                                                   "text-text-muted bg-studio-tone/5 border-studio-line"
                 )}>
                   {approval.priority}
                 </span>
@@ -470,7 +470,7 @@ function DecisionDetail({
         {draft && (
           <>
             {draft.draftType === "email" && (draft.subject || draft.recipientName) && (
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.05] space-y-1.5">
+              <div className="p-3.5 rounded-xl bg-studio-tone/5 border border-studio-line space-y-1.5">
                 {draft.subject && (
                   <p className="text-[12px] text-text-secondary">
                     <span className="text-text-ghost">Subject: </span>{draft.subject}
@@ -485,14 +485,14 @@ function DecisionDetail({
               </div>
             )}
             {draft.draftType === "content" && draft.platform && (
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+              <div className="p-3.5 rounded-xl bg-studio-tone/5 border border-studio-line">
                 <p className="text-[12px] text-text-secondary capitalize">
                   <span className="text-text-ghost">Platform: </span>{draft.platform}
                 </p>
               </div>
             )}
             {draft.draftType === "proposal" && draft.customer && (
-              <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+              <div className="p-3.5 rounded-xl bg-studio-tone/5 border border-studio-line">
                 <p className="text-[12px] text-text-secondary">
                   <span className="text-text-ghost">Customer: </span>{draft.customer}
                 </p>
@@ -501,7 +501,7 @@ function DecisionDetail({
             {draft.editableContent && (
               <div>
                 <p className="text-[10px] text-text-ghost uppercase tracking-[0.12em] font-semibold mb-2">Content</p>
-                <pre className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 text-[12px] text-text-secondary leading-relaxed font-mono whitespace-pre-wrap overflow-x-auto">
+                <pre className="w-full bg-studio-tone/5 border border-studio-line rounded-xl p-4 text-[12px] text-text-secondary leading-relaxed font-mono whitespace-pre-wrap overflow-x-auto">
                   {draft.editableContent}
                 </pre>
               </div>
@@ -517,13 +517,13 @@ function DecisionDetail({
       </div>
 
       {/* Action bar */}
-      <div className="px-6 py-4 border-t border-white/[0.05] flex-shrink-0">
+      <div className="px-6 py-4 border-t border-studio-line flex-shrink-0">
         {item.source === "approval" ? (
           <div className="flex items-center gap-2">
             <button
               onClick={() => onApprovalAction("approved")}
               disabled={acting}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#22C55E] text-[13px] font-medium hover:bg-[#22C55E]/15 transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#37654d]/10 border border-[#37654d]/20 text-[#37654d] text-[13px] font-medium hover:bg-[#37654d]/15 transition-all disabled:opacity-50"
             >
               {acting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
               Approve
@@ -531,14 +531,14 @@ function DecisionDetail({
             <button
               onClick={() => onApprovalAction("rejected")}
               disabled={acting}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#EF4444]/20 text-[#EF4444] text-[13px] font-medium hover:bg-[#EF4444]/10 transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#983e34]/20 text-[#983e34] text-[13px] font-medium hover:bg-[#983e34]/10 transition-all disabled:opacity-50"
             >
               <XCircle className="w-3.5 h-3.5" /> Reject
             </button>
             <button
               onClick={onDefer}
               disabled={acting}
-              className="px-4 py-2.5 rounded-xl border border-white/[0.08] text-text-ghost text-[13px] hover:bg-white/[0.04] hover:text-text-muted transition-all disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl border border-studio-line text-text-ghost text-[13px] hover:bg-studio-tone/5 hover:text-text-muted transition-all disabled:opacity-50"
             >
               Defer
             </button>
@@ -548,7 +548,7 @@ function DecisionDetail({
             <button
               onClick={() => onDraftAction("approved")}
               disabled={acting}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#22C55E] text-[13px] font-medium hover:bg-[#22C55E]/15 transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#37654d]/10 border border-[#37654d]/20 text-[#37654d] text-[13px] font-medium hover:bg-[#37654d]/15 transition-all disabled:opacity-50"
             >
               {acting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
               Approve
@@ -556,14 +556,14 @@ function DecisionDetail({
             <button
               onClick={() => onDraftAction("rejected")}
               disabled={acting}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#EF4444]/20 text-[#EF4444] text-[13px] font-medium hover:bg-[#EF4444]/10 transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#983e34]/20 text-[#983e34] text-[13px] font-medium hover:bg-[#983e34]/10 transition-all disabled:opacity-50"
             >
               <XCircle className="w-3.5 h-3.5" /> Reject
             </button>
             <button
               onClick={() => onDraftAction("archived")}
               disabled={acting}
-              className="px-4 py-2.5 rounded-xl border border-white/[0.08] text-text-ghost text-[13px] hover:bg-white/[0.04] hover:text-text-muted transition-all disabled:opacity-50"
+              className="px-4 py-2.5 rounded-xl border border-studio-line text-text-ghost text-[13px] hover:bg-studio-tone/5 hover:text-text-muted transition-all disabled:opacity-50"
             >
               Archive
             </button>

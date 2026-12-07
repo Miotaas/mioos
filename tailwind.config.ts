@@ -9,35 +9,39 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // MioOS color palette
-        void: "#050508",
+        // Studio: paper and sage for structure; clay and amber for exceptions.
+        void: "rgb(var(--studio-canvas-rgb) / <alpha-value>)",
+        studio: {
+          line: "var(--studio-line)",
+          tone: "rgb(var(--studio-tone-rgb) / <alpha-value>)",
+        },
         surface: {
-          DEFAULT: "#0d0d14",
-          1: "#12121c",
-          2: "#18182a",
-          3: "#1e1e32",
-          4: "#242440",
+          DEFAULT: "rgb(var(--studio-canvas-rgb) / <alpha-value>)",
+          1: "rgb(var(--studio-paper-rgb) / <alpha-value>)",
+          2: "var(--studio-sage)",
+          3: "var(--studio-subtle)",
+          4: "var(--studio-selected)",
         },
         border: {
-          DEFAULT: "#ffffff10",
-          bright: "#ffffff20",
-          glow: "#6366f140",
+          DEFAULT: "var(--studio-line)",
+          bright: "#b9c3b4",
+          glow: "#31584340",
         },
         accent: {
-          purple: "#6366f1",
-          violet: "#8b5cf6",
-          blue: "#3b82f6",
-          cyan: "#06b6d4",
-          green: "#10b981",
-          amber: "#f59e0b",
-          red: "#ef4444",
-          pink: "#ec4899",
+          purple: "rgb(var(--studio-forest-rgb) / <alpha-value>)",
+          violet: "#475d4d",
+          blue: "#315843",
+          cyan: "rgb(var(--studio-forest-rgb) / <alpha-value>)",
+          green: "#37654d",
+          amber: "#86541f",
+          red: "#983e34",
+          pink: "#795064",
         },
         text: {
-          primary: "#f1f5f9",
-          secondary: "#94a3b8",
-          muted: "#475569",
-          ghost: "#334155",
+          primary: "var(--studio-ink)",
+          secondary: "rgb(var(--studio-muted-rgb) / <alpha-value>)",
+          muted: "#5a665b",
+          ghost: "#626d63",
         },
       },
       fontFamily: {
@@ -47,7 +51,7 @@ const config: Config = {
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "grid-pattern":
-          "linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px)",
+          "linear-gradient(rgba(65,84,66,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(65,84,66,0.04) 1px, transparent 1px)",
       },
       backgroundSize: {
         grid: "32px 32px",
@@ -65,7 +69,7 @@ const config: Config = {
           "50%": { transform: "translateY(-6px)" },
         },
         glow: {
-          "0%": { boxShadow: "0 0 5px rgba(99,102,241,0.3)" },
+          "0%": { boxShadow: "0 0 5px rgba(34,46,38,0.10)" },
           "100%": { boxShadow: "0 0 20px rgba(99,102,241,0.6), 0 0 40px rgba(99,102,241,0.2)" },
         },
         slideIn: {
@@ -78,11 +82,11 @@ const config: Config = {
         },
       },
       boxShadow: {
-        glow: "0 0 15px rgba(99,102,241,0.3)",
-        "glow-lg": "0 0 30px rgba(99,102,241,0.4)",
-        "glow-green": "0 0 15px rgba(16,185,129,0.3)",
-        "inner-glow": "inset 0 1px 0 rgba(255,255,255,0.05)",
-        card: "0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04)",
+        glow: "0 0 15px rgba(34,46,38,0.10)",
+        "glow-lg": "0 0 30px rgba(34,46,38,0.12)",
+        "glow-green": "0 0 15px rgba(49,88,67,0.12)",
+        "inner-glow": "inset 0 1px 0 rgba(65,84,66,0.03)",
+        card: "0 2px 8px rgba(34,46,38,0.07)",
       },
     },
   },

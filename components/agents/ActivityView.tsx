@@ -351,7 +351,7 @@ export function ActivityView() {
               </div>
             )}
             {pendingHandoffs > 0 && (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#00D4FF]/10 border border-[#00D4FF]/20 text-[#00D4FF] text-[12px] font-medium">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#315843]/10 border border-[#315843]/20 text-[#315843] text-[12px] font-medium">
                 <ArrowRight className="w-3.5 h-3.5" />
                 {pendingHandoffs} handoff{pendingHandoffs !== 1 ? "s" : ""}
               </div>
@@ -368,15 +368,15 @@ export function ActivityView() {
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-medium transition-all border",
                 filter === f.id
-                  ? "bg-[#00D4FF]/10 text-[#00D4FF] border-[#00D4FF]/20"
-                  : "text-text-muted border-white/[0.05] hover:text-text-secondary hover:bg-white/[0.03]"
+                  ? "bg-[#315843]/10 text-[#315843] border-[#315843]/20"
+                  : "text-text-muted border-studio-line hover:text-text-secondary hover:bg-studio-tone/5"
               )}
             >
               {f.label}
               {f.count != null && (
                 <span className={cn(
                   "min-w-[16px] h-4 px-0.5 rounded-full text-[9px] font-bold flex items-center justify-center",
-                  filter === f.id ? "bg-[#00D4FF]/20 text-[#00D4FF]" : "bg-accent-amber/20 text-accent-amber"
+                  filter === f.id ? "bg-[#315843]/20 text-[#315843]" : "bg-accent-amber/20 text-accent-amber"
                 )}>
                   {f.count}
                 </span>
@@ -388,12 +388,12 @@ export function ActivityView() {
         {/* Timeline */}
         <div className="space-y-2">
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-white/[0.06] bg-[#0e1324] py-12 text-center">
+            <div className="rounded-2xl border border-studio-line bg-[#fdfbf5] py-12 text-center">
               <Activity className="w-6 h-6 text-text-ghost mx-auto mb-3 opacity-30" />
               <p className="text-[13px] text-text-muted">Nothing here yet</p>
               <button
                 onClick={() => setActiveView("workforce")}
-                className="text-[12px] text-[#00D4FF] mt-1 hover:opacity-80 transition-opacity"
+                className="text-[12px] text-[#315843] mt-1 hover:opacity-80 transition-opacity"
               >
                 View your workforce →
               </button>
@@ -407,20 +407,20 @@ export function ActivityView() {
               <div
                 key={`${item.kind}-${item.id}`}
                 className={cn(
-                  "relative rounded-2xl border bg-[#0e1324] overflow-hidden transition-colors",
+                  "relative rounded-2xl border bg-[#fdfbf5] overflow-hidden transition-colors",
                   item.urgent
                     ? "border-accent-amber/25 bg-accent-amber/[0.04]"
                     : item.kind === "handoff" && item.status === "pending"
-                    ? "border-[#00D4FF]/20 bg-[#00D4FF]/[0.02]"
+                    ? "border-[#315843]/20 bg-[#315843]/[0.02]"
                     : item.status === "completed" || item.status === "approved"
-                    ? "border-white/[0.04] opacity-70 hover:opacity-90"
-                    : "border-white/[0.06] hover:border-white/[0.09]"
+                    ? "border-studio-line opacity-70 hover:opacity-90"
+                    : "border-studio-line hover:border-studio-line"
                 )}
               >
                 {(item.urgent || (item.kind === "handoff" && item.status === "pending")) && (
                   <div className={cn(
                     "absolute left-0 top-0 bottom-0 w-[3px]",
-                    item.urgent ? "bg-accent-amber/70" : "bg-[#00D4FF]/60"
+                    item.urgent ? "bg-accent-amber/70" : "bg-[#315843]/60"
                   )} />
                 )}
 
@@ -432,15 +432,15 @@ export function ActivityView() {
                   <div className={cn(
                     "w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5",
                     item.status === "completed" || item.status === "approved" ? "bg-accent-green/10" :
-                    item.status === "running"   || item.status === "in_progress" ? "bg-[#00D4FF]/10" :
+                    item.status === "running"   || item.status === "in_progress" ? "bg-[#315843]/10" :
                     item.status === "failed"    || item.status === "rejected" ? "bg-accent-red/10" :
                     item.status === "pending"   || item.status === "accepted" ? "bg-accent-amber/10" :
-                    "bg-white/[0.04]"
+                    "bg-studio-tone/5"
                   )}>
                     {(item.status === "completed" || item.status === "approved")
                       ? <CheckCircle2 className="w-4 h-4 text-accent-green" />
                       : (item.status === "running" || item.status === "in_progress")
-                      ? <Zap className="w-4 h-4 text-[#00D4FF]" />
+                      ? <Zap className="w-4 h-4 text-[#315843]" />
                       : (item.status === "failed" || item.status === "rejected")
                       ? <XCircle className="w-4 h-4 text-accent-red" />
                       : item.status === "accepted"
@@ -465,7 +465,7 @@ export function ActivityView() {
                         </span>
                       )}
                       {item.kind === "handoff" && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#00D4FF]/10 text-[#00D4FF] uppercase tracking-wide">
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#315843]/10 text-[#315843] uppercase tracking-wide">
                           Handoff
                         </span>
                       )}
@@ -483,7 +483,7 @@ export function ActivityView() {
                         <span className={cn(
                           "px-1.5 py-0.5 rounded text-[9px] capitalize",
                           item.status === "completed" || item.status === "approved" ? "text-accent-green" :
-                          item.status === "accepted"  || item.status === "in_progress" ? "text-[#00D4FF]" :
+                          item.status === "accepted"  || item.status === "in_progress" ? "text-[#315843]" :
                           item.status === "rejected"  ? "text-accent-red" :
                           "text-text-ghost"
                         )}>
@@ -572,7 +572,7 @@ export function ActivityView() {
                         <button
                           onClick={() => handleHandoff(item.handoffId!, "accepted")}
                           disabled={approving[`h_${item.handoffId}`]}
-                          className="px-3 py-1 rounded-lg bg-[#00D4FF]/10 border border-[#00D4FF]/20 text-[#00D4FF] text-[11px] font-medium hover:bg-[#00D4FF]/15 transition-all disabled:opacity-50"
+                          className="px-3 py-1 rounded-lg bg-[#315843]/10 border border-[#315843]/20 text-[#315843] text-[11px] font-medium hover:bg-[#315843]/15 transition-all disabled:opacity-50"
                         >
                           {approving[`h_${item.handoffId}`] ? "…" : "Accept"}
                         </button>

@@ -7,11 +7,11 @@ import type { AgentRun, ParsedAgentOutput } from "@/types";
 import { Activity, CheckCircle2, XCircle, Clock, Zap, AlertCircle, ChevronDown, ChevronRight } from "lucide-react";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  completed: { label: "Completed", color: "#10b981", bg: "#10b98115" },
-  running:   { label: "Running",   color: "#06b6d4", bg: "#06b6d415" },
-  pending:   { label: "Pending",   color: "#f59e0b", bg: "#f59e0b15" },
-  failed:    { label: "Failed",    color: "#ef4444", bg: "#ef444415" },
-  cancelled: { label: "Cancelled", color: "#475569", bg: "#47556915" },
+  completed: { label: "Completed", color: "#37654d", bg: "#37654d15" },
+  running:   { label: "Running",   color: "#315843", bg: "#31584315" },
+  pending:   { label: "Pending",   color: "#86541f", bg: "#86541f15" },
+  failed:    { label: "Failed",    color: "#983e34", bg: "#983e3415" },
+  cancelled: { label: "Cancelled", color: "#5a665b", bg: "#5a665b15" },
 };
 
 function StatusIcon({ status }: { status: string }) {
@@ -44,10 +44,10 @@ function RunCard({ run }: { run: AgentRun }) {
   }
 
   return (
-    <div className="border border-white/[0.06] rounded-xl bg-surface-1 overflow-hidden">
+    <div className="border border-studio-line rounded-xl bg-surface-1 overflow-hidden">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-white/[0.02] transition-colors text-left"
+        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-studio-tone/5 transition-colors text-left"
       >
         <StatusIcon status={run.status} />
         <div className="flex-1 min-w-0">
@@ -69,7 +69,7 @@ function RunCard({ run }: { run: AgentRun }) {
       </button>
 
       {expanded && (
-        <div className="border-t border-white/[0.06] px-4 py-4 space-y-4">
+        <div className="border-t border-studio-line px-4 py-4 space-y-4">
           {run.error && (
             <div className="bg-accent-red/5 border border-accent-red/20 rounded-xl p-3">
               <p className="text-[10px] text-accent-red uppercase tracking-wider font-medium mb-1">Error</p>
@@ -80,14 +80,14 @@ function RunCard({ run }: { run: AgentRun }) {
           {parsedOutput && (
             <div className="space-y-3">
               {parsedOutput.summary && (
-                <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-3">
+                <div className="bg-surface-2 border border-studio-line rounded-xl p-3">
                   <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-1.5">Summary</p>
                   <p className="text-xs text-text-secondary leading-relaxed">{parsedOutput.summary}</p>
                 </div>
               )}
 
               {parsedOutput.recommendations.length > 0 && (
-                <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-3">
+                <div className="bg-surface-2 border border-studio-line rounded-xl p-3">
                   <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Recommendations</p>
                   <ul className="space-y-1.5">
                     {parsedOutput.recommendations.map((r, i) => (
@@ -103,13 +103,13 @@ function RunCard({ run }: { run: AgentRun }) {
               {parsedOutput.insights.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {parsedOutput.insights.map((ins, i) => (
-                    <span key={i} className="text-[10px] px-2 py-1 rounded-lg bg-surface-3 border border-white/[0.06] text-text-muted">{ins}</span>
+                    <span key={i} className="text-[10px] px-2 py-1 rounded-lg bg-surface-3 border border-studio-line text-text-muted">{ins}</span>
                   ))}
                 </div>
               )}
 
               {parsedOutput.proposedActions.length > 0 && (
-                <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-3">
+                <div className="bg-surface-2 border border-studio-line rounded-xl p-3">
                   <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Proposed Actions ({parsedOutput.proposedActions.length})</p>
                   <div className="space-y-2">
                     {parsedOutput.proposedActions.map((action, i) => (
@@ -197,7 +197,7 @@ export function AgentRunsView() {
         {/* Filters */}
         <div className="flex gap-2">
           <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)}
-            className="text-xs bg-surface-2 border border-white/[0.08] rounded-lg px-3 py-2 text-text-secondary focus:outline-none focus:border-accent-cyan/50">
+            className="text-xs bg-surface-2 border border-studio-line rounded-lg px-3 py-2 text-text-secondary focus:outline-none focus:border-accent-cyan/50">
             <option value="all">All agents</option>
             {agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
@@ -207,7 +207,7 @@ export function AgentRunsView() {
                 className={cn("text-xs px-2.5 py-1.5 rounded-lg capitalize border transition-all",
                   statusFilter === s
                     ? "bg-accent-cyan/15 border-accent-cyan/25 text-accent-cyan"
-                    : "bg-surface-2 border-white/[0.06] text-text-muted hover:text-text-secondary")}>
+                    : "bg-surface-2 border-studio-line text-text-muted hover:text-text-secondary")}>
                 {s}
               </button>
             ))}

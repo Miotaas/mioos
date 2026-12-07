@@ -59,12 +59,12 @@ export function QuickCapture() {
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") capture(); }}
             placeholder="What's on your mind?"
-            className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-xl px-4 py-3.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors"
+            className="w-full text-sm bg-surface-3 border border-studio-line rounded-xl px-4 py-3.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors"
           />
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
-            className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-xl px-4 py-3.5 text-text-primary focus:outline-none focus:border-accent-cyan/50 transition-colors"
+            className="w-full text-sm bg-surface-3 border border-studio-line rounded-xl px-4 py-3.5 text-text-primary focus:outline-none focus:border-accent-cyan/50 transition-colors"
           >
             <option value="note">Note</option>
             <option value="task">Task</option>

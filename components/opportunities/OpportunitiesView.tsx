@@ -29,13 +29,13 @@ type FilterKey = keyof typeof STATUS_GROUPS;
 
 function scoreColor(score: number) {
   if (score >= 8) return "text-accent-green bg-accent-green/10 border-accent-green/20";
-  if (score >= 6) return "text-amber-400 bg-amber-400/10 border-amber-400/20";
-  return "text-text-muted bg-white/[0.04] border-white/[0.08]";
+  if (score >= 6) return "text-accent-amber bg-accent-amber/10 border-accent-amber/20";
+  return "text-text-muted bg-studio-tone/5 border-studio-line";
 }
 
 function confidenceDot(c: number) {
   if (c >= 8) return "bg-accent-green";
-  if (c >= 5) return "bg-amber-400";
+  if (c >= 5) return "bg-accent-amber";
   return "bg-accent-red";
 }
 
@@ -95,8 +95,8 @@ export function OpportunitiesView() {
               onClick={() => setFilter(key)}
               className={`px-4 py-1.5 rounded-xl text-[13px] font-medium border transition-all ${
                 filter === key
-                  ? "bg-[#00D4FF]/10 text-[#00D4FF] border-[#00D4FF]/20"
-                  : "text-text-ghost border-white/[0.06] hover:text-text-muted hover:border-white/[0.10] bg-transparent"
+                  ? "bg-[#315843]/10 text-[#315843] border-[#315843]/20"
+                  : "text-text-ghost border-studio-line hover:text-text-muted hover:border-studio-line bg-transparent"
               }`}
             >
               {label}
@@ -126,10 +126,10 @@ export function OpportunitiesView() {
               return (
                 <div
                   key={o.id}
-                  className="bg-[#0d1424] border border-white/[0.06] rounded-2xl overflow-hidden"
+                  className="bg-[#fdfbf5] border border-studio-line rounded-2xl overflow-hidden"
                 >
                   <button
-                    className="w-full flex items-start gap-4 p-5 text-left hover:bg-white/[0.015] transition-colors"
+                    className="w-full flex items-start gap-4 p-5 text-left hover:bg-studio-tone/5 transition-colors"
                     onClick={() => setExpanded(isExpanded ? null : o.id)}
                   >
                     {/* Score */}
@@ -177,18 +177,18 @@ export function OpportunitiesView() {
 
                   {/* Expanded detail */}
                   {isExpanded && (
-                    <div className="px-5 pb-5 border-t border-white/[0.04] pt-4 space-y-4">
+                    <div className="px-5 pb-5 border-t border-studio-line pt-4 space-y-4">
                       {/* Metrics row */}
                       <div className="grid grid-cols-3 gap-3">
-                        <div className="bg-white/[0.03] rounded-xl p-3 text-center">
+                        <div className="bg-studio-tone/5 rounded-xl p-3 text-center">
                           <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-1">Confidence</p>
                           <p className="text-[15px] font-bold text-text-primary">{o.confidence}/10</p>
                         </div>
-                        <div className="bg-white/[0.03] rounded-xl p-3 text-center">
+                        <div className="bg-studio-tone/5 rounded-xl p-3 text-center">
                           <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-1">Effort</p>
                           <p className="text-[15px] font-bold text-text-primary capitalize">{o.estimatedEffort ?? "—"}</p>
                         </div>
-                        <div className="bg-white/[0.03] rounded-xl p-3 text-center">
+                        <div className="bg-studio-tone/5 rounded-xl p-3 text-center">
                           <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-1">Potential</p>
                           <p className="text-[15px] font-bold text-accent-green">
                             {o.estimatedRevenue ? formatEur(o.estimatedRevenue) : "—"}
@@ -221,8 +221,8 @@ export function OpportunitiesView() {
 
                       {/* Recommended action */}
                       {o.nextRecommendedStep && (
-                        <div className="bg-[#00D4FF]/5 border border-[#00D4FF]/15 rounded-xl px-4 py-3">
-                          <p className="text-[10px] uppercase tracking-widest text-[#00D4FF]/70 mb-1">
+                        <div className="bg-[#315843]/5 border border-[#315843]/15 rounded-xl px-4 py-3">
+                          <p className="text-[10px] uppercase tracking-widest text-[#315843]/70 mb-1">
                             Recommended Action
                           </p>
                           <p className="text-[13px] text-text-secondary">{o.nextRecommendedStep}</p>
