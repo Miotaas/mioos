@@ -62,9 +62,15 @@ describe("customer-led pilot API",()=>{
     expect((await send({action:"propose",id:draft.id,revision:draft.revision})).status).toBe(409);
     const release={action:"approve-build",id:verified.id,revision:verified.revision,scope:"Bouw één voorraadcheck met lokale testdata, zonder integraties.",approved:true};
     expect((await send(release)).status).toBe(409);
+    const quote={action:"estimate",id:verified.id,revision:verified.revision,priceCents:150000,costCents:100000};
+    expect((await send(quote)).status).toBe(409);
     const proposal=await send({action:"propose",id:verified.id,revision:verified.revision});
     expect(proposal.status).toBe(201);
     expect((await proposal.json()).case.proposal.stages).toHaveLength(4);
+    expect((await send({...quote,costCents:-1})).status).toBe(422);
+    const estimateResponse=await send(quote);
+    expect(estimateResponse.status).toBe(200);
+    expect((await estimateResponse.json()).case.estimate).toMatchObject({contributionCents:50000,ratePercent:33.3});
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect((await send({...release,approved:false})).status).toBe(400);
     expect((await send({...release,scope:"kort"})).status).toBe(422);
@@ -85,6 +91,8 @@ describe("customer-led pilot API",()=>{
     const edited=(await (await send({action:"save",id:verified.id,revision:verified.revision,notes:{...settled,success:"Ander doel."},confirmed:false})).json()).case;
     expect(edited.proposal).toBeNull();
     expect(edited.order).toBeNull();
+    expect(edited.estimate).toBeNull();
+    expect((await send(quote)).status).toBe(409);
     expect((await send(release)).status).toBe(409);
     expect((await send({action:"propose",id:edited.id,revision:edited.revision})).status).toBe(409);
     expect((await (await GET()).json()).cases).toHaveLength(2);

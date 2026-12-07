@@ -33,3 +33,14 @@ klantcase-pilot; deze indeling betekent niet dat andere divisies al draaien.
 
 De huidige pilot kan 1–3 vastleggen en stap 4 klaarzetten. Een uitvoerder,
 klantcontact, testbewijs, oplevering en livegang zijn nog niet aangesloten.
+
+## Van pilot naar betaalde opdracht
+
+Bij een bevestigd klantprobleem kan Solutions na het interne voorstel een
+beoogde verkoopprijs en directe kosten ramen. MioOS rekent de brutobijdrage
+en het margepercentage uit. De raming blijft bij de revisie van de klantcase
+en telt nooit mee als omzet, klantakkoord, factuur of ontvangen betaling.
+
+Eerst moet één klant aantoonbare waarde zien en akkoord gaan met scope en
+prijs. Pas daarna sluiten we gecontroleerd offerte, facturatie en betaalstatus
+aan. Betaling of terugkerende omzet wordt pas gemeld wanneer daarvoor bewijs is.

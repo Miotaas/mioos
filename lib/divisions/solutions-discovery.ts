@@ -1,3 +1,4 @@
+import type {CaseEstimate} from "./solutions-economics";
 import type {Stage} from "./solutions-workbench";
 
 export const discoveryFields=[
@@ -17,7 +18,7 @@ export type EngineeringOrder={
   design:string;dependencies:string;acceptanceTests:string;
 };
 export type DiscoveryCase={
-  id:string;revision:number;notes:Notes;confirmed:boolean;updatedAt:string;proposal:Proposal|null;order?:EngineeringOrder|null;
+  id:string;revision:number;notes:Notes;confirmed:boolean;updatedAt:string;proposal:Proposal|null;order?:EngineeringOrder|null;estimate?:CaseEstimate|null;
 };
 export const emptyNotes:Notes={label:"",source:"",problem:"",evidence:"",impact:"",success:"",questions:""};
 export const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
