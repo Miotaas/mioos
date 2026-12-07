@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "rehearsal:solutions": "node --import tsx scripts/rehearse-solutions.ts",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset-seed": "tsx prisma/seed.ts --reset",
