@@ -57,3 +57,19 @@ The smoke test uses a throwaway database. It checks login, a secure session cook
 ## Rollback and upgrade
  
 Stop the service before backing up the pilot directory (including SQLite sidecar files if present); protect it like the login config. Keep the last reviewed build and a matching DB backup. If an upgrade requires a schema change, verify it in a copy before upgrading the pilot. The launcher will not auto-migrate a DB on restart. Never remove a launch lock while its server or worker is still running.
+
+### Optionele Solutions-werkbank (alleen fictieve cases)
+
+Start blijft standaard zonder AI-model draaien; de vaste proef werkt gewoon. Om zelf
+een fictief klantverhaal in te voeren, installeer je op dezelfde host een lokaal model
+via Ollama. Houd Ollama op loopback (127.0.0.1:11434), zet cloudfuncties uit
+(`OLLAMA_NO_CLOUD=1`) en blokkeer uitgaand verkeer voor de modelservice nadat het
+model is geïnstalleerd. Zet daarna `MIOOS_PILOT_LOCAL_MODEL` op de lokale modelnaam
+in het private environment-bestand van de pilot. Publiceer poort 11434 niet.
+De pilot geeft geen providercredentials door en gebruikt geen modeltools.
+
+Vier rollen leveren één intern voorstel op; er wordt geen code gebouwd of uitgevoerd,
+geen bedrijf benaderd en geen zakelijke wachtrij geactiveerd. Alleen het laatste
+volledig verwerkte voorstel wordt opgeslagen in de privé pilotdatabase. De broninvoer
+wordt niet apart bewaard, maar de resultaten kunnen fragmenten uit de invoer bevatten.
+Gebruik uitsluitend verzonnen gegevens. Een mislukte run overschrijft niets.
