@@ -10,7 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { afterAll, afterEach, beforeAll, inject } from "vitest";
+import { afterAll, afterEach, beforeAll, inject, vi } from "vitest";
 import { assertNoRealNetworkAttempts, installNetworkGuard } from "../helpers/network-guard";
 
 const templateDbPath = inject("templateDbPath");
@@ -37,6 +37,9 @@ afterEach(async () => {
   const { setClockForTesting } = await import("@/lib/clock");
   setEmailProviderForTesting(null);
   setClockForTesting(null);
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
   assertNoRealNetworkAttempts();
 });
 

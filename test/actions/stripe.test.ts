@@ -1,0 +1,142 @@
+import { createHmac } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { prisma } from "@/lib/db";
+import { processApprovedInvoices, raiseInvoiceApproval } from "@/lib/actions/invoice-executor";
+import { processApprovedSubscriptions, processApprovedCancellations, raiseSubscriptionApproval, raiseCancelApproval } from "@/lib/actions/subscription-executor";
+import { POST } from "@/app/api/webhooks/stripe/route";
+import { fakeHttp, fakeJson } from "../fakes/http";
+
+const stripe = "https://api.stripe.com/v1";
+const secret = "local-fixture-signing-secret";
+
+function signedInvoice(signature: "valid" | "invalid" | "missing" = "valid") {
+  const body = JSON.stringify({ id: "evt_fixture", type: "invoice.paid", data: { object: { id: "in_fixture", amount_paid: 12500 } } });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const mac = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
+  return new Request("https://mioos.example.test/api/webhooks/stripe", {
+    method: "POST",
+    body,
+    headers: signature === "missing" ? {} : { "stripe-signature": `t=${timestamp},v1=${signature === "valid" ? mac : "0".repeat(64)}` },
+  });
+}
+
+describe("Stripe boundary (no provider traffic)", () => {
+  beforeEach(async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "fixture-not-a-provider-key");
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", secret);
+    await prisma.workforceTeam.create({ data: { name: "Sales fixture", slug: "sales", departmentType: "sales" } });
+  });
+
+  afterEach(async () => {
+    await prisma.executionHistory.deleteMany();
+    await prisma.actionResult.deleteMany();
+    await prisma.approval.deleteMany();
+    await prisma.workforceOutput.deleteMany();
+    await prisma.workforceTeam.deleteMany();
+    await prisma.revenueEntry.deleteMany();
+    await prisma.prospect.deleteMany();
+  });
+
+  async function prospect() {
+    return prisma.prospect.create({ data: { companyName: "Example Fixture", email: "billing@example.test" } });
+  }
+
+  async function approve(id: string) {
+    await prisma.approval.update({ where: { id }, data: { status: "approved" } });
+  }
+
+  it.each(["pending", "rejected", "auto_approved"])("does not execute financial actions for %s approval", async (status) => {
+    const p = await prospect();
+    const inv = (await raiseInvoiceApproval(p.id, { amountCents: 12500 }))!;
+    const sub = (await raiseSubscriptionApproval(p.id, { priceId: "price_fixture", monthlyCents: 4000 }))!;
+    await prisma.revenueEntry.update({ where: { id: sub.subRevenueEntryId }, data: { stripeSubscriptionId: "sub_fixture" } });
+    const cancel = (await raiseCancelApproval(sub.subRevenueEntryId))!;
+    await prisma.approval.updateMany({ where: { id: { in: [inv.approvalId, sub.approvalId, cancel.approvalId] } }, data: { status } });
+    expect((await processApprovedInvoices()).scanned).toBe(0);
+    expect((await processApprovedSubscriptions()).scanned).toBe(0);
+    expect((await processApprovedCancellations()).scanned).toBe(0);
+  });
+
+  it("creates and finalizes an approved invoice once; does not recognize it before payment", async () => {
+    const calls = fakeHttp([
+      ["POST", `${stripe}/customers`, () => fakeJson({ id: "cus_fixture" })],
+      ["POST", `${stripe}/invoiceitems`, () => fakeJson({ id: "ii_fixture" })],
+      ["POST", `${stripe}/invoices`, () => fakeJson({ id: "in_fixture" })],
+      ["POST", `${stripe}/invoices/in_fixture/finalize`, () => fakeJson({ id: "in_fixture", status: "open" })],
+    ]);
+    const inv = (await raiseInvoiceApproval((await prospect()).id, { amountCents: 12500 }))!;
+    await approve(inv.approvalId);
+    expect((await processApprovedInvoices()).invoiced).toBe(1);
+    expect((await processApprovedInvoices()).skipped).toBe(1);
+    expect(calls.map(c => new URL(c.url).pathname)).toEqual(["/v1/customers", "/v1/invoiceitems", "/v1/invoices", "/v1/invoices/in_fixture/finalize"]);
+    expect(new URLSearchParams(calls[1].body).get("amount")).toBe("12500");
+    expect(await prisma.revenueEntry.findUnique({ where: { id: inv.revenueEntryId } }))
+      .toMatchObject({ externalRef: "in_fixture", revenueType: "potential", paidAt: null });
+  });
+
+  it("creates an approved subscription and only cancels it after separate approval", async () => {
+    const calls = fakeHttp([
+      ["POST", `${stripe}/customers`, () => fakeJson({ id: "cus_fixture" })],
+      ["POST", `${stripe}/subscriptions`, () => fakeJson({ id: "sub_fixture", status: "active", latest_invoice: "in_fixture" })],
+      ["POST", `${stripe}/invoices/in_fixture/finalize`, () => fakeJson({ id: "in_fixture" })],
+      ["DELETE", `${stripe}/subscriptions/sub_fixture`, () => fakeJson({ status: "canceled" })],
+    ]);
+    const sub = (await raiseSubscriptionApproval((await prospect()).id, { priceId: "price_fixture", monthlyCents: 4000, setupCents: 2500 }))!;
+    await approve(sub.approvalId);
+    expect((await processApprovedSubscriptions()).started).toBe(1);
+    expect((await processApprovedSubscriptions()).skipped).toBe(1);
+    expect(new URLSearchParams(calls[1].body).get("items[0][price]")).toBe("price_fixture");
+    expect(await prisma.revenueEntry.count({ where: { stripeSubscriptionId: "sub_fixture" } })).toBe(2);
+
+    const cancel = (await raiseCancelApproval(sub.subRevenueEntryId))!;
+    expect((await processApprovedCancellations()).canceled).toBe(0);
+    await approve(cancel.approvalId);
+    expect((await processApprovedCancellations()).canceled).toBe(1);
+    expect((await processApprovedCancellations()).canceled).toBe(0);
+    expect(calls.map(c => c.method)).toEqual(["POST", "POST", "POST", "DELETE"]);
+    expect(await prisma.revenueEntry.findUnique({ where: { id: sub.subRevenueEntryId } }))
+      .toMatchObject({ subscriptionStatus: "canceled" });
+  });
+
+  it("rejects unsigned/invalid events; the signed paid invoice updates the ledger", async () => {
+    const row = await prisma.revenueEntry.create({ data: { title: "Fixture", amount: 1, externalRef: "in_fixture" } });
+    expect((await POST(signedInvoice("missing"))).status).toBe(400);
+    expect((await POST(signedInvoice("invalid"))).status).toBe(400);
+    expect((await prisma.revenueEntry.findUniqueOrThrow({ where: { id: row.id } })).paidAt).toBeNull();
+    const response = await POST(signedInvoice());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ received: true, handled: true });
+    expect(await prisma.revenueEntry.findUnique({ where: { id: row.id } }))
+      .toMatchObject({ revenueType: "live", status: "closed_won", amount: 125 });
+  });
+
+  it.fails("item 9: retry reuses the provider customer after a partial invoice attempt", async () => {
+    let customers = 0;
+    let items = 0;
+    fakeHttp([
+      ["POST", `${stripe}/customers`, () => fakeJson({ id: `cus_fixture_${++customers}` })],
+      ["POST", `${stripe}/invoiceitems`, () => ++items === 1 ? fakeJson({ error: { message: "fixture failure" } }, 503) : fakeJson({ id: "ii_fixture" })],
+      ["POST", `${stripe}/invoices`, () => fakeJson({ id: "in_fixture" })],
+      ["POST", `${stripe}/invoices/in_fixture/finalize`, () => fakeJson({ id: "in_fixture", status: "open" })],
+    ]);
+    const inv = (await raiseInvoiceApproval((await prospect()).id, { amountCents: 12500 }))!;
+    await approve(inv.approvalId);
+    const first = await processApprovedInvoices();
+    const second = await processApprovedInvoices();
+    if (first.failed !== 1 || second.invoiced !== 1) return; // Unexpected fixture path must not satisfy it.fails.
+    expect(customers).toBe(1);
+  });
+
+  it.fails("item 9: duplicate signed event does not rewrite paidAt", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const row = await prisma.revenueEntry.create({ data: { title: "Fixture", amount: 1, externalRef: "in_fixture" } });
+    const event = signedInvoice();
+    const firstResponse = await POST(event.clone());
+    const first = (await prisma.revenueEntry.findUniqueOrThrow({ where: { id: row.id } })).paidAt;
+    vi.setSystemTime(new Date(Date.now() + 1000));
+    const retry = await POST(event);
+    const second = (await prisma.revenueEntry.findUniqueOrThrow({ where: { id: row.id } })).paidAt;
+    if (firstResponse.status !== 200 || retry.status !== 200 || !first || !second) return;
+    expect(second.toISOString()).toBe(first.toISOString());
+  });
+});
