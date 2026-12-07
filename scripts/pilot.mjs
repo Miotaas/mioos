@@ -116,6 +116,8 @@ async function verify(url,env,since) {
       const verified=await change({action:"save",id:stored.id,revision:stored.revision,notes,confirmed:true});
       const item=(await verified.json()).case;
       assert.equal(item.confirmed,true);
+      assert.equal((await change({action:"approve-build",id:item.id,revision:item.revision,
+        scope:"Maak een eerste versie met fictieve gegevens.",approved:true})).status,409);
       assert.equal((await change({action:"propose",id:item.id,revision:item.revision})).status,503);
     }else{
       assert.equal(list.cases.length,1);

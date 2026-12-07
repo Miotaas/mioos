@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {prisma} from "@/lib/db";
 import {planSolutions} from "@/lib/divisions/solutions-workbench";
-import {type DiscoveryCase,discoveryStory,getNotes,idPattern,readyForReview} from "@/lib/divisions/solutions-discovery";
+import {type DiscoveryCase,discoveryStory,getNotes,idPattern,makeEngineeringOrder,readyForReview} from "@/lib/divisions/solutions-discovery";
 
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -42,10 +42,10 @@ export async function POST(request:Request){
     if(!input||typeof input!=="object"||Array.isArray(input))throw new Error();
   }catch{return json({error:"Ongeldige klantcase."},400);}
   const {action,id,revision}=input;
-  if(action!=="save"&&action!=="propose")return json({error:"Ongeldige stap."},400);
+  if(action!=="save"&&action!=="propose"&&action!=="approve-build")return json({error:"Ongeldige stap."},400);
   if(id!==undefined&&(typeof id!=="string"||!idPattern.test(id)||!validRevision(revision)))
     return json({error:"Ongeldige caseversie."},400);
-  if(id===undefined&&(action==="propose"||revision!==undefined))return json({error:"Sla eerst de klantcase op."},400);
+  if(id===undefined&&(action!=="save"||revision!==undefined))return json({error:"Sla eerst de klantcase op."},400);
   const caseId=typeof id==="string"?id:randomUUID();
   const key=prefix+caseId;
   try{
@@ -59,7 +59,7 @@ export async function POST(request:Request){
       if(!notes||typeof input.confirmed!=="boolean")return json({error:"Geef de case een naam en controleer de velden."},400);
       if(input.confirmed&&!readyForReview(notes))return json({error:"Leg eerst bron, voorbeeld, gevolgen en succescriterium vast. Los de blokkerende vragen op."},422);
       if(saved&&saved.confirmed===input.confirmed&&JSON.stringify(saved.notes)===JSON.stringify(notes))return json({case:saved});
-      const next:DiscoveryCase={id:caseId,revision:(saved?.revision??0)+1,notes,confirmed:input.confirmed,updatedAt:new Date().toISOString(),proposal:null};
+      const next:DiscoveryCase={id:caseId,revision:(saved?.revision??0)+1,notes,confirmed:input.confirmed,updatedAt:new Date().toISOString(),proposal:null,order:null};
       const value=JSON.stringify(next);
       if(row){
         if(!(await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value}})).count)
@@ -76,6 +76,25 @@ export async function POST(request:Request){
     }
 
     if(!row||!saved?.confirmed||!readyForReview(saved.notes))return json({error:"Bevestig eerst de klantvraag en het succescriterium."},409);
+    if(action==="approve-build"){
+      if(!saved.proposal)return json({error:"Maak en beoordeel eerst het voorstel."},409);
+      if(input.approved!==true)return json({error:"Bevestig eerst de afbakening voor de testomgeving."},400);
+      const order=makeEngineeringOrder(saved,input.scope,new Date().toISOString());
+      if(!order)return json({error:"Geef een afbakening van 15 tot 1.000 tekens en controleer het voorstel."},422);
+      if(saved.order){
+        if(saved.order.scope===order.scope)return json({case:saved});
+        return json({error:"Deze versie heeft al een bouwopdracht. Bewerk en bevestig de case voor een nieuw voorstel."},409);
+      }
+      const next={...saved,order};
+      const updated=await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(next)}});
+      if(!updated.count){
+        const fresh=await prisma.systemConfig.findUnique({where:{key}});
+        const item=fresh?JSON.parse(fresh.value) as DiscoveryCase:null;
+        if(item?.revision===saved.revision&&item.order?.scope===order.scope)return json({case:item});
+        return json({error:"De case is intussen gewijzigd. Vernieuw de pagina."},409);
+      }
+      return json({case:next},201);
+    }
     if(saved.proposal)return json({case:saved});
     const localModel=model();
     if(!localModel)return json({error:"Er is geen lokaal AI-model ingesteld."},503);
