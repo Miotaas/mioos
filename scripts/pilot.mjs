@@ -96,6 +96,14 @@ async function verify(url,env,since) {
   assert.equal(result.status,200);
   const view=await result.json();
   assert.equal(view.stopState,"paused");
+  assert.equal((await response(url+"/api/pilot/solutions-workbench")).status,401);
+  const workbench=url+"/api/pilot/solutions-workbench";
+  assert.equal((await response(workbench,{headers})).status,200);
+  assert.equal((await response(workbench,{method:"POST",headers})).status,403);
+  if(smoke){
+    assert.equal((await (await response(workbench,{headers})).json()).enabled,false);
+    assert.equal((await response(workbench,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-workbench","content-type":"application/json"}})).status,503);
+  }
   assert.equal(view.divisions.length,4);
   assert.equal((await response(url+"/api/autonomy/status",{method:"POST",headers:{...headers,"content-type":"application/json"},body:'{"paused":false}'})).status,423);
   if(smoke){
@@ -122,8 +130,8 @@ async function verify(url,env,since) {
     console.log("Offline rehearsal: five steps, one review, idempotent and readable after restart.");
   }
 }
-async function start(env,port) {
-  const nodes=[child(["--import","tsx","runtime/runtime-worker.ts"],env),child(["node_modules/next/dist/bin/next","start","--hostname",socketHost,"--port",String(port)],env)];
+async function start(env,port,localModel) {
+  const nodes=[child(["--import","tsx","runtime/runtime-worker.ts"],env),child(["node_modules/next/dist/bin/next","start","--hostname",socketHost,"--port",String(port)],localModel?{...env,MIOOS_PILOT_LOCAL_MODEL:localModel}:env)];
   return nodes;
 }
 async function main() {
@@ -138,6 +146,11 @@ async function main() {
   const data=smoke?(temp=mkdtempSync(join(tmpdir(),"mioos-pilot-"))):(process.env.MIOOS_PILOT_DATA_DIR??join(homedir(),".local","share","mioos-pilot"));
   const database=prepare(data);
   const env={PATH:process.env.PATH??"",HOME:homedir(),NODE_ENV:"production",NEXT_TELEMETRY_DISABLED:"1",DATABASE_URL:`file:${database}`,MIOOS_PILOT:"true", MIOOS_PILOT_FIXTURE:String(smoke),MIOOS_USERNAME:username,MIOOS_PASSWORD:password,SESSION_SECRET:secret,RUNTIME_INTERVAL_MS:smoke?"1000":"60000"};
+  // Opt in to a local model for the web process only. No provider keys are forwarded.
+  const localModel=process.env.MIOOS_PILOT_LOCAL_MODEL;
+  if(!smoke&&localModel){
+    if(!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,80}$/.test(localModel))throw new Error("Invalid MIOOS_PILOT_LOCAL_MODEL.");
+  }
   const port=smoke?await freePort():Number(process.env.MIOOS_PILOT_PORT??"3100");
   if(!Number.isInteger(port)||port<1024||port>65535) throw new Error("Invalid MIOOS_PILOT_PORT.");
   const run=args=>execFileSync(process.execPath,args,{cwd:root,env,stdio:"inherit"});
@@ -151,7 +164,7 @@ async function main() {
   }
   for(let round=1;round<=(smoke?2:1);round++){
     const since=Date.now();
-    const nodes=await start(env,port);
+    const nodes=await start(env,port,smoke?undefined:localModel);
     try {
       const premature=Promise.race(nodes.map(n=>n.done)).then(({code,signal})=>{
         if(!stopping)throw new Error(`Pilot process exited before expected shutdown (${signal??code}).`);
