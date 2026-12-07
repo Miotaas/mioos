@@ -1,11 +1,12 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { bookingConflicts, type Booking } from "./booking-prototype";
 import { createDivisionDesk } from "./organization";
+import { RESERVATION_CASE_NAME, RESERVATION_CASE_SOLUTION } from "./solutions-case";
 
 // Test-only market and conversations. The rehearsal has no mail, phone, social,
 // model, payment or web provider dependency. Nothing here can send a message.
 const market=[
-  {name:"Rivieren Materieel (fictief)",recurrence:4,fit:3,evidence:"Gebruikt meerdere planningslijsten voor één verhuurvoorraad."},
+  {name:RESERVATION_CASE_NAME,recurrence:4,fit:3,evidence:"Gebruikt meerdere planningslijsten voor één verhuurvoorraad."},
   {name:"Duin Interieur (fictief)",recurrence:1,fit:2,evidence:"Een eenmalige vraag over de presentatie van het aanbod."},
   {name:"Noord Print (fictief)",recurrence:2,fit:3,evidence:"Wekelijks één export die achteraf gecorrigeerd wordt."},
 ];
@@ -21,7 +22,7 @@ const sample: Booking[]=[
   {id:"B4",resource:"aanhanger-2",start:10,end:11,status:"confirmed"},
 ];
 
-export async function runSolutionsRehearsal(db: PrismaClient) {
+export async function runSolutionsRehearsal(db: PrismaClient | Prisma.TransactionClient) {
   const desk=await createDivisionDesk(db,"mio-solutions");
   const [picked]=market.map(c=>({...c,score:c.recurrence*2+c.fit})).sort((a,b)=>b.score-a.score);
   const kickoff=await desk.write("head",{
@@ -39,7 +40,7 @@ export async function runSolutionsRehearsal(db: PrismaClient) {
   });
   const engineering=await desk.handoffFrom("engineering",discovery.id,{
     title:"Engineering: testbare controle op dubbele reserveringen",
-    content:"Prototype: lees een fictieve reserveringslijst en signaleer overlap voor hetzelfde materieel. Geen vervanging van bestaande agenda’s en geen schrijfacties naar die agenda’s. Code: lib/divisions/booking-prototype.ts.",
+    content:[RESERVATION_CASE_SOLUTION.title,...RESERVATION_CASE_SOLUTION.workflow,RESERVATION_CASE_SOLUTION.example,RESERVATION_CASE_SOLUTION.built,RESERVATION_CASE_SOLUTION.notBuilt].join("\n\n"),
     outputType:"mvp",
   });
   const pairs=bookingConflicts(sample);
@@ -56,5 +57,5 @@ export async function runSolutionsRehearsal(db: PrismaClient) {
     outputType:"briefing_note",review:true,
   });
   const approval=await desk.requestFounderReview(headReview.id);
-  return {selected:picked.name,checks,approval:approval.status,founderReviewId:approval.id,headOutputId:headReview.id};
+  return {selected:picked.name,checks,approval:approval.status,founderReviewId:approval.id,headOutputId:headReview.id, solution:RESERVATION_CASE_SOLUTION, steps:[kickoff,discovery,engineering,delivery,headReview].map(({title,content})=>({title,content}))};
 }

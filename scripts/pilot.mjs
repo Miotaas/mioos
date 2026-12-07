@@ -101,6 +101,25 @@ async function verify(url,env,since) {
   if(smoke){
     assert.equal(view.queue.counts.queued,1);
     assert.ok(view.approvals.items.some(row=>row.title==="Pilot smoke: interne beoordeling"));
+    const rehearsal=url+"/api/pilot/solutions-rehearsal";
+    assert.equal((await response(rehearsal,{method:"POST",headers})).status,403);
+    assert.equal((await response(rehearsal,{method:"POST",headers:{"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-rehearsal"}})).status,401);
+    const run=()=>response(rehearsal,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-rehearsal"}});
+    const [first,second]=await Promise.all([run(),run()]);
+    assert.ok(first.ok&&second.ok);
+    const [{result:initial},{result:repeated}]=await Promise.all([first.json(),second.json()]);
+    assert.equal(initial.founderReviewId,repeated.founderReviewId);
+    assert.equal(initial.checks.foundConflicts,1);
+    assert.equal(initial.steps.length,5);
+    assert.equal(initial.solution.title,"Reserveringscheck vóór bevestiging");
+    assert.equal(initial.solution.workflow.length,3);
+    assert.match(initial.solution.notBuilt,/niet aangesloten/);
+    const final=await (await response(url+"/api/company/command-center",{headers})).json();
+    assert.equal(final.approvals.items.filter(item=>item.id===initial.founderReviewId).length,1);
+    assert.equal(final.approvals.total,2);
+    const held=await (await response(rehearsal,{headers})).json();
+    assert.equal(held.result.founderReviewId,initial.founderReviewId);
+    console.log("Offline rehearsal: five steps, one review, idempotent and readable after restart.");
   }
 }
 async function start(env,port) {

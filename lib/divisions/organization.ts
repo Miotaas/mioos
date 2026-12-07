@@ -51,8 +51,10 @@ export async function seedRehearsalOrganization(db: PrismaClient) {
 }
 
 /** Divisional data boundary for the rehearsal. No unscoped department lookup. */
-export async function createDivisionDesk(db: PrismaClient, slug: DivisionSlug) {
+export async function createDivisionDesk(db: PrismaClient | Prisma.TransactionClient, slug: DivisionSlug) {
   if (!enabledForRehearsal.has(slug)) throw new Error("This division is not enabled for rehearsal.");
+  const inTransaction = <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+    "$transaction" in db ? db.$transaction(fn) : fn(db);
   const organization: Division = DIVISIONS[slug];
   const ownedSlugs = organization.roles.map(role=>teamSlug(slug,role.key));
 
@@ -80,7 +82,7 @@ export async function createDivisionDesk(db: PrismaClient, slug: DivisionSlug) {
 
   await requireUnit(db);
   async function writeInternal(role: string, data: Output, inputId?: string) {
-    return db.$transaction(async tx=>{
+    return inTransaction(async tx=>{
       const unit=await requireUnit(tx);
       const team=await requireTeam(tx,role);
       if(inputId && !(await ownOutput(tx,unit.id,inputId))) throw new Error("Handoffs require output from the same division.");
@@ -101,10 +103,10 @@ export async function createDivisionDesk(db: PrismaClient, slug: DivisionSlug) {
   }
 
   return {
-    readOutput:(id:string)=>db.$transaction(async tx=>ownOutput(tx,(await requireUnit(tx)).id,id)),
+    readOutput:(id:string)=>inTransaction(async tx=>ownOutput(tx,(await requireUnit(tx)).id,id)),
     write:(role:string,data:Output)=>writeInternal(role,data),
     handoffFrom:(role:string,inputId:string,data:Output)=>writeInternal(role,data,inputId),
-    requestFounderReview:(outputId:string)=>db.$transaction(async tx=>{
+    requestFounderReview:(outputId:string)=>inTransaction(async tx=>{
       const unit=await requireUnit(tx);
       const head=await requireTeam(tx,"head");
       const output=await ownOutput(tx,unit.id,outputId);

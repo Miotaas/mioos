@@ -18,8 +18,9 @@ export async function middleware(req: NextRequest) {
   const secret = getSessionSecretSafe();
 
   if (token && (await verifySessionToken(token, secret))) {
-    // Read-only pilot: login/logout above remain usable, business writes do not.
-    if (process.env.MIOOS_PILOT === "true" && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    // One allowlisted write runs only fixed offline fixtures. Business writes stay disabled.
+    const offlineRehearsal=pathname==="/api/pilot/solutions-rehearsal" && req.method==="POST";
+    if (process.env.MIOOS_PILOT === "true" && !offlineRehearsal && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
       return NextResponse.json({ error: "Pilootmodus: zakelijke wijzigingen staan uit.", code: "PILOT_READ_ONLY" }, { status: 423 });
     }
     return NextResponse.next();
