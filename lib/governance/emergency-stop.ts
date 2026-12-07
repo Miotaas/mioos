@@ -12,6 +12,7 @@ export class EmergencyStopError extends Error {
 
 /** Only explicit false permits business traffic. Never cache this read. */
 export async function getEmergencyStopState(): Promise<StopState> {
+  if (process.env.MIOOS_PILOT === "true") return "paused";
   try {
     const config = await prisma.systemConfig.findUnique({ where: { key: KEY } });
     if (config?.value === "true") return "paused";

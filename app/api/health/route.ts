@@ -21,8 +21,10 @@ export async function GET() {
 
   // Scheduler: active in production or when explicitly enabled
   const schedulerEnabled =
-    process.env.NODE_ENV === "production" ||
-    process.env.ENABLE_SCHEDULE_RUNNER === "true";
+    process.env.MIOOS_PILOT !== "true" && (
+      process.env.NODE_ENV === "production" ||
+      process.env.ENABLE_SCHEDULE_RUNNER === "true"
+    );
 
   const autonomyState = dbOk ? await getEmergencyStopState() : "unverified";
 

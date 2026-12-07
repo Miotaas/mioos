@@ -432,8 +432,11 @@ export async function runRuntimeLoop(): Promise<void> {
   if (await isAutonomyPaused()) {
     await recordHeartbeat().catch(err => console.error("[loop] Paused heartbeat failed:", err));
     await incrementLoopCount().catch(err => console.error("[loop] Paused count failed:", err));
-    await runReplyDetection();
-    await runAlerts(true);
+    // The pilot emits a real heartbeat but does not touch external channels.
+    if (process.env.MIOOS_PILOT !== "true") {
+      await runReplyDetection();
+      await runAlerts(true);
+    }
     return;
   }
 

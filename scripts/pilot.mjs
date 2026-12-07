@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import {spawn,execFileSync} from "node:child_process";
+import {randomBytes} from "node:crypto";
+import {existsSync,mkdtempSync,mkdirSync,readFileSync,realpathSync,rmSync,statSync,writeFileSync} from "node:fs";
+import {createServer} from "node:net";
+import {homedir,tmpdir} from "node:os";
+import {dirname,join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {setTimeout as delay} from "node:timers/promises";
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const smoke=process.argv.includes("--smoke");
+const mode=0o700;
+process.umask(0o077);
+const socketHost="127.0.0.1";
+const defaults={user:"pilot",password:randomBytes(24).toString("base64url"),secret:randomBytes(32).toString("hex")};
+let temp,lock;
+const processes=new Set();
+let stopping=false;
+const onSignal=()=>{stopping=true;for(const p of processes) p.kill("SIGTERM");};
+for(const signal of ["SIGINT","SIGTERM"]) process.on(signal,onSignal);
+
+function child(args,env) {
+  const p=spawn(process.execPath,args,{cwd:root,env,stdio:"inherit"});
+  processes.add(p);
+  const done=new Promise((yes,no)=>{
+    p.once("exit",(code,signal)=>yes({code,signal}));
+    p.once("error",no);
+  }).finally(()=>processes.delete(p));
+  return {p,done};
+}
+async function stop(nodes) {
+  for(const {p} of nodes) if(processes.has(p)) p.kill("SIGTERM");
+  const done=Promise.allSettled(nodes.map(n=>n.done));
+  const timeout=await Promise.race([done.then(()=>false),delay(5000, true,{ref:false})]);
+  if(timeout) {
+    for(const {p} of nodes) if(processes.has(p)) p.kill("SIGKILL");
+    await done;
+  }
+}
+async function freePort() {
+  const server=createServer();
+  return new Promise((ok,no)=>{
+    server.once("error",no);
+    server.listen(0,socketHost,()=>{const {port}=server.address();server.close(e=>e?no(e):ok(port));});
+  });
+}
+function prepare(data) {
+  mkdirSync(data,{recursive:true,mode});
+  const base=realpathSync(data);
+  const database=join(base,"pilot.db");
+  const marker=join(base,".mioos-pilot");
+  lock=join(base,".launch-lock");
+  try { mkdirSync(lock,{mode}); }
+  catch { lock=undefined;throw new Error("Pilot is already starting/running, or a stale .launch-lock needs operator review."); }
+  if(!existsSync(marker)) {
+    if(existsSync(database)) throw new Error("Refusing to use an existing database without a pilot marker.");
+    writeFileSync(marker,"mioos-pilot-v1\n",{flag:"wx",mode:0o600});
+  }
+  if(readFileSync(marker,"utf8")!=="mioos-pilot-v1\n") throw new Error("Invalid pilot marker.");
+  if(existsSync(database)&&(!statSync(database).isFile()||realpathSync(database)!==database)) throw new Error("pilot.db must be a regular file, not a symlink.");
+  return database;
+}
+async function response(url,opts) {
+  return fetch(url,{...opts,signal:AbortSignal.timeout(6000)});
+}
+async function until(check,max=50) {
+  let last;
+  for(let i=0;i<max&&!stopping;i++){
+    try {const value=await check();if(value)return value;}catch(e){last=e;}
+    await delay(250);
+  }
+  throw last??new Error("Pilot readiness timed out.");
+}
+async function verify(url,env,since) {
+  await until(async()=>{
+    const r=await response(url+"/api/health");
+    if(!r.ok)return false;
+    const h=await r.json();
+    return h.db.ok&&h.auth.configured&&h.autonomy.state==="paused"&&!h.scheduler.enabled;
+  });
+  assert.equal((await response(url+"/api/company/command-center")).status,401);
+  const login=await response(url+"/api/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({username:env.MIOOS_USERNAME,password:env.MIOOS_PASSWORD})});
+  assert.equal(login.status,200);
+  const raw=login.headers.get("set-cookie");
+  assert.match(raw??"",/; Secure\b/);
+  const cookie=raw.split(";")[0];
+  const headers={cookie};
+  await until(async()=>{
+    const r=await response(url+"/api/runtime/status",{headers});
+    assert.equal(r.status,200);
+    const worker=await r.json();
+    return worker.status==="running"&&Date.parse(worker.lastHeartbeat)>=since;
+  });
+  const result=await response(url+"/api/company/command-center",{headers});
+  assert.equal(result.status,200);
+  const view=await result.json();
+  assert.equal(view.stopState,"paused");
+  assert.equal(view.divisions.length,4);
+  assert.equal((await response(url+"/api/autonomy/status",{method:"POST",headers:{...headers,"content-type":"application/json"},body:'{"paused":false}'})).status,423);
+  if(smoke){
+    assert.equal(view.queue.counts.queued,1);
+    assert.ok(view.approvals.items.some(row=>row.title==="Pilot smoke: interne beoordeling"));
+  }
+}
+async function start(env,port) {
+  const nodes=[child(["--import","tsx","runtime/runtime-worker.ts"],env),child(["node_modules/next/dist/bin/next","start","--hostname",socketHost,"--port",String(port)],env)];
+  return nodes;
+}
+async function main() {
+  for(const file of [".env",".env.local",".env.production",".env.production.local"]){
+    if(existsSync(join(root,file))) throw new Error(`Pilot requires a clean checkout: move ${file} outside it.`);
+  }
+  if(!existsSync(join(root,".next","BUILD_ID"))) throw new Error("Run npm run build before starting the pilot.");
+  const username=smoke?defaults.user:process.env.MIOOS_USERNAME;
+  const password=smoke?defaults.password:process.env.MIOOS_PASSWORD;
+  const secret=smoke?defaults.secret:process.env.SESSION_SECRET;
+  if(!username||!password||password.length<16||!secret||secret.length<32) throw new Error("Set MIOOS_USERNAME, MIOOS_PASSWORD (16+ characters), and SESSION_SECRET (32+ characters) outside the checkout.");
+  const data=smoke?(temp=mkdtempSync(join(tmpdir(),"mioos-pilot-"))):(process.env.MIOOS_PILOT_DATA_DIR??join(homedir(),".local","share","mioos-pilot"));
+  const database=prepare(data);
+  const env={PATH:process.env.PATH??"",HOME:homedir(),NODE_ENV:"production",NEXT_TELEMETRY_DISABLED:"1",DATABASE_URL:`file:${database}`,MIOOS_PILOT:"true", MIOOS_PILOT_FIXTURE:String(smoke),MIOOS_USERNAME:username,MIOOS_PASSWORD:password,SESSION_SECRET:secret,RUNTIME_INTERVAL_MS:smoke?"1000":"60000"};
+  const port=smoke?await freePort():Number(process.env.MIOOS_PILOT_PORT??"3100");
+  if(!Number.isInteger(port)||port<1024||port>65535) throw new Error("Invalid MIOOS_PILOT_PORT.");
+  const run=args=>execFileSync(process.execPath,args,{cwd:root,env,stdio:"inherit"});
+  const url=`http://${socketHost}:${port}`;
+  if(existsSync(database)) {
+    // Reuse the pilot DB without implicitly applying new schema on restart.
+    run(["--import","tsx","scripts/pilot-bootstrap.ts"]);
+  } else {
+    run(["node_modules/prisma/build/index.js","db","push","--skip-generate"]);
+    run(["--import","tsx","scripts/pilot-bootstrap.ts"]);
+  }
+  for(let round=1;round<=(smoke?2:1);round++){
+    const since=Date.now();
+    const nodes=await start(env,port);
+    try {
+      const premature=Promise.race(nodes.map(n=>n.done)).then(({code,signal})=>{
+        if(!stopping)throw new Error(`Pilot process exited before expected shutdown (${signal??code}).`);
+      });
+      await Promise.race([verify(url,env,since),premature]);
+      console.log(smoke?`Pilot smoke ${round}/2 succeeded: auth, dashboard, SQLite, worker heartbeat, read-only gate.`:`MioOS pilot ready on ${url}; use HTTPS for browser login. Business execution remains off.`);
+      if(!smoke) await premature;
+    }finally{await stop(nodes);}
+  }
+}
+main().catch(error=>{if(!stopping){console.error(error);process.exitCode=1;}}).finally(()=>{
+  if(lock) rmSync(lock,{recursive:true,force:true});
+  if(temp) rmSync(temp,{recursive:true,force:true});
+});
