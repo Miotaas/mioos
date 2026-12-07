@@ -13,7 +13,7 @@ import { DecisionsView } from "@/components/decisions/DecisionsView";
 import { LifeView } from "@/components/life/LifeView";
 import { SettingsView } from "@/components/settings/SettingsView";
 // ── V3 legacy — still routable ──────────────────────────────────────
-import { TodayView } from "@/components/today/TodayView";
+import { FounderHome } from "@/components/today/FounderHome";
 import { DecideView } from "@/components/decide/DecideView";
 import { ProjectsView } from "@/components/dashboard/ProjectsView";
 import { TeamsView } from "@/components/teams/TeamsView";
@@ -62,7 +62,7 @@ export default function Home() {
         <div className="relative z-10 flex-1 overflow-hidden pb-[60px] md:pb-0">
 
           {/* ── Primary Navigation (6 destinations) ───────────── */}
-          {activeView === "today"     && <ErrorBoundary label="Today"><TodayView /></ErrorBoundary>}
+          {activeView === "today"     && <ErrorBoundary label="Start"><FounderHome /></ErrorBoundary>}
           {activeView === "decide"    && <ErrorBoundary label="Decide"><DecisionsView /></ErrorBoundary>}
           {activeView === "projects"  && <ErrorBoundary label="Projects"><ProjectsView /></ErrorBoundary>}
           {activeView === "workforce" && <ErrorBoundary label="Workforce"><WorkforceView /></ErrorBoundary>}

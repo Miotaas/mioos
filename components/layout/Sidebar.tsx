@@ -21,7 +21,7 @@ const navGroups: {
   {
     label: "",
     items: [
-      { id: "today",  label: "Today",  icon: Sun,   accentColor: "#F59E0B" },
+      { id: "today",  label: "Start",  icon: Sun,   accentColor: "#F59E0B" },
       { id: "company", label: "Bedrijf", icon: Building2, accentColor: "#00D4FF" },
       { id: "decide", label: "Decide", icon: Scale, accentColor: "#EF4444" },
     ],

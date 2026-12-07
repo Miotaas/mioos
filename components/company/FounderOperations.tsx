@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, ClipboardList, Layers3, RefreshCw, Search, Shield } from "lucide-react";
 import { useAppStore } from "@/store/appStore";
-import type { FounderQueueState, FounderSnapshot } from "@/lib/founder-dashboard/types";
+import type { FounderQueueState } from "@/lib/founder-dashboard/types";
+import { useFounderSnapshot } from "./useFounderSnapshot";
 
 const STATE_ORDER = ["queued", "running", "blocked", "completed"] as const;
 const QUEUE_STATE = {
@@ -33,42 +34,10 @@ function StateBadge({ state }: { state: FounderQueueState }) {
 
 export function FounderOperations() {
   const setActiveView = useAppStore((store) => store.setActiveView);
-  const [snapshot, setSnapshot] = useState<FounderSnapshot | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const { snapshot, loading, error, refresh } = useFounderSnapshot();
   const [status, setStatus] = useState<FounderQueueState | "all">("all");
   const [division, setDivision] = useState("all");
   const [search, setSearch] = useState("");
-  const request = useRef<AbortController | null>(null);
-
-  const refresh = useCallback(async () => {
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
-    setLoading(true);
-    setError(false);
-    try {
-      const response = await fetch("/api/company/command-center", { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error("Status niet beschikbaar");
-      const data = await response.json() as FounderSnapshot;
-      if (!controller.signal.aborted) setSnapshot(data);
-    } catch {
-      if (!controller.signal.aborted) setError(true);
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refresh();
-    }, 30_000);
-    return () => {
-      window.clearInterval(timer);
-      request.current?.abort();
-    };
-  }, [refresh]);
 
   const queueItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("nl");
