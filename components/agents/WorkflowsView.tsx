@@ -19,9 +19,9 @@ const TRIGGER_LABELS: Record<WorkflowTrigger, string> = {
   completed_run:    "Completed Run",
 };
 const TRIGGER_COLOR: Record<WorkflowTrigger, string> = {
-  manual:           "#475569",
-  approved_action:  "#f59e0b",
-  completed_run:    "#10b981",
+  manual:           "#5a665b",
+  approved_action:  "#86541f",
+  completed_run:    "#37654d",
 };
 
 function fmtDate(d: string): string {
@@ -36,7 +36,7 @@ interface FormState {
 const DEFAULT_FORM: FormState = {
   name: "", sourceAgentId: "", targetAgentId: "", triggerType: "manual", enabled: false,
 };
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
 
 // ── main component ─────────────────────────────────────────────────
 export function WorkflowsView() {
@@ -163,10 +163,10 @@ export function WorkflowsView() {
         {/* ── Overview stats ───────────────────────────────────── */}
         {!loading && (
           <div className="grid grid-cols-4 gap-3">
-            <OverviewStat label="Total Workflows" value={workflows.length} color="#6366f1" />
-            <OverviewStat label="Enabled" value={enabledCount} color="#10b981" />
-            <OverviewStat label="Connected Agents" value={connectedAgentIds.size} color="#3b82f6" />
-            <OverviewStat label="Standalone Agents" value={standaloneCount} color="#475569" />
+            <OverviewStat label="Total Workflows" value={workflows.length} color="#315843" />
+            <OverviewStat label="Enabled" value={enabledCount} color="#37654d" />
+            <OverviewStat label="Connected Agents" value={connectedAgentIds.size} color="#315843" />
+            <OverviewStat label="Standalone Agents" value={standaloneCount} color="#5a665b" />
           </div>
         )}
 
@@ -177,7 +177,7 @@ export function WorkflowsView() {
 
         {/* ── Empty state ─────────────────────────────────────── */}
         {!loading && workflows.length === 0 && (
-          <div className="rounded-xl border border-white/[0.06] bg-surface-1 py-14 flex flex-col items-center text-center">
+          <div className="rounded-xl border border-studio-line bg-surface-1 py-14 flex flex-col items-center text-center">
             <div className="w-14 h-14 rounded-2xl bg-accent-cyan/10 border border-accent-cyan/20 flex items-center justify-center mb-4">
               <Network className="w-7 h-7 text-accent-cyan opacity-60" />
             </div>
@@ -265,7 +265,7 @@ export function WorkflowsView() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-3 border border-white/[0.06]">
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-3 border border-studio-line">
             <input
               type="checkbox"
               id="wfEnabled"
@@ -299,7 +299,7 @@ export function WorkflowsView() {
 
 function OverviewStat({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-surface-1 px-4 py-3.5">
+    <div className="rounded-xl border border-studio-line bg-surface-1 px-4 py-3.5">
       <p className="text-2xl font-bold font-mono leading-none mb-1" style={{ color }}>{value}</p>
       <p className="text-[10px] text-text-muted">{label}</p>
     </div>
@@ -315,13 +315,13 @@ function WorkflowCard({
   onToggle: () => void;
 }) {
   const trigType = wf.triggerType as WorkflowTrigger;
-  const trigColor = TRIGGER_COLOR[trigType] ?? "#475569";
+  const trigColor = TRIGGER_COLOR[trigType] ?? "#5a665b";
   const trigLabel = TRIGGER_LABELS[trigType] ?? wf.triggerType;
 
   return (
     <div className={cn(
       "rounded-xl border bg-surface-1 p-4 flex flex-col gap-4 transition-all",
-      wf.enabled ? "border-white/[0.08]" : "border-white/[0.04] opacity-60",
+      wf.enabled ? "border-studio-line" : "border-studio-line opacity-60",
     )}>
       {/* Card header */}
       <div className="flex items-start justify-between gap-2">
@@ -336,14 +336,14 @@ function WorkflowCard({
               "text-[10px] px-2 py-1 rounded-lg border transition-all",
               wf.enabled
                 ? "bg-accent-green/10 border-accent-green/20 text-accent-green hover:bg-accent-green/20"
-                : "bg-surface-3 border-white/[0.08] text-text-muted hover:text-text-secondary"
+                : "bg-surface-3 border-studio-line text-text-muted hover:text-text-secondary"
             )}
           >
             {wf.enabled ? <><CheckCircle2 className="w-3 h-3 inline mr-0.5" />On</> : "Off"}
           </button>
           <button
             onClick={onEdit}
-            className="p-1.5 rounded hover:bg-white/[0.08] text-text-muted hover:text-text-primary transition-all"
+            className="p-1.5 rounded hover:bg-studio-tone/5 text-text-muted hover:text-text-primary transition-all"
             title="Edit"
           >
             <Pencil className="w-3 h-3" />
@@ -370,7 +370,7 @@ function WorkflowCard({
 
         {/* Connector */}
         <div className="flex flex-col items-center py-2 gap-1.5">
-          <div className="w-px h-4 bg-white/[0.08]" />
+          <div className="w-px h-4 bg-studio-tone/5" />
           <div
             className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-medium"
             style={{ color: trigColor, background: `${trigColor}12`, borderColor: `${trigColor}30` }}
@@ -378,7 +378,7 @@ function WorkflowCard({
             <ArrowDown className="w-2.5 h-2.5" />
             {trigLabel}
           </div>
-          <div className="w-px h-4 bg-white/[0.08]" />
+          <div className="w-px h-4 bg-studio-tone/5" />
         </div>
 
         {/* Target node */}

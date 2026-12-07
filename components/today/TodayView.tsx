@@ -15,10 +15,10 @@ import {
 // ── Constants ──────────────────────────────────────────────────────────
 
 const DEPT_COLOR: Record<string, string> = {
-  ecommerce:          "#22C55E",
-  "automation-sales": "#8B5CF6",
-  youtube:            "#F97316",
-  "crypto-stock":     "#00D4FF",
+  ecommerce:          "#37654d",
+  "automation-sales": "#475d4d",
+  youtube:            "#8d402d",
+  "crypto-stock":     "#315843",
 };
 
 const OUTPUT_LABELS: Record<string, string> = {
@@ -98,7 +98,7 @@ interface OpportunitySnap {
 // ── Sub-components ─────────────────────────────────────────────────────
 
 function SectionLabel({
-  text, note, count, countColor = "#6b7280",
+  text, note, count, countColor = "#5a665b",
 }: {
   text: string; note?: string; count?: number; countColor?: string;
 }) {
@@ -115,7 +115,7 @@ function SectionLabel({
           {count}
         </span>
       )}
-      <div className="flex-1 h-px bg-white/[0.04]" />
+      <div className="flex-1 h-px bg-studio-tone/5" />
       {note && (
         <span className="text-[10px] text-text-ghost/50 whitespace-nowrap">{note}</span>
       )}
@@ -150,7 +150,7 @@ function TeamImpactStrip({
 
   return (
     <button onClick={onNavigate} className="w-full text-left group">
-      <div className="flex rounded-xl border border-white/[0.04] overflow-hidden hover:border-white/[0.09] transition-colors" style={{ background: "rgba(255,255,255,0.018)" }}>
+      <div className="flex rounded-xl border border-studio-line overflow-hidden hover:border-studio-line transition-colors" style={{ background: "rgba(65,84,66,0.018)" }}>
         <div className="w-[3px] flex-shrink-0" style={{ backgroundColor: color }} />
         <div className="flex-1 px-4 py-3.5 min-w-0">
           <div className="flex items-center justify-between gap-3 mb-1.5">
@@ -170,7 +170,7 @@ function TeamImpactStrip({
           {outputs.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {outputs.slice(0, 3).map(o => (
-                <span key={o.id} className="text-[10px] px-2 py-0.5 rounded-md text-text-ghost border border-white/[0.05] truncate max-w-[180px]">
+                <span key={o.id} className="text-[10px] px-2 py-0.5 rounded-md text-text-ghost border border-studio-line truncate max-w-[180px]">
                   {o.title}
                 </span>
               ))}
@@ -265,7 +265,7 @@ export function TodayView() {
     .map(team => ({
       team,
       outputs: outputs.filter(o => (o as any).teamId === team.id),
-      color: DEPT_COLOR[getTeamDept(team)] ?? "#6b7280",
+      color: DEPT_COLOR[getTeamDept(team)] ?? "#5a665b",
     }));
   const activeImpacts = teamImpacts.filter(ti => ti.outputs.length > 0);
   const quietTeams    = teamImpacts.filter(ti => ti.outputs.length === 0);
@@ -315,7 +315,7 @@ export function TodayView() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Sun className="w-3 h-3 text-[#F59E0B]" />
+                <Sun className="w-3 h-3 text-[#86541f]" />
                 <span className="text-[10px] font-medium tracking-[0.14em] uppercase text-text-ghost">
                   {dateStr}
                 </span>
@@ -331,20 +331,20 @@ export function TodayView() {
               <button
                 onClick={load}
                 title="Refresh"
-                className="p-2 rounded-lg border border-white/[0.06] text-text-ghost hover:text-text-muted hover:border-white/[0.1] transition-all"
+                className="p-2 rounded-lg border border-studio-line text-text-ghost hover:text-text-muted hover:border-studio-line transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setDispatchOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00D4FF]/10 border border-[#00D4FF]/20 text-[#00D4FF] text-[12px] font-medium hover:bg-[#00D4FF]/15 transition-all"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#315843]/10 border border-[#315843]/20 text-[#315843] text-[12px] font-medium hover:bg-[#315843]/15 transition-all"
               >
                 <Zap className="w-3 h-3" />
                 Dispatch
               </button>
             </div>
           </div>
-          <div className="mt-8 h-px bg-white/[0.05]" />
+          <div className="mt-8 h-px bg-studio-tone/5" />
         </div>
 
         <div className="space-y-12">
@@ -387,7 +387,7 @@ export function TodayView() {
 
             {/* Opportunities discovered */}
             {opportunities.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-white/[0.04]">
+              <div className="mt-5 pt-4 border-t border-studio-line">
                 <p className="text-[13px] text-text-secondary leading-relaxed">
                   <span className="text-text-primary font-medium">
                     {opportunities.length} {opportunities.length === 1 ? "opportunity" : "opportunities"}
@@ -422,13 +422,13 @@ export function TodayView() {
                     <RevenueMetric
                       label="Monthly Revenue"
                       value={liveRevenue > 0 ? fmtEuro(liveRevenue) : "—"}
-                      color="#22C55E"
+                      color="#37654d"
                     />
-                    <div className="w-px h-10 bg-white/[0.05] mb-0.5" />
+                    <div className="w-px h-10 bg-studio-tone/5 mb-0.5" />
                     <RevenueMetric
                       label="Pipeline"
                       value={pipeline > 0 ? fmtEuro(pipeline) : "—"}
-                      color="rgba(255,255,255,0.45)"
+                      color="rgba(65,84,66,0.45)"
                     />
                     <button
                       onClick={() => setActiveView("revenue" as any)}
@@ -448,7 +448,7 @@ export function TodayView() {
               <SectionLabel
                 text="Approvals Required"
                 count={totalApprovals > 0 ? totalApprovals : undefined}
-                countColor="#EF4444"
+                countColor="#983e34"
               />
               {totalApprovals === 0 ? (
                 <p className="text-[14px] text-text-secondary">
@@ -472,7 +472,7 @@ export function TodayView() {
                   </p>
                   <button
                     onClick={() => setActiveView("decide")}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] text-[12px] font-medium hover:bg-[#EF4444]/15 transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#983e34]/10 border border-[#983e34]/20 text-[#983e34] text-[12px] font-medium hover:bg-[#983e34]/15 transition-all"
                   >
                     <Scale className="w-3.5 h-3.5" />
                     Open Decide ({totalApprovals})
@@ -485,17 +485,17 @@ export function TodayView() {
           {/* ── 4. Blocked ──────────────────────────────────────────── */}
           {blockedProjects.length > 0 && (
             <section>
-              <SectionLabel text="Blocked" countColor="#EF4444" />
+              <SectionLabel text="Blocked" countColor="#983e34" />
               <div>
                 {blockedProjects.map((p, i) => (
                   <div
                     key={p.id}
                     className={cn(
                       "flex items-start gap-3 py-3",
-                      i < blockedProjects.length - 1 && "border-b border-white/[0.03]"
+                      i < blockedProjects.length - 1 && "border-b border-studio-line"
                     )}
                   >
-                    <AlertTriangle className="w-3.5 h-3.5 text-[#EF4444] flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-[#983e34] flex-shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] text-text-primary font-medium">{p.name}</p>
                       {p.blocker && (
@@ -515,7 +515,7 @@ export function TodayView() {
               <div className="flex gap-4">
                 <div
                   className="w-[3px] rounded-full flex-shrink-0 self-stretch"
-                  style={{ backgroundColor: "#F59E0B", opacity: 0.5 }}
+                  style={{ backgroundColor: "#86541f", opacity: 0.5 }}
                 />
                 <div>
                   <p className="text-[15px] text-text-primary leading-relaxed font-medium">
@@ -524,7 +524,7 @@ export function TodayView() {
                   {totalApprovals > 0 && (
                     <button
                       onClick={() => setActiveView("decide")}
-                      className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-[#F59E0B] hover:opacity-75 transition-opacity"
+                      className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-[#86541f] hover:opacity-75 transition-opacity"
                     >
                       Go to Decide <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -585,10 +585,10 @@ function QuickDispatchModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-lg bg-[#0d1220] border border-white/[0.08] rounded-2xl shadow-2xl p-6">
+      <div className="relative z-10 w-full max-w-lg bg-[#fdfbf5] border border-studio-line rounded-2xl shadow-2xl p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-[#00D4FF]" />
+            <Zap className="w-4 h-4 text-[#315843]" />
             <h2 className="text-[15px] font-semibold text-text-primary">Dispatch Work</h2>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-text-ghost hover:text-text-muted transition-colors">
@@ -606,7 +606,7 @@ function QuickDispatchModal({
               onChange={e => setPrompt(e.target.value)}
               placeholder="e.g. Find 3 competitors to Mail Co-Pilot with pricing and positioning analysis"
               rows={4}
-              className="w-full bg-[#080d1a] border border-white/[0.08] rounded-xl px-4 py-3 text-[13px] text-text-primary placeholder:text-text-ghost resize-none focus:outline-none focus:border-[#00D4FF]/30 transition-colors leading-relaxed"
+              className="w-full bg-[#f4f1e9] border border-studio-line rounded-xl px-4 py-3 text-[13px] text-text-primary placeholder:text-text-ghost resize-none focus:outline-none focus:border-[#315843]/30 transition-colors leading-relaxed"
               autoFocus
             />
           </div>
@@ -617,7 +617,7 @@ function QuickDispatchModal({
             <select
               value={teamId}
               onChange={e => setTeamId(e.target.value)}
-              className="w-full bg-[#080d1a] border border-white/[0.08] rounded-xl px-3 py-2.5 text-[13px] text-text-secondary focus:outline-none focus:border-[#00D4FF]/30 transition-colors"
+              className="w-full bg-[#f4f1e9] border border-studio-line rounded-xl px-3 py-2.5 text-[13px] text-text-secondary focus:outline-none focus:border-[#315843]/30 transition-colors"
             >
               <option value="">Auto-route</option>
               {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -627,14 +627,14 @@ function QuickDispatchModal({
             <button
               onClick={dispatch}
               disabled={!prompt.trim() || loading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00D4FF]/15 border border-[#00D4FF]/25 text-[#00D4FF] text-[13px] font-medium hover:bg-[#00D4FF]/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#315843]/15 border border-[#315843]/25 text-[#315843] text-[13px] font-medium hover:bg-[#315843]/20 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Zap className="w-3.5 h-3.5" />
               {loading ? "Dispatching…" : "Dispatch"}
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-white/[0.07] text-text-ghost text-[13px] hover:bg-white/[0.03] transition-all"
+              className="px-4 py-2.5 rounded-xl border border-studio-line text-text-ghost text-[13px] hover:bg-studio-tone/5 transition-all"
             >
               Cancel
             </button>

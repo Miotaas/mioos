@@ -18,18 +18,18 @@ function fmtTime(date: string): string {
 }
 
 const STATUS_DOT: Record<ProjectStatus, string> = {
-  active: "#22c55e",
-  paused: "#f59e0b",
-  blocked: "#ef4444",
-  completed: "#6366f1",
-  archived: "#64748b",
+  active: "#37654d",
+  paused: "#86541f",
+  blocked: "#983e34",
+  completed: "#315843",
+  archived: "#5a665b",
 };
 
 const PRIORITY_BADGE: Record<string, { bg: string; text: string; label: string }> = {
   urgent: { bg: "bg-accent-red/10", text: "text-accent-red", label: "Urgent" },
   high:   { bg: "bg-accent-amber/10", text: "text-accent-amber", label: "High" },
   medium: { bg: "bg-accent-violet/10", text: "text-accent-violet", label: "Medium" },
-  low:    { bg: "bg-white/[0.04]", text: "text-text-muted", label: "Low" },
+  low:    { bg: "bg-studio-tone/5", text: "text-text-muted", label: "Low" },
 };
 
 const PROJECT_TYPE_BADGE: Record<string, { label: string; bg: string; text: string; border: string }> = {
@@ -48,11 +48,11 @@ const STAGE_BADGE: Record<string, { label: string; text: string }> = {
 
 function teamColor(name: string): string {
   const n = name.toLowerCase();
-  if (n.includes("commerce") || n.includes("ecommerce") || n.includes("fulfillment")) return "#22C55E";
-  if (n.includes("sales") || n.includes("outreach") || n.includes("automation") || n.includes("lead")) return "#8B5CF6";
-  if (n.includes("youtube") || n.includes("content") || n.includes("video") || n.includes("media")) return "#F97316";
-  if (n.includes("crypto") || n.includes("trading") || n.includes("finance") || n.includes("research") || n.includes("stock")) return "#00D4FF";
-  return "#6366f1";
+  if (n.includes("commerce") || n.includes("ecommerce") || n.includes("fulfillment")) return "#37654d";
+  if (n.includes("sales") || n.includes("outreach") || n.includes("automation") || n.includes("lead")) return "#475d4d";
+  if (n.includes("youtube") || n.includes("content") || n.includes("video") || n.includes("media")) return "#8d402d";
+  if (n.includes("crypto") || n.includes("trading") || n.includes("finance") || n.includes("research") || n.includes("stock")) return "#315843";
+  return "#315843";
 }
 
 function inferOwningTeam(projectId: string, allAssignments: Assignment[]): string | null {
@@ -125,7 +125,7 @@ export function ProjectsView() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-studio-line">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <FolderOpen className="w-5 h-5 text-accent-violet" />
@@ -143,7 +143,7 @@ export function ProjectsView() {
       </div>
 
       {/* Status filter */}
-      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-white/[0.06] overflow-x-auto">
+      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-studio-line overflow-x-auto">
         {statuses.map((s) => (
           <button
             key={s}
@@ -152,7 +152,7 @@ export function ProjectsView() {
               "text-xs px-3 py-1.5 rounded-lg capitalize whitespace-nowrap transition-all",
               statusFilter === s
                 ? "bg-accent-violet/15 text-accent-violet border border-accent-violet/25"
-                : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]"
+                : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5"
             )}
           >
             {s}
@@ -161,7 +161,7 @@ export function ProjectsView() {
       </div>
 
       {/* Type filter */}
-      <div className="flex items-center gap-2 px-6 py-2 border-b border-white/[0.06] overflow-x-auto">
+      <div className="flex items-center gap-2 px-6 py-2 border-b border-studio-line overflow-x-auto">
         {(["all", "venture", "initiative"] as const).map((t) => (
           <button
             key={t}
@@ -170,11 +170,11 @@ export function ProjectsView() {
               "text-xs px-3 py-1 rounded-lg capitalize whitespace-nowrap transition-all",
               typeFilter === t
                 ? t === "all"
-                  ? "bg-white/[0.08] text-text-secondary border border-white/[0.12]"
+                  ? "bg-studio-tone/5 text-text-secondary border border-studio-line"
                   : t === "venture"
                   ? "bg-accent-green/15 text-accent-green border border-accent-green/25"
                   : "bg-accent-violet/15 text-accent-violet border border-accent-violet/25"
-                : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]"
+                : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5"
             )}
           >
             {t === "all" ? "All types" : PROJECT_TYPE_BADGE[t].label}
@@ -200,7 +200,7 @@ export function ProjectsView() {
 
         <div className="grid grid-cols-2 gap-4">
           {filtered.map((project) => {
-            const dotColor = STATUS_DOT[project.status] ?? "#64748b";
+            const dotColor = STATUS_DOT[project.status] ?? "#5a665b";
             const pb = PRIORITY_BADGE[project.priority ?? "medium"] ?? PRIORITY_BADGE.medium;
             const projectOutputs = outputs
               .filter(o => o.projectId === project.id)
@@ -217,7 +217,7 @@ export function ProjectsView() {
                   "p-5 rounded-xl border bg-surface-2 cursor-pointer transition-all",
                   selectedProjectId === project.id
                     ? "border-accent-violet/30"
-                    : "border-white/[0.06] hover:border-accent-violet/20"
+                    : "border-studio-line hover:border-accent-violet/20"
                 )}
               >
                 {/* Header */}
@@ -256,7 +256,7 @@ export function ProjectsView() {
                     );
                   })()}
                   {project.stage && STAGE_BADGE[project.stage] && (
-                    <span className={cn("text-[10px] px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.06] font-medium", STAGE_BADGE[project.stage].text)}>
+                    <span className={cn("text-[10px] px-1.5 py-0.5 rounded bg-studio-tone/5 border border-studio-line font-medium", STAGE_BADGE[project.stage].text)}>
                       {STAGE_BADGE[project.stage].label}
                     </span>
                   )}
@@ -267,7 +267,7 @@ export function ProjectsView() {
                     const h = healthMap.get(project.id)!;
                     const hCls =
                       h.status === "excellent" ? "text-accent-green border-accent-green/20 bg-accent-green/10" :
-                      h.status === "good"      ? "text-[#00D4FF] border-[#00D4FF]/20 bg-[#00D4FF]/10" :
+                      h.status === "good"      ? "text-[#315843] border-[#315843]/20 bg-[#315843]/10" :
                       h.status === "warning"   ? "text-accent-amber border-accent-amber/20 bg-accent-amber/10" :
                       "text-accent-red border-accent-red/20 bg-accent-red/10";
                     return (
@@ -306,7 +306,7 @@ export function ProjectsView() {
 
                 {/* Next action */}
                 {project.nextAction && (
-                  <div className="flex items-start gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                  <div className="flex items-start gap-1.5 mb-3 px-2.5 py-1.5 rounded-lg bg-studio-tone/5 border border-studio-line">
                     <ArrowRight className="w-3 h-3 text-accent-violet mt-0.5 flex-shrink-0" />
                     <p className="text-[11px] text-text-secondary leading-snug">{project.nextAction}</p>
                   </div>
@@ -314,13 +314,13 @@ export function ProjectsView() {
 
                 {/* Recent workforce activity (5F) */}
                 {latestOutput && (
-                  <div className="mt-1 pt-3 border-t border-white/[0.04]">
+                  <div className="mt-1 pt-3 border-t border-studio-line">
                     <p className="text-[9px] text-text-ghost uppercase tracking-[0.1em] mb-1.5">Recent activity</p>
                     <div className="flex items-center gap-2">
                       <div className={cn(
                         "w-1.5 h-1.5 rounded-full flex-shrink-0",
                         latestOutput.status === "completed" || latestOutput.status === "approved" ? "bg-accent-green" :
-                        latestOutput.status === "in_progress" || latestOutput.status === "handed_off" ? "bg-[#00D4FF]" :
+                        latestOutput.status === "in_progress" || latestOutput.status === "handed_off" ? "bg-[#315843]" :
                         latestOutput.status === "in_review" ? "bg-accent-amber" : "bg-text-ghost"
                       )} />
                       <FileOutput className="w-3 h-3 text-text-ghost flex-shrink-0" />
@@ -329,7 +329,7 @@ export function ProjectsView() {
                         "text-[9px] px-1 py-0.5 rounded capitalize flex-shrink-0",
                         latestOutput.status === "completed" || latestOutput.status === "approved" ? "bg-accent-green/10 text-accent-green" :
                         latestOutput.status === "in_review" ? "bg-accent-amber/10 text-accent-amber" :
-                        "bg-white/[0.04] text-text-ghost"
+                        "bg-studio-tone/5 text-text-ghost"
                       )}>
                         {latestOutput.status.replace(/_/g, " ")}
                       </span>
@@ -356,7 +356,7 @@ export function ProjectsView() {
           const projRevenue = revenue.filter(r => r.projectId === project.id);
           const projGoals = goals.filter(g => g.projectId === project.id);
           const projApprovals = approvals.filter(a => a.projectId === project.id && a.status === "pending");
-          const STATUS_DOT_A: Record<string, string> = { pending: "#64748b", active: "#10b981", review: "#f59e0b", completed: "#6366f1", archived: "#64748b" };
+          const STATUS_DOT_A: Record<string, string> = { pending: "#5a665b", active: "#37654d", review: "#86541f", completed: "#315843", archived: "#5a665b" };
           const TABS = [
             { id: "assignments" as const, label: `Assignments (${projAssignments.length})` },
             { id: "outputs" as const,     label: `Outputs (${projOutputs.length})` },
@@ -369,7 +369,7 @@ export function ProjectsView() {
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1 min-w-0 pr-3">
                   <div className="flex items-center gap-2 mb-1">
-                    <div className="w-1.5 h-1.5 rounded-full" style={{ background: STATUS_DOT[project.status] ?? "#64748b" }} />
+                    <div className="w-1.5 h-1.5 rounded-full" style={{ background: STATUS_DOT[project.status] ?? "#5a665b" }} />
                     <h2 className="text-sm font-semibold text-text-primary">{project.name}</h2>
                     <span className={cn("text-[10px] px-1.5 py-0.5 rounded border font-medium", pb.bg, pb.text, "border-current/20")}>{pb.label}</span>
                     {projApprovals.length > 0 && (
@@ -395,7 +395,7 @@ export function ProjectsView() {
                       "text-[11px] px-3 py-1.5 rounded-lg whitespace-nowrap transition-all",
                       detailTab === t.id
                         ? "bg-accent-violet/15 text-accent-violet border border-accent-violet/25"
-                        : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]"
+                        : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5"
                     )}
                   >{t.label}</button>
                 ))}
@@ -406,8 +406,8 @@ export function ProjectsView() {
                 <div className="space-y-1.5">
                   {projAssignments.length === 0 && <p className="text-xs text-text-ghost py-2">No assignments linked to this project.</p>}
                   {projAssignments.map(a => (
-                    <div key={a.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                      <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: STATUS_DOT_A[a.status] ?? "#64748b" }} />
+                    <div key={a.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-studio-tone/5 border border-studio-line">
+                      <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: STATUS_DOT_A[a.status] ?? "#5a665b" }} />
                       <div className="flex-1 min-w-0">
                         <p className="text-[12px] text-text-secondary truncate">{a.title}</p>
                         {a.team && <p className="text-[10px] text-text-ghost">{a.team.name}</p>}
@@ -427,11 +427,11 @@ export function ProjectsView() {
                 <div className="space-y-1.5">
                   {projOutputs.length === 0 && <p className="text-xs text-text-ghost py-2">No workforce outputs linked to this project.</p>}
                   {projOutputs.map(o => (
-                    <div key={o.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+                    <div key={o.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-studio-tone/5 border border-studio-line">
                       <div className={cn(
                         "w-1.5 h-1.5 rounded-full flex-shrink-0",
                         o.status === "completed" || o.status === "approved" ? "bg-accent-green" :
-                        o.status === "in_progress" || o.status === "handed_off" ? "bg-[#00D4FF]" :
+                        o.status === "in_progress" || o.status === "handed_off" ? "bg-[#315843]" :
                         o.status === "in_review" ? "bg-accent-amber" : "bg-text-ghost"
                       )} />
                       <FileOutput className="w-3 h-3 text-text-ghost flex-shrink-0" />
@@ -440,7 +440,7 @@ export function ProjectsView() {
                       <span className={cn(
                         "text-[10px] px-1 py-0.5 rounded capitalize flex-shrink-0",
                         o.status === "completed" || o.status === "approved" ? "bg-accent-green/10 text-accent-green" :
-                        o.status === "in_review" ? "bg-accent-amber/10 text-accent-amber" : "bg-white/[0.04] text-text-ghost"
+                        o.status === "in_review" ? "bg-accent-amber/10 text-accent-amber" : "bg-studio-tone/5 text-text-ghost"
                       )}>{o.status.replace(/_/g, " ")}</span>
                     </div>
                   ))}
@@ -451,7 +451,7 @@ export function ProjectsView() {
                 <div className="space-y-1.5">
                   {projRevenue.length === 0 && <p className="text-xs text-text-ghost py-2">No revenue entries linked to this project.</p>}
                   {projRevenue.map(r => (
-                    <div key={r.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+                    <div key={r.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-studio-tone/5 border border-studio-line">
                       <TrendingUp className="w-3 h-3 text-accent-green flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-[12px] text-text-secondary truncate">{r.title}</p>
@@ -475,13 +475,13 @@ export function ProjectsView() {
                 <div className="space-y-1.5">
                   {projGoals.length === 0 && <p className="text-xs text-text-ghost py-2">No goals linked to this project.</p>}
                   {projGoals.map(g => (
-                    <div key={g.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+                    <div key={g.id} className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-studio-tone/5 border border-studio-line">
                       <div className="flex-1 min-w-0">
                         <p className="text-[12px] text-text-secondary truncate">{g.title}</p>
                         <p className="text-[10px] text-text-ghost capitalize">{g.status}</p>
                       </div>
                       <div className="flex items-center gap-1.5 flex-shrink-0">
-                        <div className="w-16 h-1 rounded-full bg-white/[0.06] overflow-hidden">
+                        <div className="w-16 h-1 rounded-full bg-studio-tone/5 overflow-hidden">
                           <div className="h-full rounded-full bg-accent-purple" style={{ width: `${g.progress ?? 0}%` }} />
                         </div>
                         <span className="text-[10px] text-text-ghost">{g.progress ?? 0}%</span>

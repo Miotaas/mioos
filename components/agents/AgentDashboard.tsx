@@ -28,17 +28,17 @@ function fmtRelative(date: string): string {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  completed: { label: "Completed", color: "#10b981", bg: "#10b98115" },
-  running:   { label: "Running",   color: "#06b6d4", bg: "#06b6d415" },
-  pending:   { label: "Pending",   color: "#f59e0b", bg: "#f59e0b15" },
-  failed:    { label: "Failed",    color: "#ef4444", bg: "#ef444415" },
-  cancelled: { label: "Cancelled", color: "#475569", bg: "#47556915" },
+  completed: { label: "Completed", color: "#37654d", bg: "#37654d15" },
+  running:   { label: "Running",   color: "#315843", bg: "#31584315" },
+  pending:   { label: "Pending",   color: "#86541f", bg: "#86541f15" },
+  failed:    { label: "Failed",    color: "#983e34", bg: "#983e3415" },
+  cancelled: { label: "Cancelled", color: "#5a665b", bg: "#5a665b15" },
 };
 
 const AGENT_STATUS_CONFIG: Record<string, { color: string; bg: string; dot: string }> = {
-  active:   { color: "#10b981", bg: "#10b98115", dot: "bg-accent-green" },
-  paused:   { color: "#f59e0b", bg: "#f59e0b15", dot: "bg-accent-amber" },
-  disabled: { color: "#475569", bg: "#47556915", dot: "bg-text-muted" },
+  active:   { color: "#37654d", bg: "#37654d15", dot: "bg-accent-green" },
+  paused:   { color: "#86541f", bg: "#86541f15", dot: "bg-accent-amber" },
+  disabled: { color: "#5a665b", bg: "#5a665b15", dot: "bg-text-muted" },
 };
 
 export function AgentDashboard() {
@@ -141,18 +141,18 @@ export function AgentDashboard() {
         {/* Stats Row */}
         <div className="grid grid-cols-6 gap-3">
           {[
-            { label: "Total Agents", value: totalAgents, color: "#06b6d4", view: "agents" as const },
-            { label: "Active", value: activeAgents, color: "#10b981", view: "agents" as const },
-            { label: "Running", value: runningRuns, color: "#3b82f6", view: "activity" as const },
-            { label: "Completed", value: completedRuns, color: "#10b981", view: "activity" as const },
-            { label: "Failed", value: failedRuns, color: failedRuns > 0 ? "#ef4444" : "#475569", view: "activity" as const },
-            { label: "Pending Approvals", value: pendingApprovals, color: pendingApprovals > 0 ? "#f59e0b" : "#475569", view: "activity" as const },
+            { label: "Total Agents", value: totalAgents, color: "#315843", view: "agents" as const },
+            { label: "Active", value: activeAgents, color: "#37654d", view: "agents" as const },
+            { label: "Running", value: runningRuns, color: "#315843", view: "activity" as const },
+            { label: "Completed", value: completedRuns, color: "#37654d", view: "activity" as const },
+            { label: "Failed", value: failedRuns, color: failedRuns > 0 ? "#983e34" : "#5a665b", view: "activity" as const },
+            { label: "Pending Approvals", value: pendingApprovals, color: pendingApprovals > 0 ? "#86541f" : "#5a665b", view: "activity" as const },
           ].map(({ label, value, color, view }) => (
             <button
               key={label}
               onClick={() => setActiveView(view)}
-              className="p-3 rounded-xl border border-white/[0.06] bg-surface-1 text-left hover:border-white/[0.1] transition-all"
-              style={{ background: `linear-gradient(135deg, #12121c 0%, ${color}08 100%)` }}
+              className="p-3 rounded-xl border border-studio-line bg-surface-1 text-left hover:border-studio-line transition-all"
+              style={{ background: `linear-gradient(135deg, #fdfbf5 0%, ${color}08 100%)` }}
             >
               <p className="text-xl font-bold font-mono leading-none mb-1" style={{ color }}>{value}</p>
               <p className="text-[10px] text-text-muted leading-tight">{label}</p>
@@ -164,8 +164,8 @@ export function AgentDashboard() {
         <div className="grid grid-cols-2 gap-4">
 
           {/* Active Agents */}
-          <div className="rounded-xl border border-white/[0.06] bg-surface-1 overflow-hidden">
-            <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-white/[0.04]">
+          <div className="rounded-xl border border-studio-line bg-surface-1 overflow-hidden">
+            <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-studio-line">
               <div className="flex items-center gap-2">
                 <Bot className="w-3.5 h-3.5 text-accent-cyan" />
                 <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-widest">Agents</span>
@@ -187,7 +187,7 @@ export function AgentDashboard() {
                 const cfg = AGENT_STATUS_CONFIG[agent.status] ?? AGENT_STATUS_CONFIG.disabled;
                 const lastRun = agent.runs?.[0];
                 return (
-                  <div key={agent.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-2 border border-white/[0.04] group">
+                  <div key={agent.id} className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-2 border border-studio-line group">
                     <div className={cn("w-1.5 h-1.5 rounded-full flex-shrink-0", cfg.dot)} />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium text-text-primary truncate">{agent.name}</p>
@@ -212,8 +212,8 @@ export function AgentDashboard() {
           </div>
 
           {/* Recent Runs */}
-          <div className="rounded-xl border border-white/[0.06] bg-surface-1 overflow-hidden">
-            <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-white/[0.04]">
+          <div className="rounded-xl border border-studio-line bg-surface-1 overflow-hidden">
+            <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-studio-line">
               <div className="flex items-center gap-2">
                 <Activity className="w-3.5 h-3.5 text-accent-cyan" />
                 <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-widest">Recent Runs</span>
@@ -233,7 +233,7 @@ export function AgentDashboard() {
                 const cfg = STATUS_CONFIG[run.status] ?? STATUS_CONFIG.pending;
                 const agentName = agents.find((a) => a.id === run.agentId)?.name ?? "Unknown Agent";
                 return (
-                  <div key={run.id} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/[0.02] transition-colors">
+                  <div key={run.id} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-studio-tone/5 transition-colors">
                     {run.status === "completed" && <CheckCircle2 className="w-3.5 h-3.5 text-accent-green flex-shrink-0" />}
                     {run.status === "failed" && <XCircle className="w-3.5 h-3.5 text-accent-red flex-shrink-0" />}
                     {run.status === "running" && <Zap className="w-3.5 h-3.5 text-accent-cyan flex-shrink-0" />}
@@ -256,8 +256,8 @@ export function AgentDashboard() {
 
         {/* Latest Output */}
         {latestOutput && latestCompleted && (
-          <div className="rounded-xl border border-white/[0.06] bg-surface-1 overflow-hidden">
-            <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-white/[0.04]">
+          <div className="rounded-xl border border-studio-line bg-surface-1 overflow-hidden">
+            <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-studio-line">
               <div className="flex items-center gap-2">
                 <Cpu className="w-3.5 h-3.5 text-accent-cyan" />
                 <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-widest">Latest Output</span>
@@ -287,7 +287,7 @@ export function AgentDashboard() {
               {latestOutput.insights.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {latestOutput.insights.map((ins, i) => (
-                    <span key={i} className="text-[10px] px-2 py-1 rounded-lg bg-surface-3 border border-white/[0.06] text-text-muted">{ins}</span>
+                    <span key={i} className="text-[10px] px-2 py-1 rounded-lg bg-surface-3 border border-studio-line text-text-muted">{ins}</span>
                   ))}
                 </div>
               )}

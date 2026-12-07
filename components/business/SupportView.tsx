@@ -24,12 +24,12 @@ interface SupportIssue {
 }
 
 const SEVERITY_COLOR: Record<string, string> = {
-  low: "#10b981", medium: "#f59e0b", high: "#f97316", critical: "#ef4444",
+  low: "#37654d", medium: "#86541f", high: "#8d402d", critical: "#983e34",
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  open: "#ef4444", in_progress: "#f59e0b", waiting_customer: "#6366f1",
-  resolved: "#10b981", archived: "#475569",
+  open: "#983e34", in_progress: "#86541f", waiting_customer: "#315843",
+  resolved: "#37654d", archived: "#5a665b",
 };
 
 const SEVERITIES = ["low", "medium", "high", "critical"];
@@ -48,7 +48,7 @@ const DEFAULT_FORM: FormState = {
   title: "", description: "", severity: "medium", status: "open", leadId: "", productId: "",
 };
 
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";
 
 function fmtDate(date: string): string {
   return new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -158,7 +158,7 @@ export function SupportView() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-studio-line">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <LifeBuoy className="w-5 h-5 text-accent-red" /> Support
@@ -173,23 +173,23 @@ export function SupportView() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-white/[0.06] overflow-x-auto">
+      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-studio-line overflow-x-auto">
         {["all", ...STATUSES].map((s) => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={cn("text-xs px-3 py-1.5 rounded-lg whitespace-nowrap capitalize transition-all", statusFilter === s ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25" : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]")}
+            className={cn("text-xs px-3 py-1.5 rounded-lg whitespace-nowrap capitalize transition-all", statusFilter === s ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25" : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5")}
           >
             {s.replace("_", " ")} {s === "all" ? `(${issues.length})` : `(${issues.filter((i) => i.status === s).length})`}
           </button>
         ))}
-        <div className="h-4 w-px bg-white/[0.06] mx-1 flex-shrink-0" />
+        <div className="h-4 w-px bg-studio-tone/5 mx-1 flex-shrink-0" />
         {SEVERITIES.map((s) => (
           <button
             key={s}
             onClick={() => setSeverityFilter(severityFilter === s ? "all" : s)}
-            className={cn("text-xs px-2.5 py-1.5 rounded-lg capitalize whitespace-nowrap transition-all border", severityFilter === s ? "border-current" : "border-white/[0.04] hover:border-white/[0.08]")}
-            style={severityFilter === s ? { color: SEVERITY_COLOR[s], borderColor: `${SEVERITY_COLOR[s]}40`, background: `${SEVERITY_COLOR[s]}15` } : { color: "#94a3b8" }}
+            className={cn("text-xs px-2.5 py-1.5 rounded-lg capitalize whitespace-nowrap transition-all border", severityFilter === s ? "border-current" : "border-studio-line hover:border-studio-line")}
+            style={severityFilter === s ? { color: SEVERITY_COLOR[s], borderColor: `${SEVERITY_COLOR[s]}40`, background: `${SEVERITY_COLOR[s]}15` } : { color: "#535f54" }}
           >
             {s}
           </button>
@@ -210,15 +210,15 @@ export function SupportView() {
 
         <div className="space-y-2 max-w-3xl">
           {filtered.map((issue) => {
-            const severityColor = SEVERITY_COLOR[issue.severity] ?? "#94a3b8";
-            const statusColor = STATUS_COLOR[issue.status] ?? "#94a3b8";
+            const severityColor = SEVERITY_COLOR[issue.severity] ?? "#535f54";
+            const statusColor = STATUS_COLOR[issue.status] ?? "#535f54";
             const resolved = issue.status === "resolved" || issue.status === "archived";
             return (
               <div
                 key={issue.id}
                 className={cn(
                   "group p-4 rounded-xl border transition-all",
-                  resolved ? "opacity-50 border-white/[0.04] bg-white/[0.01]" : "border-white/[0.06] bg-surface-2 hover:border-white/[0.1]"
+                  resolved ? "opacity-50 border-studio-line bg-studio-tone/5" : "border-studio-line bg-surface-2 hover:border-studio-line"
                 )}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -248,7 +248,7 @@ export function SupportView() {
                         <CheckCircle2 className="w-3.5 h-3.5" />
                       </button>
                     )}
-                    <button onClick={(e) => openEdit(issue, e)} className="p-1.5 rounded hover:bg-white/[0.06] text-text-muted hover:text-text-primary transition-all">
+                    <button onClick={(e) => openEdit(issue, e)} className="p-1.5 rounded hover:bg-studio-tone/5 text-text-muted hover:text-text-primary transition-all">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button onClick={(e) => deleteIssue(issue.id, e)} className="p-1.5 rounded hover:bg-accent-red/10 text-text-muted hover:text-accent-red transition-all">

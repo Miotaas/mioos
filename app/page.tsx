@@ -41,7 +41,7 @@ export default function Home() {
   const { activeView, selectedNode, aiPanelOpen, toast } = useAppStore();
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#070B14]">
+    <div className="flex h-screen w-screen overflow-hidden bg-void">
       {/* Desktop sidebar */}
       <div className="hidden md:flex flex-col h-full flex-shrink-0">
         <Sidebar />
@@ -49,15 +49,6 @@ export default function Home() {
 
       <main className="flex-1 flex flex-col overflow-hidden relative min-w-0">
         <MobileNav />
-        <div
-          className="absolute inset-0 opacity-[0.15] pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,212,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.02) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-
         {/* Extra bottom padding on mobile for the tab bar */}
         <div className="relative z-10 flex-1 overflow-hidden pb-[60px] md:pb-0">
 

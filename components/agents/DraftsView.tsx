@@ -35,16 +35,16 @@ const DRAFT_TYPE_COLORS: Record<DraftType, string> = {
   campaign:    "text-accent-amber  bg-accent-amber/10  border-accent-amber/20",
   content:     "text-accent-green  bg-accent-green/10  border-accent-green/20",
   product:     "text-accent-violet bg-accent-violet/10 border-accent-violet/20",
-  proposal:    "text-[#00D4FF]     bg-[#00D4FF]/10     border-[#00D4FF]/20",
+  proposal:    "text-[#315843]     bg-[#315843]/10     border-[#315843]/20",
   development: "text-accent-purple bg-accent-purple/10 border-accent-purple/20",
 };
 
 const STATUS_META: Record<string, { label: string; cls: string; dot: string }> = {
-  draft:         { label: "Draft",          cls: "text-text-ghost  bg-white/[0.04]   border-white/[0.08]",  dot: "bg-text-ghost" },
+  draft:         { label: "Draft",          cls: "text-text-ghost  bg-studio-tone/5   border-studio-line",  dot: "bg-text-ghost" },
   review_needed: { label: "Review needed",  cls: "text-accent-amber bg-accent-amber/10 border-accent-amber/20", dot: "bg-accent-amber" },
   approved:      { label: "Approved",       cls: "text-accent-green bg-accent-green/10 border-accent-green/20", dot: "bg-accent-green" },
   rejected:      { label: "Rejected",       cls: "text-accent-red   bg-accent-red/10   border-accent-red/20",  dot: "bg-accent-red" },
-  archived:      { label: "Archived",       cls: "text-text-ghost  bg-white/[0.04]   border-white/[0.08]",  dot: "bg-text-ghost" },
+  archived:      { label: "Archived",       cls: "text-text-ghost  bg-studio-tone/5   border-studio-line",  dot: "bg-text-ghost" },
 };
 
 type Filter = "all" | DraftType;
@@ -159,11 +159,11 @@ export function DraftsView() {
       {/* ── LEFT PANEL: List ──────────────────────────────────── */}
       <div className={cn(
         "flex flex-col overflow-hidden transition-all duration-200",
-        selected ? "hidden md:flex md:w-[420px] md:flex-shrink-0 border-r border-white/[0.05]" : "flex-1"
+        selected ? "hidden md:flex md:w-[420px] md:flex-shrink-0 border-r border-studio-line" : "flex-1"
       )}>
 
         {/* Header */}
-        <div className="px-6 md:px-8 pt-8 pb-5 border-b border-white/[0.05] flex-shrink-0">
+        <div className="px-6 md:px-8 pt-8 pb-5 border-b border-studio-line flex-shrink-0">
           <p className="text-[11px] text-text-ghost font-medium tracking-[0.12em] uppercase mb-2">Company</p>
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -189,7 +189,7 @@ export function DraftsView() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search pending actions…"
-              className="w-full pl-8 pr-4 py-2 bg-white/[0.04] border border-white/[0.07] rounded-xl text-[13px] text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-[#00D4FF]/30 transition-colors"
+              className="w-full pl-8 pr-4 py-2 bg-studio-tone/5 border border-studio-line rounded-xl text-[13px] text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-[#315843]/30 transition-colors"
             />
             {search && (
               <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -207,8 +207,8 @@ export function DraftsView() {
                 className={cn(
                   "px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all border",
                   filter === f
-                    ? "bg-[#00D4FF]/10 text-[#00D4FF] border-[#00D4FF]/20"
-                    : "text-text-ghost border-white/[0.05] hover:text-text-muted hover:bg-white/[0.03]"
+                    ? "bg-[#315843]/10 text-[#315843] border-[#315843]/20"
+                    : "text-text-ghost border-studio-line hover:text-text-muted hover:bg-studio-tone/5"
                 )}
               >
                 {f === "all" ? "All" : DRAFT_TYPE_LABELS[f]}
@@ -230,8 +230,8 @@ export function DraftsView() {
                 className={cn(
                   "px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all border",
                   statusFilter === s
-                    ? "bg-white/[0.06] text-text-secondary border-white/[0.12]"
-                    : "text-text-ghost border-white/[0.04] hover:text-text-muted hover:bg-white/[0.03]"
+                    ? "bg-studio-tone/5 text-text-secondary border-studio-line"
+                    : "text-text-ghost border-studio-line hover:text-text-muted hover:bg-studio-tone/5"
                 )}
               >
                 {s === "all" ? "Any status" : STATUS_META[s]?.label ?? s}
@@ -257,7 +257,7 @@ export function DraftsView() {
               <p className="text-[11px] text-text-ghost mt-1">Approve actions in the Inbox to generate drafts</p>
               <button
                 onClick={() => setActiveView("inbox")}
-                className="mt-3 text-[12px] text-[#00D4FF] hover:opacity-80 transition-opacity"
+                className="mt-3 text-[12px] text-[#315843] hover:opacity-80 transition-opacity"
               >
                 Go to Inbox →
               </button>
@@ -310,8 +310,8 @@ function DraftCard({
       className={cn(
         "w-full text-left rounded-2xl border p-4 transition-all group",
         selected
-          ? "bg-[#0e1324] border-[#00D4FF]/20"
-          : "bg-[#0b1020] border-white/[0.05] hover:border-white/[0.09] hover:bg-[#0d1220]"
+          ? "bg-[#fdfbf5] border-[#315843]/20"
+          : "bg-[#f4f1e9] border-studio-line hover:border-studio-line hover:bg-[#fdfbf5]"
       )}
     >
       <div className="flex items-start gap-3">
@@ -361,7 +361,7 @@ function DraftCard({
 
       {/* Quick action buttons for review_needed */}
       {draft.status === "review_needed" && (
-        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/[0.04]">
+        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-studio-line">
           <button
             onClick={e => { e.stopPropagation(); onStatusChange("rejected"); }}
             className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-accent-red/20 text-accent-red text-[11px] font-medium hover:bg-accent-red/10 transition-all"
@@ -401,9 +401,9 @@ function DraftDetail({
   const contentChanged = editContent !== (draft.editableContent ?? "");
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#08101e] border-l border-white/[0.04]">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#f4f1e9] border-l border-studio-line">
       {/* Detail header */}
-      <div className="px-6 py-5 border-b border-white/[0.05] flex-shrink-0">
+      <div className="px-6 py-5 border-b border-studio-line flex-shrink-0">
         <div className="flex items-start gap-3">
           <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center border flex-shrink-0", color)}>
             <Icon className="w-4 h-4" />
@@ -422,7 +422,7 @@ function DraftDetail({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-ghost hover:text-text-muted hover:bg-white/[0.04] transition-colors flex-shrink-0"
+            className="p-1.5 rounded-lg text-text-ghost hover:text-text-muted hover:bg-studio-tone/5 transition-colors flex-shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -452,7 +452,7 @@ function DraftDetail({
 
         {/* Type-specific extras */}
         {draft.draftType === "email" && (draft.subject || draft.recipientName) && (
-          <div className="mt-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.05] space-y-1">
+          <div className="mt-3 p-3 rounded-xl bg-studio-tone/5 border border-studio-line space-y-1">
             {draft.subject && (
               <p className="text-[11px] text-text-secondary">
                 <span className="text-text-ghost">Subject:</span> {draft.subject}
@@ -466,28 +466,28 @@ function DraftDetail({
           </div>
         )}
         {draft.draftType === "content" && draft.platform && (
-          <div className="mt-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+          <div className="mt-3 p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
             <p className="text-[11px] text-text-secondary capitalize">
               <span className="text-text-ghost">Platform:</span> {draft.platform}
             </p>
           </div>
         )}
         {draft.draftType === "proposal" && draft.customer && (
-          <div className="mt-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+          <div className="mt-3 p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
             <p className="text-[11px] text-text-secondary">
               <span className="text-text-ghost">Customer:</span> {draft.customer}
             </p>
           </div>
         )}
         {draft.draftType === "product" && draft.priceSuggestion != null && (
-          <div className="mt-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+          <div className="mt-3 p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
             <p className="text-[11px] text-text-secondary">
               <span className="text-text-ghost">Price suggestion:</span> €{draft.priceSuggestion}
             </p>
           </div>
         )}
         {draft.draftType === "development" && draft.repoNameSuggestion && (
-          <div className="mt-3 p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+          <div className="mt-3 p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
             <p className="text-[11px] text-text-secondary font-mono">
               <span className="text-text-ghost font-sans">Repo:</span> {draft.repoNameSuggestion}
             </p>
@@ -507,12 +507,12 @@ function DraftDetail({
           value={editContent}
           onChange={e => setEditContent(e.target.value)}
           placeholder="No content yet…"
-          className="w-full h-[260px] bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 text-[13px] text-text-primary leading-relaxed resize-none focus:outline-none focus:border-[#00D4FF]/30 transition-colors placeholder:text-text-ghost font-mono"
+          className="w-full h-[260px] bg-studio-tone/5 border border-studio-line rounded-xl p-4 text-[13px] text-text-primary leading-relaxed resize-none focus:outline-none focus:border-[#315843]/30 transition-colors placeholder:text-text-ghost font-mono"
         />
 
         {/* Source links */}
         {(draft.sourceApprovalId || draft.sourceOutputId) && (
-          <div className="mt-4 p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+          <div className="mt-4 p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
             <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-2 font-medium">Created from</p>
             <div className="space-y-1">
               {draft.sourceApprovalId && (
@@ -531,13 +531,13 @@ function DraftDetail({
       </div>
 
       {/* Actions footer */}
-      <div className="px-6 py-4 border-t border-white/[0.05] flex-shrink-0 space-y-3">
+      <div className="px-6 py-4 border-t border-studio-line flex-shrink-0 space-y-3">
         {/* Save */}
         {contentChanged && (
           <button
             onClick={onSave}
             disabled={saving}
-            className="w-full py-2.5 rounded-xl bg-[#00D4FF]/10 border border-[#00D4FF]/20 text-[#00D4FF] text-[13px] font-medium hover:bg-[#00D4FF]/15 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-xl bg-[#315843]/10 border border-[#315843]/20 text-[#315843] text-[13px] font-medium hover:bg-[#315843]/15 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             {saving ? "Saving…" : "Save changes"}
@@ -568,7 +568,7 @@ function DraftDetail({
             <button
               onClick={() => onStatusChange("archived")}
               disabled={saving}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-white/[0.08] text-text-ghost text-[12px] hover:bg-white/[0.04] transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-studio-line text-text-ghost text-[12px] hover:bg-studio-tone/5 transition-all disabled:opacity-50"
               title="Archive"
             >
               <Archive className="w-3.5 h-3.5" />

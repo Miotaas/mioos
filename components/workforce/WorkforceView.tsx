@@ -43,7 +43,7 @@ const BUSINESS_UNITS = [
     kpis:         ["Opportunities validated", "Products launched", "Revenue generated", "Gross margin"],
     approvalBoundary: "Ad spend, supplier commitments, store launches, inventory, paid tests",
     icon:         ShoppingBag,
-    color:        "#22C55E",
+    color:        "#37654d",
     patterns:     ["commerce", "ecommerce", "digital_commerce", "fulfillment"],
     oppDomains:   ["ecommerce", "product", "affiliate", "reseller", "dropshipping", "retail", "amazon"],
   },
@@ -57,7 +57,7 @@ const BUSINESS_UNITS = [
     kpis:         ["Qualified opportunities", "Proposals prepared", "Customers won", "MRR generated"],
     approvalBoundary: "Outreach, proposals, pricing commitments, contracts",
     icon:         Wrench,
-    color:        "#8B5CF6",
+    color:        "#475d4d",
     patterns:     ["sales", "outreach", "lead_generation", "automation", "marketing"],
     oppDomains:   ["automation", "b2b", "saas", "service", "consulting", "software", "workflow"],
   },
@@ -71,7 +71,7 @@ const BUSINESS_UNITS = [
     kpis:         ["Content opportunities", "Videos prepared", "Channel views", "Revenue generated"],
     approvalBoundary: "Publishing, brand deals, paid assets, copyright material",
     icon:         Video,
-    color:        "#F97316",
+    color:        "#8d402d",
     patterns:     ["content", "writing", "youtube", "video", "media"],
     oppDomains:   ["content", "youtube", "media", "affiliate", "sponsorship", "channel"],
   },
@@ -85,7 +85,7 @@ const BUSINESS_UNITS = [
     kpis:         ["Opportunities identified", "Thesis accuracy", "Risk-adjusted returns", "Portfolio growth"],
     approvalBoundary: "All real trades, capital allocation, position changes",
     icon:         TrendingUp,
-    color:        "#00D4FF",
+    color:        "#315843",
     patterns:     ["research", "crypto", "trading", "finance", "operations", "stock"],
     oppDomains:   ["crypto", "trading", "investment", "stock", "financial", "defi", "market"],
   },
@@ -227,7 +227,7 @@ interface PortfolioStats {
 // ── Section label (shared) ─────────────────────────────────────────────
 
 function SectionLabel({
-  text, count, countColor = "#6b7280", action,
+  text, count, countColor = "#5a665b", action,
 }: {
   text: string; count?: number; countColor?: string;
   action?: { label: string; onClick: () => void };
@@ -243,7 +243,7 @@ function SectionLabel({
           {count}
         </span>
       )}
-      <div className="flex-1 h-px bg-white/[0.04]" />
+      <div className="flex-1 h-px bg-studio-tone/5" />
       {action && (
         <button onClick={action.onClick}
           className="text-[10px] text-text-ghost hover:text-text-muted transition-colors flex items-center gap-1">
@@ -341,8 +341,8 @@ export function WorkforceView() {
     <div className="h-full flex overflow-hidden">
 
       {/* ── Left panel: Business unit list ────────────────────────── */}
-      <div className="hidden md:flex flex-col w-[240px] flex-shrink-0 border-r border-white/[0.05] bg-[#0a0f1e] overflow-y-auto">
-        <div className="px-4 pt-6 pb-4 border-b border-white/[0.05]">
+      <div className="hidden md:flex flex-col w-[240px] flex-shrink-0 border-r border-studio-line bg-[#fdfbf5] overflow-y-auto">
+        <div className="px-4 pt-6 pb-4 border-b border-studio-line">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-text-ghost mb-0.5">Portfolio</p>
           <p className="text-[13px] text-text-muted">
             {loaded ? "4 business units" : "Loading…"}
@@ -363,8 +363,8 @@ export function WorkforceView() {
                 className={cn(
                   "w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all group",
                   selected
-                    ? "bg-white/[0.06] border border-white/[0.07]"
-                    : "border border-transparent hover:bg-white/[0.03]"
+                    ? "bg-studio-tone/5 border border-studio-line"
+                    : "border border-transparent hover:bg-studio-tone/5"
                 )}
               >
                 <div
@@ -381,12 +381,12 @@ export function WorkforceView() {
                     {unit.name}
                   </p>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <div className={cn("w-1 h-1 rounded-full", isActive ? "bg-[#22C55E]" : "bg-text-ghost/40")} />
+                    <div className={cn("w-1 h-1 rounded-full", isActive ? "bg-[#37654d]" : "bg-text-ghost/40")} />
                     <span className="text-[10px] text-text-ghost">{isActive ? "Active" : "Standby"}</span>
                   </div>
                 </div>
                 {data.approvals.length > 0 && (
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EF4444]/15 text-[#EF4444] flex-shrink-0">
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#983e34]/15 text-[#983e34] flex-shrink-0">
                     {data.approvals.length}
                   </span>
                 )}
@@ -399,7 +399,7 @@ export function WorkforceView() {
           <div className="px-2 pb-4">
             <button
               onClick={() => setActiveView("decide")}
-              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] text-[12px] font-medium hover:bg-[#EF4444]/15 transition-all"
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#983e34]/10 border border-[#983e34]/20 text-[#983e34] text-[12px] font-medium hover:bg-[#983e34]/15 transition-all"
             >
               <Scale className="w-3.5 h-3.5" />
               {totalApprovals} pending {totalApprovals === 1 ? "decision" : "decisions"}
@@ -409,7 +409,7 @@ export function WorkforceView() {
       </div>
 
       {/* ── Mobile: top tabs ──────────────────────────────────────── */}
-      <div className="md:hidden absolute top-14 left-0 right-0 z-10 flex gap-2 px-4 py-3 bg-[#0a0f1e] border-b border-white/[0.05] overflow-x-auto">
+      <div className="md:hidden absolute top-14 left-0 right-0 z-10 flex gap-2 px-4 py-3 bg-[#fdfbf5] border-b border-studio-line overflow-x-auto">
         {BUSINESS_UNITS.map(unit => {
           const { icon: Icon } = unit;
           const selected = selectedId === unit.id;
@@ -417,8 +417,8 @@ export function WorkforceView() {
             <button key={unit.id} onClick={() => setSelectedId(unit.id)}
               className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap transition-all flex-shrink-0",
                 selected
-                  ? "text-text-primary border border-white/[0.08] bg-white/[0.05]"
-                  : "text-text-ghost border border-transparent hover:bg-white/[0.03]"
+                  ? "text-text-primary border border-studio-line bg-studio-tone/5"
+                  : "text-text-ghost border border-transparent hover:bg-studio-tone/5"
               )}
               style={selected ? { borderColor: `${unit.color}30` } : undefined}
             >
@@ -517,8 +517,8 @@ function TeamDetailPanel({
               <span
                 className="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide"
                 style={isActive
-                  ? { color: "#22C55E", backgroundColor: "#22C55E18" }
-                  : { color: "#6b7280", backgroundColor: "#6b728018" }}
+                  ? { color: "#37654d", backgroundColor: "#37654d18" }
+                  : { color: "#5a665b", backgroundColor: "#5a665b18" }}
               >
                 {isActive ? "Active" : "Standby"}
               </span>
@@ -530,7 +530,7 @@ function TeamDetailPanel({
             <div className="flex items-center gap-1 flex-wrap">
               {unit.revenueEngine.split("→").map((stage, i, arr) => (
                 <span key={i} className="flex items-center gap-1">
-                  <span className="text-[10px] text-text-ghost px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.04]">
+                  <span className="text-[10px] text-text-ghost px-1.5 py-0.5 rounded bg-studio-tone/5 border border-studio-line">
                     {stage.trim()}
                   </span>
                   {i < arr.length - 1 && (
@@ -543,14 +543,14 @@ function TeamDetailPanel({
         </div>
         <button
           onClick={onDispatch}
-          className="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07] text-text-secondary text-[12px] font-medium hover:bg-white/[0.07] transition-all"
+          className="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-studio-tone/5 border border-studio-line text-text-secondary text-[12px] font-medium hover:bg-studio-tone/5 transition-all"
         >
           <Zap className="w-3.5 h-3.5" />
           Dispatch
         </button>
       </div>
 
-      <div className="h-px bg-white/[0.05] mb-8" />
+      <div className="h-px bg-studio-tone/5 mb-8" />
 
       <div className="space-y-10">
 
@@ -591,12 +591,12 @@ function TeamDetailPanel({
               {/* Funnel stages */}
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { label: "Discovered",  value: portfolio.discovered,  color: "#6b7280",  desc: "Identified, not yet validated" },
-                  { label: "Validating",  value: portfolio.researching,  color: "#F59E0B",  desc: "Under research and scoring" },
-                  { label: "Approved",    value: portfolio.approved,     color: "#22C55E",  desc: "Ready for execution" },
+                  { label: "Discovered",  value: portfolio.discovered,  color: "#5a665b",  desc: "Identified, not yet validated" },
+                  { label: "Validating",  value: portfolio.researching,  color: "#86541f",  desc: "Under research and scoring" },
+                  { label: "Approved",    value: portfolio.approved,     color: "#37654d",  desc: "Ready for execution" },
                 ].map(({ label, value, color, desc }) => (
                   <div key={label}
-                    className="px-3 py-3 rounded-xl border border-white/[0.05] bg-white/[0.02] space-y-1.5">
+                    className="px-3 py-3 rounded-xl border border-studio-line bg-studio-tone/5 space-y-1.5">
                     <p className="text-[22px] font-mono font-semibold leading-none" style={{ color }}>
                       {value}
                     </p>
@@ -607,23 +607,23 @@ function TeamDetailPanel({
               </div>
 
               {/* Pipeline value + rejected/archived */}
-              <div className="flex items-center gap-4 px-3 py-2.5 rounded-xl border border-white/[0.04] bg-white/[0.01]">
+              <div className="flex items-center gap-4 px-3 py-2.5 rounded-xl border border-studio-line bg-studio-tone/5">
                 <div className="flex-1">
                   <p className="text-[9px] text-text-ghost uppercase tracking-wide">Pipeline Value</p>
                   <p className="text-[15px] font-mono font-semibold" style={{ color: unit.color }}>
                     {pipelineTotal > 0 ? fmtEuro(pipelineTotal) : "—"}
                   </p>
                 </div>
-                <div className="w-px h-8 bg-white/[0.05]" />
+                <div className="w-px h-8 bg-studio-tone/5" />
                 <div className="flex gap-4">
                   <div>
                     <p className="text-[9px] text-text-ghost uppercase tracking-wide">Rejected</p>
-                    <p className="text-[15px] font-mono font-semibold text-[#EF4444]">{portfolio.rejected}</p>
+                    <p className="text-[15px] font-mono font-semibold text-[#983e34]">{portfolio.rejected}</p>
                   </div>
                   <div>
                     <p className="text-[9px] text-text-ghost uppercase tracking-wide">Success Rate</p>
                     <p className="text-[15px] font-mono font-semibold leading-none"
-                      style={{ color: portfolio.successRate !== null ? (portfolio.successRate >= 60 ? "#22C55E" : portfolio.successRate >= 40 ? "#F59E0B" : "#EF4444") : "#6b7280" }}>
+                      style={{ color: portfolio.successRate !== null ? (portfolio.successRate >= 60 ? "#37654d" : portfolio.successRate >= 40 ? "#86541f" : "#983e34") : "#5a665b" }}>
                       {portfolio.successRate !== null ? `${portfolio.successRate}%` : "—"}
                     </p>
                   </div>
@@ -651,7 +651,7 @@ function TeamDetailPanel({
               {data.assignments.map((a, i) => (
                 <div
                   key={a.id}
-                  className={cn("flex items-start gap-3 py-3", i < data.assignments.length - 1 && "border-b border-white/[0.03]")}
+                  className={cn("flex items-start gap-3 py-3", i < data.assignments.length - 1 && "border-b border-studio-line")}
                 >
                   <div className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-2" style={{ backgroundColor: unit.color }} />
                   <div className="flex-1 min-w-0">
@@ -722,11 +722,11 @@ function TeamDetailPanel({
               <div className="flex items-end gap-8">
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.1em] text-text-ghost mb-1">Live Revenue</p>
-                  <p className="text-[20px] font-mono font-semibold leading-none" style={{ color: "#22C55E" }}>
+                  <p className="text-[20px] font-mono font-semibold leading-none" style={{ color: "#37654d" }}>
                     {liveRevenue > 0 ? fmtEuro(liveRevenue) : "—"}
                   </p>
                 </div>
-                <div className="w-px h-8 bg-white/[0.05] mb-0.5" />
+                <div className="w-px h-8 bg-studio-tone/5 mb-0.5" />
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.1em] text-text-ghost mb-1">Pipeline</p>
                   <p className="text-[20px] font-mono font-semibold leading-none text-text-muted">
@@ -735,7 +735,7 @@ function TeamDetailPanel({
                 </div>
                 {portfolio?.revenueAttributed && portfolio.revenueAttributed > 0 && (
                   <>
-                    <div className="w-px h-8 bg-white/[0.05] mb-0.5" />
+                    <div className="w-px h-8 bg-studio-tone/5 mb-0.5" />
                     <div>
                       <p className="text-[9px] uppercase tracking-[0.1em] text-text-ghost mb-1">Total Attributed</p>
                       <p className="text-[20px] font-mono font-semibold leading-none" style={{ color: unit.color }}>
@@ -752,17 +752,17 @@ function TeamDetailPanel({
         {/* ── Recent Wins ─────────────────────────────────────── */}
         {portfolio && portfolio.recentWins.length > 0 && (
           <section>
-            <SectionLabel text="Recent Wins" countColor="#22C55E" count={portfolio.recentWins.length} />
+            <SectionLabel text="Recent Wins" countColor="#37654d" count={portfolio.recentWins.length} />
             <div className="space-y-0">
               {portfolio.recentWins.map((win, i) => (
-                <div key={i} className={cn("flex items-center gap-3 py-2.5", i < portfolio.recentWins.length - 1 && "border-b border-white/[0.03]")}>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#22C55E] flex-shrink-0" />
+                <div key={i} className={cn("flex items-center gap-3 py-2.5", i < portfolio.recentWins.length - 1 && "border-b border-studio-line")}>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#37654d] flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] text-text-secondary leading-snug truncate">{win.title}</p>
                     <p className="text-[10px] text-text-ghost mt-0.5">{win.status.replace(/_/g, " ")}</p>
                   </div>
                   {win.estimatedRevenue && win.estimatedRevenue > 0 && (
-                    <span className="text-[12px] font-mono text-[#22C55E] flex-shrink-0">
+                    <span className="text-[12px] font-mono text-[#37654d] flex-shrink-0">
                       {fmtEuro(win.estimatedRevenue)}
                     </span>
                   )}
@@ -775,13 +775,13 @@ function TeamDetailPanel({
         {/* ── Recent Failures ─────────────────────────────────── */}
         {portfolio && portfolio.recentFailures.length > 0 && (
           <section>
-            <SectionLabel text="Rejected Opportunities" countColor="#EF4444" count={portfolio.recentFailures.length} />
+            <SectionLabel text="Rejected Opportunities" countColor="#983e34" count={portfolio.recentFailures.length} />
             <div className="space-y-0">
               {portfolio.recentFailures.map((fail, i) => (
-                <div key={i} className={cn("flex items-center gap-3 py-2.5", i < portfolio.recentFailures.length - 1 && "border-b border-white/[0.03]")}>
-                  <TrendingDown className="w-3.5 h-3.5 text-[#EF4444] flex-shrink-0" />
+                <div key={i} className={cn("flex items-center gap-3 py-2.5", i < portfolio.recentFailures.length - 1 && "border-b border-studio-line")}>
+                  <TrendingDown className="w-3.5 h-3.5 text-[#983e34] flex-shrink-0" />
                   <p className="text-[13px] text-text-muted leading-snug truncate flex-1">{fail.title}</p>
-                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EF4444]/10 text-[#EF4444] flex-shrink-0">
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#983e34]/10 text-[#983e34] flex-shrink-0">
                     Rejected
                   </span>
                 </div>
@@ -799,7 +799,7 @@ function TeamDetailPanel({
             <SectionLabel text="Growth Recommendations" />
             <div className="space-y-2">
               {growthRecs.map((rec, i) => (
-                <div key={i} className="flex items-start gap-3 px-3 py-3 rounded-xl border border-white/[0.05] bg-white/[0.02]">
+                <div key={i} className="flex items-start gap-3 px-3 py-3 rounded-xl border border-studio-line bg-studio-tone/5">
                   <Lightbulb className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: unit.color }} />
                   <p className="text-[13px] text-text-secondary leading-snug">{rec}</p>
                 </div>
@@ -813,7 +813,7 @@ function TeamDetailPanel({
           <SectionLabel text="Key Performance Indicators" />
           <div className="grid grid-cols-2 gap-2">
             {unit.kpis.map((kpi, i) => (
-              <div key={i} className="px-3 py-2.5 rounded-xl border border-white/[0.04] bg-white/[0.02]">
+              <div key={i} className="px-3 py-2.5 rounded-xl border border-studio-line bg-studio-tone/5">
                 <p className="text-[12px] text-text-muted leading-snug">{kpi}</p>
               </div>
             ))}
@@ -829,16 +829,16 @@ function TeamDetailPanel({
           <SectionLabel
             text="Pending Decisions"
             count={data.approvals.length > 0 ? data.approvals.length : undefined}
-            countColor="#EF4444"
+            countColor="#983e34"
           />
           {data.approvals.length === 0 ? (
             <p className="text-[13px] text-text-muted">No decisions waiting from this business unit.</p>
           ) : (
             <div className="space-y-2.5">
               {data.approvals.slice(0, 4).map(a => (
-                <div key={a.id} className="flex items-center gap-3 py-2.5 border-b border-white/[0.03] last:border-0">
+                <div key={a.id} className="flex items-center gap-3 py-2.5 border-b border-studio-line last:border-0">
                   <div className={cn("w-[3px] h-8 rounded-full flex-shrink-0",
-                    a.priority === "urgent" ? "bg-[#EF4444]" : "bg-[#F59E0B]")} />
+                    a.priority === "urgent" ? "bg-[#983e34]" : "bg-[#86541f]")} />
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] text-text-secondary leading-snug truncate">{a.title}</p>
                     <p className="text-[10px] text-text-ghost mt-0.5">
@@ -847,7 +847,7 @@ function TeamDetailPanel({
                   </div>
                   <button
                     onClick={onNavigateDecide}
-                    className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/20 text-[#EF4444] text-[11px] font-medium hover:bg-[#EF4444]/15 transition-all"
+                    className="flex-shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#983e34]/10 border border-[#983e34]/20 text-[#983e34] text-[11px] font-medium hover:bg-[#983e34]/15 transition-all"
                   >
                     Review <ChevronRight className="w-3 h-3" />
                   </button>
@@ -891,8 +891,8 @@ function OutputList({
     <div>
       {shown.map((o, i) => {
         const statusColor =
-          o.status === "completed" || o.status === "approved" ? "#22C55E" :
-          o.status === "in_review" ? "#F59E0B" : "#6b7280";
+          o.status === "completed" || o.status === "approved" ? "#37654d" :
+          o.status === "in_review" ? "#86541f" : "#5a665b";
         const StatusIcon =
           o.status === "completed" || o.status === "approved" ? CheckCircle2 :
           o.status === "in_review" ? Clock : Circle;
@@ -901,7 +901,7 @@ function OutputList({
           (o.status === "completed" || o.status === "approved") &&
           !!onSendToDecide;
         return (
-          <div key={o.id} className={cn("flex items-start gap-3 py-3", i < shown.length - 1 && "border-b border-white/[0.03]")}>
+          <div key={o.id} className={cn("flex items-start gap-3 py-3", i < shown.length - 1 && "border-b border-studio-line")}>
             <StatusIcon className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: statusColor }} />
             <div className="flex-1 min-w-0">
               <p className="text-[13px] text-text-secondary leading-snug truncate">{o.title}</p>
@@ -910,13 +910,13 @@ function OutputList({
               </p>
             </div>
             {alreadyInDecide ? (
-              <span className="flex-shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded text-[#EF4444] bg-[#EF4444]/10">
+              <span className="flex-shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded text-[#983e34] bg-[#983e34]/10">
                 In Decide
               </span>
             ) : canSend ? (
               <button
                 onClick={() => onSendToDecide(o)}
-                className="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-text-ghost border border-white/[0.06] hover:border-white/[0.12] hover:text-text-muted transition-all"
+                className="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-text-ghost border border-studio-line hover:border-studio-line hover:text-text-muted transition-all"
               >
                 <Scale className="w-3 h-3" /> Decide
               </button>
@@ -957,32 +957,32 @@ function TradingModeSection({
               "flex flex-col items-center gap-1.5 px-3 py-3 rounded-xl border text-center transition-all",
               m.locked && "opacity-50 cursor-not-allowed",
               !m.locked && mode === m.id
-                ? "border-[#00D4FF]/30 bg-[#00D4FF]/10"
+                ? "border-[#315843]/30 bg-[#315843]/10"
                 : !m.locked
-                ? "border-white/[0.06] hover:border-white/[0.1] hover:bg-white/[0.03]"
-                : "border-white/[0.04]"
+                ? "border-studio-line hover:border-studio-line hover:bg-studio-tone/5"
+                : "border-studio-line"
             )}
           >
             {m.locked ? (
               <Lock className="w-3.5 h-3.5 text-text-ghost" />
             ) : m.id === "research" ? (
-              <FlaskConical className="w-3.5 h-3.5" style={{ color: mode === m.id ? "#00D4FF" : undefined }} />
+              <FlaskConical className="w-3.5 h-3.5" style={{ color: mode === m.id ? "#315843" : undefined }} />
             ) : m.id === "paper" ? (
-              <Briefcase className="w-3.5 h-3.5" style={{ color: mode === m.id ? "#00D4FF" : undefined }} />
+              <Briefcase className="w-3.5 h-3.5" style={{ color: mode === m.id ? "#315843" : undefined }} />
             ) : m.id === "approval" ? (
-              <Scale className="w-3.5 h-3.5" style={{ color: mode === m.id ? "#00D4FF" : undefined }} />
+              <Scale className="w-3.5 h-3.5" style={{ color: mode === m.id ? "#315843" : undefined }} />
             ) : (
               <Zap className="w-3.5 h-3.5 text-text-ghost" />
             )}
-            <p className={cn("text-[10px] font-semibold", mode === m.id && !m.locked ? "text-[#00D4FF]" : "text-text-ghost")}>
+            <p className={cn("text-[10px] font-semibold", mode === m.id && !m.locked ? "text-[#315843]" : "text-text-ghost")}>
               {m.label}
             </p>
           </button>
         ))}
       </div>
 
-      <div className="px-4 py-3 rounded-xl border border-[#00D4FF]/15 bg-[#00D4FF]/05 mb-5">
-        <p className="text-[12px] text-[#00D4FF] font-medium mb-0.5">{current.label} Mode</p>
+      <div className="px-4 py-3 rounded-xl border border-[#315843]/15 bg-[#315843]/05 mb-5">
+        <p className="text-[12px] text-[#315843] font-medium mb-0.5">{current.label} Mode</p>
         <p className="text-[12px] text-text-muted">{current.description}</p>
       </div>
 
@@ -998,7 +998,7 @@ function TradingModeSection({
               value={maxPosition}
               onChange={e => setMaxPosition(e.target.value)}
               placeholder="e.g. €500"
-              className="w-full bg-[#080d1a] border border-white/[0.08] rounded-xl px-3 py-2 text-[13px] text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-[#00D4FF]/30 transition-colors"
+              className="w-full bg-[#f4f1e9] border border-studio-line rounded-xl px-3 py-2 text-[13px] text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-[#315843]/30 transition-colors"
             />
           </div>
           <div>
@@ -1010,7 +1010,7 @@ function TradingModeSection({
               value={dailyLimit}
               onChange={e => setDailyLimit(e.target.value)}
               placeholder="e.g. €200"
-              className="w-full bg-[#080d1a] border border-white/[0.08] rounded-xl px-3 py-2 text-[13px] text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-[#00D4FF]/30 transition-colors"
+              className="w-full bg-[#f4f1e9] border border-studio-line rounded-xl px-3 py-2 text-[13px] text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-[#315843]/30 transition-colors"
             />
           </div>
         </div>
@@ -1056,7 +1056,7 @@ function QuickDispatchModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-lg bg-[#0d1220] border border-white/[0.08] rounded-2xl shadow-2xl p-6">
+      <div className="relative z-10 w-full max-w-lg bg-[#fdfbf5] border border-studio-line rounded-2xl shadow-2xl p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-text-ghost mb-0.5">Dispatch work to</p>
@@ -1066,7 +1066,7 @@ function QuickDispatchModal({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="h-px bg-white/[0.05] mb-4" />
+        <div className="h-px bg-studio-tone/5 mb-4" />
         <div className="space-y-4">
           <div>
             <label className="block text-[11px] text-text-ghost uppercase tracking-[0.08em] mb-2">
@@ -1077,7 +1077,7 @@ function QuickDispatchModal({
               onChange={e => setPrompt(e.target.value)}
               placeholder="Describe the business outcome you want this unit to produce…"
               rows={4}
-              className="w-full bg-[#080d1a] border border-white/[0.08] rounded-xl px-4 py-3 text-[13px] text-text-primary placeholder:text-text-ghost resize-none focus:outline-none focus:border-white/[0.15] transition-colors leading-relaxed"
+              className="w-full bg-[#f4f1e9] border border-studio-line rounded-xl px-4 py-3 text-[13px] text-text-primary placeholder:text-text-ghost resize-none focus:outline-none focus:border-studio-line transition-colors leading-relaxed"
               autoFocus
             />
           </div>
@@ -1096,7 +1096,7 @@ function QuickDispatchModal({
               {loading ? "Dispatching…" : "Dispatch"}
             </button>
             <button onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-white/[0.07] text-text-ghost text-[13px] hover:bg-white/[0.03] transition-all">
+              className="px-4 py-2.5 rounded-xl border border-studio-line text-text-ghost text-[13px] hover:bg-studio-tone/5 transition-all">
               Cancel
             </button>
           </div>

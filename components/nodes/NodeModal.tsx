@@ -83,7 +83,7 @@ export function NodeModal({ open, onClose, node, onSaved }: Props) {
             onKeyDown={(e) => e.key === "Enter" && save()}
             placeholder="Node title..."
             autoFocus
-            className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
+            className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
           />
         </div>
 
@@ -93,7 +93,7 @@ export function NodeModal({ open, onClose, node, onSaved }: Props) {
             <select
               value={type}
               onChange={(e) => setType(e.target.value as NodeType)}
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50 capitalize"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50 capitalize"
             >
               {NODE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
@@ -103,7 +103,7 @@ export function NodeModal({ open, onClose, node, onSaved }: Props) {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as NodeStatus)}
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50 capitalize"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50 capitalize"
             >
               {NODE_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -121,7 +121,7 @@ export function NodeModal({ open, onClose, node, onSaved }: Props) {
                   "flex-1 text-xs py-1.5 rounded-lg border capitalize transition-all",
                   priority === p
                     ? `priority-${p} border-current`
-                    : "text-text-ghost border-white/[0.06] hover:border-white/[0.12] hover:text-text-muted"
+                    : "text-text-ghost border-studio-line hover:border-studio-line hover:text-text-muted"
                 )}
               >
                 {p}
@@ -137,7 +137,7 @@ export function NodeModal({ open, onClose, node, onSaved }: Props) {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Optional description..."
             rows={3}
-            className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
+            className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
           />
         </div>
 

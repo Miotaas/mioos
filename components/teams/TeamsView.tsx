@@ -38,7 +38,7 @@ const BUSINESS_UNITS = [
     mission: "Source, validate and sell products. Build a portfolio of profitable product lines.",
     executionLabel: "Products & Revenue",
     departmentPatterns: ["commerce", "digital_commerce", "fulfillment", "ecommerce"],
-    color: "#10b981",
+    color: "#37654d",
     Icon: ShoppingBag,
   },
   {
@@ -47,7 +47,7 @@ const BUSINESS_UNITS = [
     mission: "Identify businesses with inefficiencies, design automation systems, and convert them into clients.",
     executionLabel: "Automation Clients",
     departmentPatterns: ["sales", "outreach", "lead_generation", "automation"],
-    color: "#00D4FF",
+    color: "#315843",
     Icon: Wrench,
   },
   {
@@ -56,7 +56,7 @@ const BUSINESS_UNITS = [
     mission: "Build and scale faceless YouTube channels. Produce content, grow subscribers, and monetize.",
     executionLabel: "Videos & Channels",
     departmentPatterns: ["content", "writing", "youtube", "video"],
-    color: "#8b5cf6",
+    color: "#475d4d",
     Icon: Video,
   },
   {
@@ -65,7 +65,7 @@ const BUSINESS_UNITS = [
     mission: "Research financial markets, build watchlists, analyse opportunities, and prepare trade proposals for approval.",
     executionLabel: "Trades & Analysis",
     departmentPatterns: ["research", "crypto", "trading", "finance"],
-    color: "#f59e0b",
+    color: "#86541f",
     Icon: TrendingUp,
   },
 ] as const;
@@ -85,11 +85,11 @@ function fmtTime(iso: string): string {
 // ── Status dot colours for assignments ───────────────────────────────────────
 
 const ASSIGNMENT_STATUS_COLOR: Record<string, string> = {
-  pending:   "#64748b",
-  active:    "#10b981",
-  review:    "#f59e0b",
-  completed: "#6366f1",
-  archived:  "#64748b",
+  pending:   "#5a665b",
+  active:    "#37654d",
+  review:    "#86541f",
+  completed: "#315843",
+  archived:  "#5a665b",
 };
 
 // ── Tab type ─────────────────────────────────────────────────────────────────
@@ -186,7 +186,7 @@ export function TeamsView() {
   // ── Render ────────────────────────────────────────────────────────
 
   return (
-    <div className="h-full overflow-y-auto bg-[#08101e]">
+    <div className="h-full overflow-y-auto bg-[#f4f1e9]">
       <div className="max-w-[1100px] mx-auto px-5 md:px-10 py-8 md:py-12 pb-28 md:pb-12">
 
         {/* Header */}
@@ -303,7 +303,7 @@ function ActiveWorkTab({
         return (
           <div
             key={unit.id}
-            className="rounded-2xl border bg-[#0d1220] p-5 transition-colors border-white/[0.05]"
+            className="rounded-2xl border bg-[#fdfbf5] p-5 transition-colors border-studio-line"
           >
             {/* Header row */}
             <div className="flex items-start gap-3 mb-3">
@@ -346,7 +346,7 @@ function ActiveWorkTab({
                   <div key={a.id} className="flex items-center gap-2">
                     <div
                       className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                      style={{ background: ASSIGNMENT_STATUS_COLOR[a.status] ?? "#64748b" }}
+                      style={{ background: ASSIGNMENT_STATUS_COLOR[a.status] ?? "#5a665b" }}
                     />
                     <p className="text-[12px] text-text-secondary flex-1 truncate">{a.title}</p>
                     <span className="text-[10px] text-text-ghost capitalize flex-shrink-0">{a.status}</span>
@@ -405,7 +405,7 @@ function DispatchTab({
 }) {
   return (
     <div className="max-w-[640px]">
-      <div className="rounded-2xl border border-white/[0.05] bg-[#0d1220] p-6">
+      <div className="rounded-2xl border border-studio-line bg-[#fdfbf5] p-6">
         <h2 className="text-[16px] font-semibold text-text-primary mb-1">Dispatch work to a team</h2>
         <p className="text-[13px] text-text-muted mb-5">
           Describe what you need. A team will pick it up and get started.
@@ -421,7 +421,7 @@ function DispatchTab({
             onChange={e => onTextChange(e.target.value)}
             placeholder="e.g. Research top 5 competitors for Mail Co-Pilot"
             rows={4}
-            className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-3 text-[13px] text-text-primary placeholder:text-text-ghost outline-none focus:border-accent-cyan/30 transition-colors resize-none leading-relaxed"
+            className="w-full bg-studio-tone/5 border border-studio-line rounded-xl px-4 py-3 text-[13px] text-text-primary placeholder:text-text-ghost outline-none focus:border-accent-cyan/30 transition-colors resize-none leading-relaxed"
           />
         </div>
 
@@ -433,7 +433,7 @@ function DispatchTab({
           <select
             value={dispatchTeam}
             onChange={e => onTeamChange(e.target.value)}
-            className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-2.5 text-[13px] text-text-secondary outline-none focus:border-accent-cyan/30 transition-colors appearance-none"
+            className="w-full bg-studio-tone/5 border border-studio-line rounded-xl px-4 py-2.5 text-[13px] text-text-secondary outline-none focus:border-accent-cyan/30 transition-colors appearance-none"
           >
             <option value="">Auto-route</option>
             {teams.map(t => (
@@ -452,7 +452,7 @@ function DispatchTab({
           <select
             value={dispatchProject}
             onChange={e => onProjectChange(e.target.value)}
-            className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl px-4 py-2.5 text-[13px] text-text-secondary outline-none focus:border-accent-cyan/30 transition-colors appearance-none"
+            className="w-full bg-studio-tone/5 border border-studio-line rounded-xl px-4 py-2.5 text-[13px] text-text-secondary outline-none focus:border-accent-cyan/30 transition-colors appearance-none"
           >
             <option value="">None</option>
             {projects.map(p => (
@@ -525,22 +525,22 @@ function DiscoveriesTab({
   }
 
   return (
-    <div className="rounded-2xl border border-white/[0.05] bg-[#0d1220] overflow-hidden">
-      <div className="divide-y divide-white/[0.03]">
+    <div className="rounded-2xl border border-studio-line bg-[#fdfbf5] overflow-hidden">
+      <div className="divide-y divide-studio-line">
         {outputs.map(output => {
           const teamDept = output.team?.departmentType ?? "";
           const matchedUnit = BUSINESS_UNITS.find(u =>
             u.departmentPatterns.some(p => teamDept.toLowerCase().includes(p))
           );
-          const color = matchedUnit?.color ?? "#64748b";
+          const color = matchedUnit?.color ?? "#5a665b";
 
           return (
-            <div key={output.id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-white/[0.015] transition-colors">
+            <div key={output.id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-studio-tone/5 transition-colors">
               {/* Status dot */}
               <div
                 className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                 style={{
-                  background: output.status === "approved" ? "#10b981" : "#6366f1",
+                  background: output.status === "approved" ? "#37654d" : "#315843",
                 }}
               />
 

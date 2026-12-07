@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 function safeStatusColor(status: string | null | undefined): string {
-  return TASK_STATUS_COLORS[status as keyof typeof TASK_STATUS_COLORS] ?? "#94a3b8";
+  return TASK_STATUS_COLORS[status as keyof typeof TASK_STATUS_COLORS] ?? "#535f54";
 }
 
 function safeStatusLabel(status: string | null | undefined): string {
@@ -62,7 +62,7 @@ export function RightPanel() {
 
   if (!selectedNode) return null;
 
-  const color = selectedNode.color || "#6366f1";
+  const color = selectedNode.color || "#315843";
 
   async function toggleTask(task: MioTask) {
     const newStatus = task.status === "done" ? "todo" : "done";
@@ -150,12 +150,12 @@ export function RightPanel() {
     { id: "checklist", label: "Checks", count: checklist.length, icon: Check },
   ] as const;
 
-  const nodeStatusColor = STATUS_COLORS[selectedNode.status] || "#94a3b8";
+  const nodeStatusColor = STATUS_COLORS[selectedNode.status] || "#535f54";
 
   return (
-    <aside className="w-80 flex flex-col h-full border-l border-white/[0.06] bg-surface-1 animate-slide-in-right z-10 overflow-hidden">
+    <aside className="w-80 flex flex-col h-full border-l border-studio-line bg-surface-1 animate-slide-in-right z-10 overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-white/[0.06]" style={{ borderTopColor: color, borderTopWidth: 2 }}>
+      <div className="p-4 border-b border-studio-line" style={{ borderTopColor: color, borderTopWidth: 2 }}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: color, boxShadow: `0 0 6px ${color}80` }} />
@@ -164,7 +164,7 @@ export function RightPanel() {
           <div className="flex items-center gap-1 flex-shrink-0">
             <button
               onClick={() => setEditNodeOpen(true)}
-              className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+              className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
               title="Edit node"
             >
               <Pencil className="w-3.5 h-3.5" />
@@ -179,7 +179,7 @@ export function RightPanel() {
                 </button>
                 <button
                   onClick={() => setConfirmDelete(false)}
-                  className="text-[10px] px-2 py-1 rounded bg-white/[0.05] text-text-muted hover:bg-white/[0.1] transition-all"
+                  className="text-[10px] px-2 py-1 rounded bg-studio-tone/5 text-text-muted hover:bg-studio-tone/10 transition-all"
                 >
                   Cancel
                 </button>
@@ -195,7 +195,7 @@ export function RightPanel() {
             )}
             <button
               onClick={() => setSelectedNode(null)}
-              className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+              className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -232,7 +232,7 @@ export function RightPanel() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-white/[0.06] bg-surface-2">
+      <div className="flex border-b border-studio-line bg-surface-2">
         {tabs.map(({ id, label, count, icon: Icon }) => (
           <button
             key={id}
@@ -266,7 +266,7 @@ export function RightPanel() {
                 onChange={(e) => setNewTaskText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addTask()}
                 placeholder="Add task..."
-                className="flex-1 text-xs bg-surface-3 border border-white/[0.06] rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
+                className="flex-1 text-xs bg-surface-3 border border-studio-line rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
               />
               <Button size="sm" variant="primary" onClick={addTask} className="px-2">
                 <Plus className="w-3.5 h-3.5" />
@@ -286,10 +286,10 @@ export function RightPanel() {
                   className={cn(
                     "group flex items-start gap-2.5 p-2.5 rounded-lg border transition-all",
                     task.status === "done"
-                      ? "opacity-50 border-white/[0.04] bg-white/[0.02]"
+                      ? "opacity-50 border-studio-line bg-studio-tone/5"
                       : overdue
                       ? "border-accent-red/20 bg-accent-red/5"
-                      : "border-white/[0.06] bg-surface-2 hover:border-white/[0.1]"
+                      : "border-studio-line bg-surface-2 hover:border-studio-line"
                   )}
                 >
                   <button onClick={() => toggleTask(task)} className="mt-0.5 flex-shrink-0">
@@ -345,7 +345,7 @@ export function RightPanel() {
               return (
                 <div key={goal.id} className={cn(
                   "p-3 rounded-lg border",
-                  overdue ? "border-accent-red/20 bg-accent-red/5" : "border-white/[0.06] bg-surface-2"
+                  overdue ? "border-accent-red/20 bg-accent-red/5" : "border-studio-line bg-surface-2"
                 )}>
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs font-medium text-text-primary">{goal.title}</p>
@@ -354,7 +354,7 @@ export function RightPanel() {
                   {goal.description && (
                     <p className="text-[11px] text-text-secondary mt-1 leading-relaxed">{goal.description}</p>
                   )}
-                  <ProgressBar value={goal.progress} color="#10b981" className="mt-2" showLabel={false} />
+                  <ProgressBar value={goal.progress} color="#37654d" className="mt-2" showLabel={false} />
                   {deadline && (
                     <div className={cn(
                       "flex items-center gap-1 mt-2 text-[10px]",
@@ -375,7 +375,7 @@ export function RightPanel() {
           <div className="p-3 space-y-2">
             <button
               onClick={() => setAddingNote(true)}
-              className="w-full flex items-center gap-2 text-xs text-text-muted hover:text-text-secondary border border-dashed border-white/[0.08] hover:border-white/[0.16] rounded-lg px-3 py-2 transition-all"
+              className="w-full flex items-center gap-2 text-xs text-text-muted hover:text-text-secondary border border-dashed border-studio-line hover:border-studio-line rounded-lg px-3 py-2 transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
               Add note
@@ -388,19 +388,19 @@ export function RightPanel() {
                   onChange={(e) => setNewNoteTitle(e.target.value)}
                   placeholder="Note title..."
                   autoFocus
-                  className="w-full text-xs bg-surface-3 border border-white/[0.06] rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
+                  className="w-full text-xs bg-surface-3 border border-studio-line rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
                 />
                 <textarea
                   value={newNoteContent}
                   onChange={(e) => setNewNoteContent(e.target.value)}
                   placeholder="Note content..."
                   rows={3}
-                  className="w-full text-xs bg-surface-3 border border-white/[0.06] rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40 resize-none"
+                  className="w-full text-xs bg-surface-3 border border-studio-line rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40 resize-none"
                 />
                 <div className="flex gap-2">
                   <button
                     onClick={() => { setAddingNote(false); setNewNoteTitle(""); setNewNoteContent(""); }}
-                    className="flex-1 text-xs py-1.5 rounded-lg border border-white/[0.06] text-text-muted hover:text-text-secondary transition-all"
+                    className="flex-1 text-xs py-1.5 rounded-lg border border-studio-line text-text-muted hover:text-text-secondary transition-all"
                   >
                     Cancel
                   </button>
@@ -419,7 +419,7 @@ export function RightPanel() {
             )}
 
             {notes.map((note) => (
-              <div key={note.id} className="group p-3 rounded-lg border border-white/[0.06] bg-surface-2 hover:border-white/[0.1] transition-all">
+              <div key={note.id} className="group p-3 rounded-lg border border-studio-line bg-surface-2 hover:border-studio-line transition-all">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-medium text-text-primary mb-1.5">{note.title || "Untitled"}</p>
                   <button
@@ -438,7 +438,7 @@ export function RightPanel() {
                     return parsed.length > 0 ? (
                       <div className="flex items-center gap-1 mt-2 flex-wrap">
                         {parsed.map((tag) => (
-                          <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-white/[0.05] text-text-muted border border-white/[0.06]">
+                          <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-studio-tone/5 text-text-muted border border-studio-line">
                             {tag}
                           </span>
                         ))}
@@ -460,7 +460,7 @@ export function RightPanel() {
                 onChange={(e) => setNewCheckText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addChecklist()}
                 placeholder="Add checklist item..."
-                className="flex-1 text-xs bg-surface-3 border border-white/[0.06] rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
+                className="flex-1 text-xs bg-surface-3 border border-studio-line rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
               />
               <Button size="sm" variant="primary" onClick={addChecklist} className="px-2">
                 <Plus className="w-3.5 h-3.5" />
@@ -484,13 +484,13 @@ export function RightPanel() {
                   className={cn(
                     "flex-1 flex items-center gap-2.5 p-2.5 rounded-lg border text-left transition-all",
                     item.completed
-                      ? "opacity-50 border-white/[0.04] bg-white/[0.02]"
-                      : "border-white/[0.06] bg-surface-2 hover:border-white/[0.1]"
+                      ? "opacity-50 border-studio-line bg-studio-tone/5"
+                      : "border-studio-line bg-surface-2 hover:border-studio-line"
                   )}
                 >
                   <div className={cn(
                     "w-4 h-4 rounded border flex items-center justify-center flex-shrink-0 transition-all",
-                    item.completed ? "bg-accent-green border-accent-green" : "border-white/[0.2]"
+                    item.completed ? "bg-accent-green border-accent-green" : "border-studio-line"
                   )}>
                     {item.completed && <Check className="w-2.5 h-2.5 text-white" />}
                   </div>
@@ -511,7 +511,7 @@ export function RightPanel() {
       </div>
 
       {/* Footer */}
-      <div className="p-3 border-t border-white/[0.06] bg-surface-2">
+      <div className="p-3 border-t border-studio-line bg-surface-2">
         <div className="flex items-center gap-2 text-[10px] text-text-muted">
           <Clock className="w-3 h-3" />
           <span>Updated {formatDate(selectedNode.updatedAt)}</span>

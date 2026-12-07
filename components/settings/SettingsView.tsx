@@ -38,7 +38,7 @@ function SectionHeader({ icon: Icon, title }: { icon: React.ComponentType<{ clas
 
 function Row({ label, value, valueClass }: { label: string; value: React.ReactNode; valueClass?: string }) {
   return (
-    <div className="flex items-center justify-between py-2.5 border-b border-white/[0.04] last:border-0">
+    <div className="flex items-center justify-between py-2.5 border-b border-studio-line last:border-0">
       <span className="text-xs text-text-muted">{label}</span>
       <span className={cn("text-xs font-medium text-text-secondary", valueClass)}>{value}</span>
     </div>
@@ -59,7 +59,7 @@ function StatusBadge({ ok, labelOk, labelFail }: { ok: boolean; labelOk: string;
 
 function Card({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("bg-surface-2 border border-white/[0.06] rounded-xl p-5", className)}>
+    <div className={cn("bg-surface-2 border border-studio-line rounded-xl p-5", className)}>
       {children}
     </div>
   );
@@ -279,7 +279,7 @@ export function SettingsView() {
         </div>
 
         {/* ── Tab bar ── */}
-        <div className="flex gap-1 mb-6 p-1 bg-surface-2 border border-white/[0.06] rounded-xl">
+        <div className="flex gap-1 mb-6 p-1 bg-surface-2 border border-studio-line rounded-xl">
           {TABS.map(t => (
             <button
               key={t.id}
@@ -308,7 +308,7 @@ export function SettingsView() {
             {/* Emergency Stop */}
             <Card className={cn(
               "border transition-colors",
-              isPaused ? "border-accent-amber/40 bg-accent-amber/[0.04]" : "border-white/[0.06]"
+              isPaused ? "border-accent-amber/40 bg-accent-amber/[0.04]" : "border-studio-line"
             )}>
               <SectionHeader icon={Power} title="Emergency Stop" />
               {isPaused && (
@@ -364,13 +364,13 @@ export function SettingsView() {
                           "flex-1 py-2 px-2 rounded-lg text-xs font-semibold border transition-all capitalize",
                           workforceAutonomy.level === lvl
                             ? lvl === "off"
-                              ? "bg-white/[0.08] border-white/20 text-text-primary"
+                              ? "bg-studio-tone/5 border-studio-line text-text-primary"
                               : lvl === "conservative"
                                 ? "bg-accent-amber/10 border-accent-amber/40 text-accent-amber"
                                 : lvl === "normal"
                                   ? "bg-accent-cyan/10 border-accent-cyan/40 text-accent-cyan"
                                   : "bg-accent-green/10 border-accent-green/40 text-accent-green"
-                            : "bg-transparent border-white/[0.06] text-text-ghost hover:border-white/[0.12] hover:text-text-muted",
+                            : "bg-transparent border-studio-line text-text-ghost hover:border-studio-line hover:text-text-muted",
                           (workforceSaving || isPaused) && "opacity-50 cursor-not-allowed",
                         )}
                       >
@@ -381,7 +381,7 @@ export function SettingsView() {
                     ))}
                   </div>
                   {workforceAutonomy.teams.map(team => (
-                    <div key={team.slug} className="flex items-center justify-between py-2.5 border-b border-white/[0.04] last:border-0">
+                    <div key={team.slug} className="flex items-center justify-between py-2.5 border-b border-studio-line last:border-0">
                       <span className="text-xs text-text-muted">{team.name}</span>
                       <span className={cn(
                         "text-xs font-medium",
@@ -425,7 +425,7 @@ export function SettingsView() {
                               : m === "normal"
                                 ? "bg-accent-cyan/10 border-accent-cyan/40 text-accent-cyan"
                                 : "bg-accent-green/10 border-accent-green/40 text-accent-green"
-                            : "bg-transparent border-white/[0.06] text-text-ghost hover:border-white/[0.12] hover:text-text-muted",
+                            : "bg-transparent border-studio-line text-text-ghost hover:border-studio-line hover:text-text-muted",
                           throttleSaving && "opacity-50 cursor-not-allowed",
                         )}
                       >
@@ -636,7 +636,7 @@ export function SettingsView() {
                     setAiTesting(false);
                   }
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-white/[0.04] border border-white/[0.06] text-text-secondary hover:bg-white/[0.07] disabled:opacity-40 transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs bg-studio-tone/5 border border-studio-line text-text-secondary hover:bg-studio-tone/5 disabled:opacity-40 transition-all"
               >
                 {aiTesting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Activity className="w-3 h-3" />}
                 Test connection
@@ -666,7 +666,7 @@ export function SettingsView() {
             ) : (
               <div className="space-y-0">
                 {connectors.map(c => (
-                  <div key={c.provider} className="py-2.5 border-b border-white/[0.04] last:border-0">
+                  <div key={c.provider} className="py-2.5 border-b border-studio-line last:border-0">
                     <div className="flex items-center justify-between mb-0.5">
                       <span className="text-xs text-text-muted">{c.label}</span>
                       {c.connected ? (
@@ -696,15 +696,15 @@ export function SettingsView() {
             </p>
 
             {/* Google Calendar */}
-            <div className="py-3 border-b border-white/[0.04]">
+            <div className="py-3 border-b border-studio-line">
               <div className="flex items-center justify-between mb-1">
                 <div>
                   <span className="text-xs text-text-muted font-medium">Google Calendar</span>
-                  <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] bg-white/[0.06] text-text-ghost">OAuth</span>
+                  <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] bg-studio-tone/5 text-text-ghost">OAuth</span>
                 </div>
                 <a
                   href="/api/auth/google/calendar"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] text-[11px] text-text-secondary hover:border-[#00D4FF]/30 hover:text-[#00D4FF] transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-studio-line text-[11px] text-text-secondary hover:border-[#315843]/30 hover:text-[#315843] transition-all"
                 >
                   <ExternalLink className="w-3 h-3" />
                   Connect
@@ -716,11 +716,11 @@ export function SettingsView() {
             </div>
 
             {/* iCal feed */}
-            <div className="py-3 border-b border-white/[0.04]">
+            <div className="py-3 border-b border-studio-line">
               <div className="flex items-center justify-between mb-1">
                 <div>
                   <span className="text-xs text-text-muted font-medium">iCal / .ics Feed</span>
-                  <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] bg-white/[0.06] text-text-ghost">URL</span>
+                  <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] bg-studio-tone/5 text-text-ghost">URL</span>
                 </div>
                 <span className="text-[10px] text-text-ghost">Works with Samsung, Outlook, Apple</span>
               </div>
@@ -730,10 +730,10 @@ export function SettingsView() {
             </div>
 
             {/* CalDAV */}
-            <div className="py-3 border-b border-white/[0.04]">
+            <div className="py-3 border-b border-studio-line">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs text-text-muted font-medium">CalDAV</span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-white/[0.06] text-text-ghost">Planned</span>
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-studio-tone/5 text-text-ghost">Planned</span>
               </div>
               <p className="text-[10px] text-text-ghost">Full two-way sync via CalDAV protocol — coming in a future release</p>
             </div>
@@ -742,7 +742,7 @@ export function SettingsView() {
             <div className="py-3">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs text-text-muted font-medium">Apple Calendar</span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-white/[0.06] text-text-ghost">Planned</span>
+                <span className="px-1.5 py-0.5 rounded text-[9px] bg-studio-tone/5 text-text-ghost">Planned</span>
               </div>
               <p className="text-[10px] text-text-ghost">Export an iCal feed from Apple Calendar to connect now, or use native sync when available</p>
             </div>

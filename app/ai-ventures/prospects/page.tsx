@@ -105,10 +105,10 @@ export default function AIVenturesProspectsPage() {
 
       {/* Add prospect */}
       <div className="mb-6 flex flex-wrap gap-2">
-        <input className="bg-white/[0.04] border border-white/[0.08] rounded px-3 py-2 text-sm" placeholder="Company name" value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
-        <input className="bg-white/[0.04] border border-white/[0.08] rounded px-3 py-2 text-sm" placeholder="Website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
-        <input className="bg-white/[0.04] border border-white/[0.08] rounded px-3 py-2 text-sm" placeholder="Industry" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} />
-        <input className="bg-white/[0.04] border border-white/[0.08] rounded px-3 py-2 text-sm" placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+        <input className="bg-studio-tone/5 border border-studio-line rounded px-3 py-2 text-sm" placeholder="Company name" value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
+        <input className="bg-studio-tone/5 border border-studio-line rounded px-3 py-2 text-sm" placeholder="Website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+        <input className="bg-studio-tone/5 border border-studio-line rounded px-3 py-2 text-sm" placeholder="Industry" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} />
+        <input className="bg-studio-tone/5 border border-studio-line rounded px-3 py-2 text-sm" placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
         <button onClick={createProspect} disabled={creating || !form.companyName.trim()} className="bg-accent-green/15 text-accent-green border border-accent-green/25 rounded px-4 py-2 text-sm disabled:opacity-40">
           {creating ? "Analyzing…" : "Add & Analyze"}
         </button>
@@ -117,16 +117,16 @@ export default function AIVenturesProspectsPage() {
       {/* Track filter — separates Website Revenue Team from Automation Revenue Team */}
       <div className="mb-3 flex gap-2 text-sm">
         {(["all", "website", "automation"] as const).map((t) => (
-          <button key={t} onClick={() => setTrack(t)} className={`px-3 py-1 rounded border ${track === t ? "bg-accent-cyan/15 text-accent-cyan border-accent-cyan/25" : "border-white/[0.08] text-text-ghost"}`}>
+          <button key={t} onClick={() => setTrack(t)} className={`px-3 py-1 rounded border ${track === t ? "bg-accent-cyan/15 text-accent-cyan border-accent-cyan/25" : "border-studio-line text-text-ghost"}`}>
             {t === "all" ? "All" : t === "website" ? "Website Revenue" : "Automation Revenue"}
           </button>
         ))}
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto border border-white/[0.06] rounded-lg">
+      <div className="overflow-x-auto border border-studio-line rounded-lg">
         <table className="w-full text-sm">
-          <thead className="text-text-ghost border-b border-white/[0.06]">
+          <thead className="text-text-ghost border-b border-studio-line">
             <tr className="text-left">
               <th className="px-3 py-2 font-medium">Company</th>
               <th className="px-3 py-2 font-medium">Website Score</th>
@@ -143,7 +143,7 @@ export default function AIVenturesProspectsPage() {
               const filtered = prospects.filter((p) => track === "all" || p.revenueTrack === track);
               if (!loading && filtered.length === 0) return <tr><td colSpan={7} className="px-3 py-6 text-center text-text-ghost">No prospects in this track yet.</td></tr>;
               return filtered.map((p) => (
-              <tr key={p.id} onClick={() => setSelected(p)} className="border-b border-white/[0.04] hover:bg-white/[0.03] cursor-pointer">
+              <tr key={p.id} onClick={() => setSelected(p)} className="border-b border-studio-line hover:bg-studio-tone/5 cursor-pointer">
                 <td className="px-3 py-2 font-medium">{p.companyName}{p.industry ? <span className="text-text-ghost"> · {p.industry}</span> : null}</td>
                 <td className={`px-3 py-2 ${scoreColor(p.websiteScore)}`}>{p.websiteScore ?? "—"}{p.websiteScore != null ? "/10" : ""}</td>
                 <td className="px-3 py-2">{p.recommendedOffer ?? <span className="text-text-ghost">not analyzed</span>}</td>
@@ -159,7 +159,7 @@ export default function AIVenturesProspectsPage() {
 
       {/* Detail drawer */}
       {selected && (
-        <div className="fixed inset-y-0 right-0 w-full max-w-xl bg-bg border-l border-white/[0.08] shadow-2xl overflow-y-auto p-6">
+        <div className="fixed inset-y-0 right-0 w-full max-w-xl bg-bg border-l border-studio-line shadow-2xl overflow-y-auto p-6">
           <div className="flex items-start justify-between mb-4">
             <div>
               <h2 className="text-lg font-semibold">{selected.companyName}</h2>
@@ -228,5 +228,5 @@ function List({ items }: { items: string[] }) {
 }
 function Pre({ text }: { text: string | null }) {
   if (!text) return <p className="text-sm text-text-ghost">—</p>;
-  return <pre className="text-xs whitespace-pre-wrap bg-white/[0.03] border border-white/[0.06] rounded p-3">{text}</pre>;
+  return <pre className="text-xs whitespace-pre-wrap bg-studio-tone/5 border border-studio-line rounded p-3">{text}</pre>;
 }

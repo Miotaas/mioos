@@ -32,7 +32,7 @@ function statusIcon(status: ConnectorStatus) {
 
 function statusBadge(status: ConnectorStatus) {
   const cfg: Record<ConnectorStatus, string> = {
-    planned:      "bg-white/[0.06] text-text-ghost border-white/[0.08]",
+    planned:      "bg-studio-tone/5 text-text-ghost border-studio-line",
     configured:   "bg-accent-green/10 text-accent-green border-accent-green/20",
     connected:    "bg-accent-green/10 text-accent-green border-accent-green/20",
     disconnected: "bg-accent-amber/10 text-accent-amber border-accent-amber/20",
@@ -106,10 +106,10 @@ export function ConnectorsView() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {connectors.map(c => (
-              <div key={c.id} className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+              <div key={c.id} className="bg-surface-2 border border-studio-line rounded-xl p-4">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-xs font-bold text-text-secondary flex-shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-studio-tone/5 border border-studio-line flex items-center justify-center text-xs font-bold text-text-secondary flex-shrink-0">
                       {PROVIDER_ICONS[c.provider as ConnectorProvider] ?? "?"}
                     </div>
                     <div>
@@ -134,10 +134,10 @@ export function ConnectorsView() {
                 {c.notes && (
                   <p className="text-[11px] text-text-ghost leading-relaxed mb-3 italic">{c.notes}</p>
                 )}
-                <div className="flex items-center gap-1.5 pt-2 border-t border-white/[0.04]">
+                <div className="flex items-center gap-1.5 pt-2 border-t border-studio-line">
                   <p className="text-[10px] text-text-ghost flex-1">Future phase — not connected</p>
                   {c.status === "planned" && (
-                    <button onClick={() => setStatus(c.id, "disabled")} className="text-[10px] px-2 py-1 rounded bg-white/[0.04] text-text-ghost border border-white/[0.06] hover:text-text-muted transition-colors">Disable</button>
+                    <button onClick={() => setStatus(c.id, "disabled")} className="text-[10px] px-2 py-1 rounded bg-studio-tone/5 text-text-ghost border border-studio-line hover:text-text-muted transition-colors">Disable</button>
                   )}
                   {c.status === "disabled" && (
                     <button onClick={() => setStatus(c.id, "planned")} className="text-[10px] px-2 py-1 rounded bg-accent-green/10 text-accent-green border border-accent-green/20 hover:bg-accent-green/15 transition-colors">Re-enable</button>

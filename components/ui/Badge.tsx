@@ -10,7 +10,7 @@ interface BadgeProps {
 }
 
 const variants = {
-  default: "bg-white/[0.06] text-text-secondary border-white/[0.08]",
+  default: "bg-studio-tone/5 text-text-secondary border-studio-line",
   purple: "bg-accent-purple/15 text-accent-purple border-accent-purple/25",
   blue: "bg-accent-blue/15 text-accent-blue border-accent-blue/25",
   green: "bg-accent-green/15 text-accent-green border-accent-green/25",

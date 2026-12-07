@@ -45,7 +45,7 @@ export function LifeView() {
     <div className="h-full overflow-y-auto">
       <div className="max-w-[900px] mx-auto px-5 md:px-10 py-8 md:py-12 pb-28 md:pb-12">
         {/* Page Header */}
-        <div className="px-6 md:px-8 pt-8 pb-5 border-b border-white/[0.05] flex-shrink-0 -mx-5 md:-mx-10 mb-8">
+        <div className="px-6 md:px-8 pt-8 pb-5 border-b border-studio-line flex-shrink-0 -mx-5 md:-mx-10 mb-8">
           <p className="text-[11px] text-text-ghost font-medium tracking-[0.12em] uppercase mb-2">
             Personal
           </p>
@@ -58,7 +58,7 @@ export function LifeView() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-3 mb-8 border-b border-white/[0.05] pb-5">
+        <div className="flex gap-3 mb-8 border-b border-studio-line pb-5">
           <TabButton
             label="Calendar"
             isActive={activeTab === "calendar"}
@@ -78,7 +78,7 @@ export function LifeView() {
 
         {/* Tab Content */}
         {activeTab === "calendar" && (
-          <div className="rounded-2xl border border-dashed border-white/[0.08] p-8 text-center">
+          <div className="rounded-2xl border border-dashed border-studio-line p-8 text-center">
             <Calendar className="w-6 h-6 text-text-ghost mx-auto mb-3 opacity-30" />
             <p className="text-[14px] text-text-secondary font-medium mb-1">
               Connect your calendar
@@ -120,7 +120,7 @@ function TabButton({
         "px-4 py-2.5 text-sm font-medium rounded-full transition-all border",
         isActive
           ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25"
-          : "text-text-muted border border-transparent hover:text-text-secondary hover:bg-white/[0.04]"
+          : "text-text-muted border border-transparent hover:text-text-secondary hover:bg-studio-tone/5"
       )}
     >
       {label}
@@ -182,11 +182,11 @@ function GoalCard({ goal }: { goal: MioGoal }) {
       : goal.status === "paused"
       ? "bg-accent-amber"
       : goal.status === "achieved"
-      ? "bg-indigo-500"
+      ? "bg-accent-purple"
       : "bg-accent-red"; // blocked
 
   return (
-    <div className="p-5 rounded-xl border border-white/[0.05] bg-[#0d1220] hover:border-white/[0.08] transition-all">
+    <div className="p-5 rounded-xl border border-studio-line bg-[#fdfbf5] hover:border-studio-line transition-all">
       {/* Title + Status */}
       <div className="flex items-start justify-between gap-4 mb-3">
         <h3 className="text-[14px] text-text-primary font-medium flex-1">
@@ -202,7 +202,7 @@ function GoalCard({ goal }: { goal: MioGoal }) {
 
       {/* Progress Bar */}
       <div className="mb-3">
-        <div className="h-2 bg-white/[0.05] rounded-full overflow-hidden">
+        <div className="h-2 bg-studio-tone/5 rounded-full overflow-hidden">
           <div
             className="h-full bg-accent-purple transition-all"
             style={{ width: `${goal.progress ?? 0}%` }}
@@ -237,7 +237,7 @@ function GoalCard({ goal }: { goal: MioGoal }) {
 
 function HabitsPlaceholder() {
   return (
-    <div className="rounded-2xl border border-dashed border-white/[0.08] p-8 text-center">
+    <div className="rounded-2xl border border-dashed border-studio-line p-8 text-center">
       <Repeat className="w-6 h-6 text-text-ghost mx-auto mb-3 opacity-30" />
       <p className="text-[14px] text-text-secondary font-medium mb-1">
         Habit tracking coming soon
