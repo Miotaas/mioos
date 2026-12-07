@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { useAppStore } from "@/store/appStore";
 import {
   Menu, X, Brain, Sparkles, LogOut,
-  Sun, Scale, Users2, Briefcase, Calendar, Settings,
+  Sun, Scale, Users2, Briefcase, Calendar, Settings, Building2,
   MoreHorizontal,
 } from "lucide-react";
 
@@ -24,6 +24,7 @@ const navGroups: {
     label: "",
     items: [
       { id: "today",  label: "Today",  icon: Sun,   accentColor: "#F59E0B" },
+      { id: "company", label: "Bedrijf", icon: Building2, accentColor: "#00D4FF" },
       { id: "decide", label: "Decide", icon: Scale, accentColor: "#EF4444" },
     ],
   },
@@ -50,6 +51,7 @@ const navGroups: {
 
 const bottomTabs: { id: ViewId; label: string; icon: React.ComponentType<{ className?: string }>; accentColor: string }[] = [
   { id: "today",     label: "Today",     icon: Sun,    accentColor: "#F59E0B" },
+  { id: "company",    label: "Bedrijf",   icon: Building2, accentColor: "#00D4FF" },
   { id: "workforce", label: "Workforce", icon: Users2, accentColor: "#00D4FF" },
   { id: "decide",    label: "Decide",    icon: Scale,  accentColor: "#EF4444" },
 ];

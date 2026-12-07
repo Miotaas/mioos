@@ -60,6 +60,7 @@ interface GenerateOptions {
   priority: string;
   memoryContext?: string;    // past team outputs, feedback, and decisions
   internalContext?: string;  // live MioOS data for internal requests
+  divisionScoped?: boolean;  // use only the assigned task; never import global business context
 }
 
 export async function generateOutputContent(opts: GenerateOptions): Promise<string> {
@@ -75,7 +76,7 @@ export async function generateOutputContent(opts: GenerateOptions): Promise<stri
     let systemPrompt: string;
     let userPrompt: string;
 
-    if (internalContext) {
+    if (internalContext && !opts.divisionScoped) {
       // Internal request: analyze live MioOS data, not external market
       systemPrompt = INTERNAL_ANALYSIS_SYSTEM_PROMPT;
       userPrompt = buildInternalAnalysisPrompt(title, description, internalContext);
@@ -85,9 +86,10 @@ export async function generateOutputContent(opts: GenerateOptions): Promise<stri
       // priorities (AI Ventures: AION / Mail Co-Pilot / AI Website Agency,
       // Content/YouTube, E-commerce, Capital) instead of generic markets.
       systemPrompt = getDepartmentPrompt(departmentType);
-      const founderNote = await buildFounderContextPack();
+      if (opts.divisionScoped) systemPrompt += "\nUse only the supplied assignment. Do not invent other divisions, customer data, or approvals.";
+      const founderNote = opts.divisionScoped ? "" : await buildFounderContextPack();
       const basePrompt = buildAIPrompt(title, description, outputType, priority);
-      const memoryNote = memoryContext ? `\n\n## Context from Previous Work\n${memoryContext}` : "";
+      const memoryNote = memoryContext && !opts.divisionScoped ? `\n\n## Context from Previous Work\n${memoryContext}` : "";
       const artifactNote = ARTIFACT_PROMPT_ADDITIONS[departmentType.toLowerCase()] ?? "";
       const founderBlock = founderNote ? founderNote + "\n\n---\n\n" : "";
       userPrompt = founderBlock + basePrompt + memoryNote + artifactNote + STRUCTURED_OUTPUT_INSTRUCTIONS;
@@ -96,7 +98,8 @@ export async function generateOutputContent(opts: GenerateOptions): Promise<stri
     try {
       const aiContent = await ai.generate(userPrompt, systemPrompt);
       return wrapAIOutput(aiContent, title, teamName, priority, now);
-    } catch {
+    } catch (error) {
+      if (opts.divisionScoped) throw error;
       // Fall through to template on AI error
     }
   }

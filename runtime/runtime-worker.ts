@@ -18,6 +18,7 @@ loadEnv(); // fallback to .env if .env.local doesn't cover everything
 import { prisma } from "./db";
 import { recordStartTime, recordHeartbeat } from "./runtime-health";
 import { runRuntimeLoop } from "./runtime-loop";
+import { QUEUE_SCOPE_ERRORS } from "../lib/divisions/queue-scope";
 import { installGlobalErrorGuards, safeTick } from "./error-guards";
 
 const INTERVAL_MS = Number(process.env.RUNTIME_INTERVAL_MS ?? "60000");
@@ -119,28 +120,14 @@ const DEPT_DEFAULTS: Record<string, {
 
 // ── Crash Recovery ────────────────────────────────────────────────────
 
-// On startup, reset items left in inconsistent states by a previous crash.
-// Without this:
-//  - Queue items stuck in "running" block forever (dequeueNext checks lockedAt: null)
-//  - Assignments stuck in "active" get re-executed but executor skips them,
-//    so their queue items loop forever without making progress
+// A crash or restart must not replay claimed work. A recent lock may belong to a live worker.
 async function recoverStuckQueue(): Promise<void> {
-  const [queueResult, assignmentResult] = await Promise.all([
-    prisma.runtimeQueue.updateMany({
-      where: { status: "running" },
-      data:  { status: "queued", lockedAt: null },
-    }),
-    // Reset assignments left "active" by a crash — they'll be re-executed cleanly
-    prisma.assignment.updateMany({
-      where: { status: "active" },
-      data:  { status: "pending" },
-    }),
-  ]);
-
-  if (queueResult.count > 0)
-    console.log(`[worker] Recovered ${queueResult.count} stuck queue item(s) from previous crash`);
-  if (assignmentResult.count > 0)
-    console.log(`[worker] Reset ${assignmentResult.count} assignment(s) from active → pending`);
+  const cutoff=new Date(Date.now()-15*60_000);
+  const result=await prisma.runtimeQueue.updateMany({
+    where:{status:"running",OR:[{lockedAt:{lt:cutoff}},{lockedAt:null,updatedAt:{lt:cutoff}}]},
+    data:{status:"blocked",lockedAt:null,error:QUEUE_SCOPE_ERRORS.interrupted},
+  });
+  if(result.count>0) console.log(`[worker] Held ${result.count} stale queue item(s) for review`);
 }
 
 // ── Automation Rule Bootstrap ─────────────────────────────────────────
