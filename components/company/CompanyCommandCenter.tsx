@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useAppStore } from "@/store/appStore";
+import { FounderOperations } from "./FounderOperations";
 import { Building2, TrendingUp, Zap, AlertTriangle, CheckCircle2,
   RefreshCw, Circle, BarChart3, Lightbulb, Shield, Users2 } from "lucide-react";
 
@@ -42,8 +43,8 @@ const STATUS_COLORS: Record<string, string> = {
   approved:    "text-accent-green",
   building:    "text-accent-green",
   marketing:   "text-accent-green",
-  live:        "text-emerald-400",
-  revenue_generating: "text-emerald-400",
+  live:        "text-accent-green",
+  revenue_generating: "text-accent-green",
 };
 
 function fmtAway(minutes: number): string {
@@ -91,7 +92,7 @@ function Section({
   linkLabel?: string;
 }) {
   return (
-    <div className={`bg-surface-1 border border-white/[0.06] rounded-xl p-5 ${className}`}>
+    <div className={`bg-surface-1 border border-studio-line rounded-xl p-5 ${className}`}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Icon className="w-4 h-4 text-accent-cyan opacity-70" />
@@ -100,7 +101,7 @@ function Section({
         {onLink && (
           <button
             onClick={onLink}
-            className="text-[10px] text-text-ghost hover:text-text-secondary border border-white/[0.06] hover:border-white/[0.1] px-2 py-0.5 rounded-md transition-all"
+            className="text-[10px] text-text-ghost hover:text-text-secondary border border-studio-line hover:border-studio-line px-2 py-0.5 rounded-md transition-all"
           >
             {linkLabel ?? "View →"}
           </button>
@@ -122,6 +123,25 @@ function Metric({ label, value, sub }: { label: string; value: string; sub?: str
 }
 
 export function CompanyCommandCenter() {
+  const [view, setView] = useState<"operations" | "strategy">("operations");
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <nav aria-label="Bedrijfsdashboard" className="flex shrink-0 gap-1 border-b border-studio-line px-4 md:px-8">
+        {([["operations", "Overzicht & wachtrij"], ["strategy", "Strategie & cijfers"]] as const).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}
+            className={`border-b-2 px-2.5 py-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${view === id ? "border-accent-cyan text-text-primary" : "border-transparent text-text-secondary hover:text-text-primary"}`}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div className="min-h-0 flex-1">
+        {view === "operations" ? <FounderOperations /> : <CompanyStrategy />}
+      </div>
+    </div>
+  );
+}
+
+function CompanyStrategy() {
   const [data, setData]       = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -184,7 +204,7 @@ export function CompanyCommandCenter() {
   type NavView = Parameters<typeof setActiveView>[0];
   const bullets: { color: string; text: string; view: NavView | null; cta: string }[] = [];
   if (opportunities.recentCount > 0)
-    bullets.push({ color: "bg-[#6366f1]", text: `Research discovered ${opportunities.recentCount} new opportunit${opportunities.recentCount === 1 ? "y" : "ies"}`, view: "opportunities", cta: "View →" });
+    bullets.push({ color: "bg-[#315843]", text: `Research discovered ${opportunities.recentCount} new opportunit${opportunities.recentCount === 1 ? "y" : "ies"}`, view: "opportunities", cta: "View →" });
   if (approvals.pendingCount > 0)
     bullets.push({ color: "bg-accent-amber", text: `${approvals.pendingCount} approval${approvals.pendingCount === 1 ? "" : "s"} waiting for your decision`, view: "drafts", cta: "Review →" });
   if (artifactsThisWeek > 0)
@@ -201,8 +221,8 @@ export function CompanyCommandCenter() {
 
       {/* ── EXECUTIVE BRIEF ─────────────────────────────────────── */}
       <div
-        className="mb-6 rounded-xl overflow-hidden border border-[#00D4FF]/10"
-        style={{ background: "linear-gradient(135deg, rgba(0,212,255,0.07) 0%, rgba(99,102,241,0.04) 50%, rgba(16,185,129,0.03) 100%)" }}
+        className="mb-6 rounded-xl overflow-hidden border border-[#315843]/10"
+        style={{ background: "linear-gradient(135deg, rgba(49,88,67,0.07) 0%, rgba(49,88,67,0.04) 50%, rgba(55,101,77,0.03) 100%)" }}
       >
         {/* Greeting row */}
         <div className="flex items-start justify-between px-6 pt-5 pb-3">
@@ -230,7 +250,7 @@ export function CompanyCommandCenter() {
                 {b.view && (
                   <button
                     onClick={() => setActiveView(b.view as NavView)}
-                    className="text-[10px] text-text-ghost hover:text-text-secondary border border-white/[0.07] hover:border-white/[0.12] px-2 py-0.5 rounded transition-all flex-shrink-0"
+                    className="text-[10px] text-text-ghost hover:text-text-secondary border border-studio-line hover:border-studio-line px-2 py-0.5 rounded transition-all flex-shrink-0"
                   >
                     {b.cta}
                   </button>
@@ -245,8 +265,8 @@ export function CompanyCommandCenter() {
         )}
 
         {/* Intelligence strip */}
-        <div className="grid grid-cols-3 gap-px border-t border-white/[0.06]">
-          <div className="px-5 py-3 bg-[rgba(16,185,129,0.03)]">
+        <div className="grid grid-cols-3 gap-px border-t border-studio-line">
+          <div className="px-5 py-3 bg-[rgba(55,101,77,0.03)]">
             <p className="text-[8.5px] uppercase tracking-[0.1em] text-accent-green font-semibold mb-1.5">Biggest Opportunity</p>
             {biggestOpp ? (
               <>
@@ -257,7 +277,7 @@ export function CompanyCommandCenter() {
               <p className="text-[11px] text-text-ghost">No active opportunities</p>
             )}
           </div>
-          <div className="px-5 py-3 bg-[rgba(239,68,68,0.03)] border-x border-white/[0.05]">
+          <div className="px-5 py-3 bg-[rgba(152,62,52,0.03)] border-x border-studio-line">
             <p className="text-[8.5px] uppercase tracking-[0.1em] text-accent-red font-semibold mb-1.5">Biggest Risk</p>
             {biggestRisk ? (
               <>
@@ -273,8 +293,8 @@ export function CompanyCommandCenter() {
               <p className="text-[11px] text-accent-green">No active blockers</p>
             )}
           </div>
-          <div className="px-5 py-3 bg-[rgba(0,212,255,0.03)]">
-            <p className="text-[8.5px] uppercase tracking-[0.1em] text-[#00D4FF] font-semibold mb-1.5">Recommended Action</p>
+          <div className="px-5 py-3 bg-[rgba(49,88,67,0.03)]">
+            <p className="text-[8.5px] uppercase tracking-[0.1em] text-[#315843] font-semibold mb-1.5">Recommended Action</p>
             {topROIAction ? (
               <>
                 <p className="text-[11px] text-text-primary font-medium leading-snug">{topROIAction.title}</p>
@@ -300,7 +320,7 @@ export function CompanyCommandCenter() {
         </p>
         <button
           onClick={refresh}
-          className="flex items-center gap-1.5 text-[11px] text-text-ghost hover:text-text-primary px-3 py-1.5 rounded-lg border border-white/[0.06] hover:border-white/[0.12] transition-all"
+          className="flex items-center gap-1.5 text-[11px] text-text-ghost hover:text-text-primary px-3 py-1.5 rounded-lg border border-studio-line hover:border-studio-line transition-all"
         >
           <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin" : ""}`} />
           Refresh
@@ -330,7 +350,7 @@ export function CompanyCommandCenter() {
             />
           </div>
           {revenue.entries.slice(0, 3).map((e, i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-t border-white/[0.04] text-sm">
+            <div key={i} className="flex items-center justify-between py-2 border-t border-studio-line text-sm">
               <span className="text-text-secondary truncate max-w-[60%]">{e.title}</span>
               <span className="text-text-primary font-medium">{fmt(e.amount)}</span>
             </div>
@@ -354,14 +374,14 @@ export function CompanyCommandCenter() {
           {Object.keys(opportunities.funnel).length > 0 && (
             <div className="flex flex-wrap gap-1.5 mb-3">
               {Object.entries(opportunities.funnel).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([status, count]) => (
-                <span key={status} className={`text-[10px] px-2 py-0.5 rounded-full border border-white/[0.08] ${STATUS_COLORS[status] ?? "text-text-ghost"}`}>
+                <span key={status} className={`text-[10px] px-2 py-0.5 rounded-full border border-studio-line ${STATUS_COLORS[status] ?? "text-text-ghost"}`}>
                   {count} {status}
                 </span>
               ))}
             </div>
           )}
           {opportunities.recent.slice(0, 3).map(opp => (
-            <div key={opp.id} className="flex items-start justify-between gap-2 py-1.5 border-t border-white/[0.04]">
+            <div key={opp.id} className="flex items-start justify-between gap-2 py-1.5 border-t border-studio-line">
               <p className="text-[12px] text-text-secondary truncate">{opp.title}</p>
               <span className={`text-[10px] font-medium flex-shrink-0 ${STATUS_COLORS[opp.status] ?? "text-text-ghost"}`}>
                 {opp.score}/10
@@ -430,10 +450,10 @@ export function CompanyCommandCenter() {
                 .sort((a, b) => (b.outputsThisWeek + b.completedThisWeek) - (a.outputsThisWeek + a.completedThisWeek))
                 .slice(0, 5)
                 .map(t => (
-                  <div key={t.teamId} className="flex items-center gap-2.5 py-2 border-t border-white/[0.04]">
+                  <div key={t.teamId} className="flex items-center gap-2.5 py-2 border-t border-studio-line">
                     <div className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                       t.outputsThisWeek > 0  ? "bg-accent-green" :
-                      t.completedThisWeek > 0 ? "bg-accent-cyan/60" : "bg-white/20"
+                      t.completedThisWeek > 0 ? "bg-accent-cyan/60" : "bg-studio-tone/10"
                     }`} />
                     <span className="text-[12px] text-text-secondary font-medium w-20 flex-shrink-0 truncate">{t.teamName}</span>
                     <span className="text-[11px] text-text-ghost truncate">
@@ -455,7 +475,7 @@ export function CompanyCommandCenter() {
           linkLabel="View Projects →"
         >
           {projects.active.slice(0, 4).map(p => (
-            <div key={p.id} className="py-2 border-t border-white/[0.04]">
+            <div key={p.id} className="py-2 border-t border-studio-line">
               <div className="flex items-center justify-between mb-0.5">
                 <span className="text-[12px] text-text-secondary truncate max-w-[70%]">{p.name}</span>
                 <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -476,7 +496,7 @@ export function CompanyCommandCenter() {
             <p className="text-text-ghost text-xs text-center py-2">No active projects</p>
           )}
           {blocked.blockedProjects.length > 0 && (
-            <div className="mt-2 pt-2 border-t border-white/[0.04] flex items-center gap-1.5">
+            <div className="mt-2 pt-2 border-t border-studio-line flex items-center gap-1.5">
               <AlertTriangle className="w-3 h-3 text-accent-red flex-shrink-0" />
               <p className="text-[10px] text-accent-red">
                 {blocked.blockedProjects.length} project{blocked.blockedProjects.length > 1 ? "s" : ""} blocked
@@ -499,7 +519,7 @@ export function CompanyCommandCenter() {
                 {OPP_TYPE_LABELS[topROIAction.opportunityType] ?? topROIAction.opportunityType} · Est. {fmt(topROIAction.roi)}/mo
               </p>
               <div className="flex items-center gap-2 mt-2">
-                <div className="flex-1 h-0.5 bg-white/[0.06] rounded-full overflow-hidden">
+                <div className="flex-1 h-0.5 bg-studio-tone/5 rounded-full overflow-hidden">
                   <div className="h-full bg-accent-green rounded-full" style={{ width: `${topROIAction.allocationPct}%` }} />
                 </div>
                 <span className="text-[9px] text-accent-green font-medium">{topROIAction.allocationPct}% effort</span>
@@ -512,7 +532,7 @@ export function CompanyCommandCenter() {
             <p className="text-text-ghost text-xs mb-4">Building intelligence plan...</p>
           )}
           {goals.length > 0 && (
-            <div className="border-t border-white/[0.04] pt-3">
+            <div className="border-t border-studio-line pt-3">
               <p className="text-[9px] text-text-ghost uppercase tracking-wider font-semibold mb-2">Active Goals</p>
               {goals.slice(0, 2).map(g => (
                 <div key={g.id} className="mb-2.5">
@@ -520,7 +540,7 @@ export function CompanyCommandCenter() {
                     <span className="text-[11px] text-text-secondary truncate max-w-[75%]">{g.title}</span>
                     <span className="text-[10px] text-text-ghost">{g.progress ?? 0}%</span>
                   </div>
-                  <div className="h-0.5 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div className="h-0.5 bg-studio-tone/5 rounded-full overflow-hidden">
                     <div className="h-full bg-accent-violet rounded-full" style={{ width: `${g.progress ?? 0}%` }} />
                   </div>
                 </div>

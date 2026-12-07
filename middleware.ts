@@ -18,6 +18,10 @@ export async function middleware(req: NextRequest) {
   const secret = getSessionSecretSafe();
 
   if (token && (await verifySessionToken(token, secret))) {
+    // Read-only pilot: login/logout above remain usable, business writes do not.
+    if (process.env.MIOOS_PILOT === "true" && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      return NextResponse.json({ error: "Pilootmodus: zakelijke wijzigingen staan uit.", code: "PILOT_READ_ONLY" }, { status: 423 });
+    }
     return NextResponse.next();
   }
 

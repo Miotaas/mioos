@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Plan only. Nothing in this document is implemented.** |
+| Status | **Items 2 onward are planned.** Item 1 implementation and evidence: [offline validation and FD-F estimate](PHASE_0_ITEM_1B_VALIDATION.md). |
 | Version | 0.1 — 2026-10-18 |
 | Scope | The items of Constitution §19 (1–15 and 5A), and nothing else |
 | Subordinate to | `docs/MIOOS_CONSTITUTION.md` v1.4 |
@@ -19,7 +19,7 @@ Until then:
 - no production credential is enabled, requested or configured (SMTP, IMAP, Stripe, web search, LLM keys used by the production runtime, publishing, advertising, trading);
 - `docs/FIRST_REVENUE_LOOP.md` phases 1–6 do not start against real providers.
 
-Code reality below was verified against the working tree on 2026-10-18 (commit `d5b77e5`). File paths are exact. Line numbers are indicative and will drift.
+The baseline code reality below was verified against the working tree on 2026-10-18 (commit `d5b77e5`). File paths are exact. Line numbers are indicative and will drift.
 
 ---
 

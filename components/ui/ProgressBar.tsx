@@ -10,12 +10,12 @@ interface ProgressBarProps {
   showLabel?: boolean;
 }
 
-export function ProgressBar({ value, max = 100, color = "#6366f1", className, showLabel }: ProgressBarProps) {
+export function ProgressBar({ value, max = 100, color = "#315843", className, showLabel }: ProgressBarProps) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <div className="flex-1 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+      <div className="flex-1 h-1.5 bg-studio-tone/5 rounded-full overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-500"
           style={{ width: `${pct}%`, background: color, boxShadow: `0 0 6px ${color}60` }}

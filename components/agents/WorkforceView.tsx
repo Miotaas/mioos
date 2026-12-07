@@ -17,7 +17,7 @@ const DEPARTMENTS = [
     label: "Commerce Team",
     types: ["digital_commerce", "fulfillment"],
     icon: ShoppingBag,
-    color: "#10b981",
+    color: "#37654d",
     description: "Sources and validates product and service opportunities.",
   },
   {
@@ -25,7 +25,7 @@ const DEPARTMENTS = [
     label: "Research Team",
     types: ["research"],
     icon: Search,
-    color: "#6366f1",
+    color: "#315843",
     description: "Discovers opportunities, markets and business ideas.",
   },
   {
@@ -33,7 +33,7 @@ const DEPARTMENTS = [
     label: "Sales Team",
     types: ["sales", "lead_generation", "outreach"],
     icon: UserCheck,
-    color: "#00D4FF",
+    color: "#315843",
     description: "Converts validated opportunities into customers.",
   },
   {
@@ -41,7 +41,7 @@ const DEPARTMENTS = [
     label: "Marketing Team",
     types: ["ads"],
     icon: Megaphone,
-    color: "#f59e0b",
+    color: "#86541f",
     description: "Creates demand and market awareness.",
   },
   {
@@ -49,7 +49,7 @@ const DEPARTMENTS = [
     label: "Content Team",
     types: ["content", "writing"],
     icon: FileText,
-    color: "#8b5cf6",
+    color: "#475d4d",
     description: "Produces assets that support growth.",
   },
   {
@@ -57,7 +57,7 @@ const DEPARTMENTS = [
     label: "Operations Team",
     types: ["strategy", "project_management", "custom"],
     icon: Settings2,
-    color: "#94a3b8",
+    color: "#535f54",
     description: "Delivers and improves execution.",
   },
   {
@@ -65,7 +65,7 @@ const DEPARTMENTS = [
     label: "Support Team",
     types: ["support"],
     icon: Headphones,
-    color: "#06b6d4",
+    color: "#315843",
     description: "Resolves issues and improves customer experience.",
   },
   {
@@ -73,7 +73,7 @@ const DEPARTMENTS = [
     label: "Development Team",
     types: ["development", "dev", "engineering"],
     icon: Code2,
-    color: "#a78bfa",
+    color: "#475d4d",
     description: "Builds products, automations and solutions.",
   },
   {
@@ -81,7 +81,7 @@ const DEPARTMENTS = [
     label: "Executive",
     types: ["ceo"],
     icon: Crown,
-    color: "#fbbf24",
+    color: "#86541f",
     description: "Allocates capital, priorities and attention.",
   },
 ] as const;
@@ -240,17 +240,17 @@ export function WorkforceView() {
 
         {/* Summary row */}
         <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] p-4 md:p-5">
+          <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line p-4 md:p-5">
             <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-2">Departments</p>
-            <p className="text-[36px] font-bold font-mono text-[#00D4FF]">{teams.length || DEPARTMENTS.length}</p>
+            <p className="text-[36px] font-bold font-mono text-[#315843]">{teams.length || DEPARTMENTS.length}</p>
           </div>
-          <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] p-4 md:p-5">
+          <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line p-4 md:p-5">
             <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-2">Working Now</p>
             <p className="text-[36px] font-bold font-mono text-accent-green">{runningNow}</p>
           </div>
           <button
             onClick={() => setActiveView("inbox")}
-            className="rounded-2xl bg-[#0d1220] border border-white/[0.05] p-4 md:p-5 text-left hover:border-accent-amber/20 transition-colors group"
+            className="rounded-2xl bg-[#fdfbf5] border border-studio-line p-4 md:p-5 text-left hover:border-accent-amber/20 transition-colors group"
           >
             <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-2">Approvals</p>
             <p className={cn(
@@ -289,12 +289,12 @@ export function WorkforceView() {
               <div
                 key={dept.id}
                 className={cn(
-                  "rounded-2xl border bg-[#0d1220] p-5 md:p-6 transition-colors",
+                  "rounded-2xl border bg-[#fdfbf5] p-5 md:p-6 transition-colors",
                   isEmpty
-                    ? "border-white/[0.03] opacity-50 cursor-default"
+                    ? "border-studio-line opacity-50 cursor-default"
                     : selectedDeptId === dept.id
-                    ? "border-[#00D4FF]/25 cursor-pointer"
-                    : "border-white/[0.05] hover:border-white/[0.08] cursor-pointer"
+                    ? "border-[#315843]/25 cursor-pointer"
+                    : "border-studio-line hover:border-studio-line cursor-pointer"
                 )}
                 onClick={() => !isEmpty && setSelectedDeptId(prev => prev === dept.id ? null : dept.id)}
               >
@@ -340,7 +340,7 @@ export function WorkforceView() {
                         <div className={cn(
                           "w-1.5 h-1.5 rounded-full flex-shrink-0",
                           latestOutput.status === "completed" || latestOutput.status === "approved" ? "bg-accent-green" :
-                          latestOutput.status === "in_progress" || latestOutput.status === "handed_off" ? "bg-[#00D4FF]" :
+                          latestOutput.status === "in_progress" || latestOutput.status === "handed_off" ? "bg-[#315843]" :
                           latestOutput.status === "in_review" ? "bg-accent-amber" :
                           "bg-text-ghost"
                         )} />
@@ -358,7 +358,7 @@ export function WorkforceView() {
                         <div className={cn(
                           "w-1.5 h-1.5 rounded-full flex-shrink-0",
                           lastRun.status === "completed" ? "bg-accent-green" :
-                          lastRun.status === "running"   ? "bg-[#00D4FF] animate-pulse-slow" :
+                          lastRun.status === "running"   ? "bg-[#315843] animate-pulse-slow" :
                           lastRun.status === "failed"    ? "bg-accent-red" : "bg-text-ghost"
                         )} />
                         <p className="text-[12px] text-text-secondary flex-1">
@@ -416,7 +416,7 @@ export function WorkforceView() {
             { label: "Completed",         done: !!latestOutput.completedAt,         time: latestOutput.completedAt },
           ] : [];
           return (
-            <div className="rounded-2xl border border-[#00D4FF]/[0.12] bg-[#0a1120] p-5 md:p-6 mb-8">
+            <div className="rounded-2xl border border-[#315843]/[0.12] bg-[#fdfbf5] p-5 md:p-6 mb-8">
               <div className="flex items-start gap-4 mb-4">
                 <div
                   className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -446,19 +446,19 @@ export function WorkforceView() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {team?.currentFocus && (
-                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                  <div className="p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                     <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-1.5">Current Focus</p>
                     <p className="text-[12px] text-text-secondary leading-relaxed">{team.currentFocus}</p>
                   </div>
                 )}
                 {latestOutput && (
-                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                  <div className="p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                     <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-1.5">Latest Output</p>
                     <div className="flex items-center gap-2 mb-1">
                       <div className={cn(
                         "w-1.5 h-1.5 rounded-full flex-shrink-0",
                         latestOutput.status === "completed" || latestOutput.status === "approved" ? "bg-accent-green" :
-                        latestOutput.status === "in_progress" || latestOutput.status === "handed_off" ? "bg-[#00D4FF]" :
+                        latestOutput.status === "in_progress" || latestOutput.status === "handed_off" ? "bg-[#315843]" :
                         latestOutput.status === "in_review" ? "bg-accent-amber" : "bg-text-ghost"
                       )} />
                       <p className="text-[12px] text-text-secondary flex-1 truncate">{latestOutput.title}</p>
@@ -543,7 +543,7 @@ export function WorkforceView() {
 
               {/* 5E: Output lifecycle timeline */}
               {latestOutput && outputTimeline.length > 0 && (
-                <div className="mt-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <div className="mt-3 p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                   <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-2">Output timeline</p>
                   <div className="flex items-center gap-0">
                     {outputTimeline.map((step, i) => (
@@ -553,7 +553,7 @@ export function WorkforceView() {
                             "w-2 h-2 rounded-full border",
                             step.done
                               ? "bg-accent-green border-accent-green"
-                              : "bg-transparent border-white/20"
+                              : "bg-transparent border-studio-line"
                           )} />
                           <p className={cn(
                             "text-[9px] mt-1 whitespace-nowrap",
@@ -568,7 +568,7 @@ export function WorkforceView() {
                         {i < outputTimeline.length - 1 && (
                           <div className={cn(
                             "h-px w-8 mb-4 mx-0.5",
-                            outputTimeline[i + 1].done ? "bg-accent-green/40" : "bg-white/[0.08]"
+                            outputTimeline[i + 1].done ? "bg-accent-green/40" : "bg-studio-tone/5"
                           )} />
                         )}
                       </div>
@@ -600,7 +600,7 @@ export function WorkforceView() {
 
               {/* 6C/6D/6E: Assignments section */}
               {team && (
-                <div className="mt-3 p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+                <div className="mt-3 p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em]">
                       Assignments
@@ -620,7 +620,7 @@ export function WorkforceView() {
 
                   {/* 6D: New assignment form */}
                   {showNewAssignment && (
-                    <div className="mb-2.5 p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.06] space-y-1.5">
+                    <div className="mb-2.5 p-2.5 rounded-lg bg-studio-tone/5 border border-studio-line space-y-1.5">
                       <input
                         type="text"
                         placeholder="Assignment title..."
@@ -639,7 +639,7 @@ export function WorkforceView() {
                         <select
                           value={newAssignPriority}
                           onChange={e => setNewAssignPriority(e.target.value)}
-                          className="bg-white/[0.04] text-[10px] text-text-secondary rounded px-1.5 py-0.5 border border-white/[0.06] outline-none"
+                          className="bg-studio-tone/5 text-[10px] text-text-secondary rounded px-1.5 py-0.5 border border-studio-line outline-none"
                         >
                           <option value="low">Low</option>
                           <option value="medium">Medium</option>
@@ -710,7 +710,7 @@ export function WorkforceView() {
                               key={i}
                               className={cn(
                                 "h-0.5 flex-1 rounded-full transition-all duration-500",
-                                i <= execStep ? "bg-accent-cyan" : "bg-white/[0.08]"
+                                i <= execStep ? "bg-accent-cyan" : "bg-studio-tone/5"
                               )}
                             />
                           ))}
@@ -728,7 +728,7 @@ export function WorkforceView() {
                     {teamAssignments.map(a => {
                       const isSelected = selectedAssId === a.id;
                       const STATUS_DOT_C: Record<string, string> = {
-                        pending: "#64748b", active: "#10b981", review: "#f59e0b", completed: "#6366f1", archived: "#64748b",
+                        pending: "#5a665b", active: "#37654d", review: "#86541f", completed: "#315843", archived: "#5a665b",
                       };
                       const PRIORITY_C: Record<string, string> = {
                         urgent: "text-accent-red", high: "text-accent-amber", medium: "text-text-ghost", low: "text-text-ghost",
@@ -739,10 +739,10 @@ export function WorkforceView() {
                             onClick={() => { setSelectedAssId(prev => prev === a.id ? null : a.id); setShowNewAssign(false); }}
                             className={cn(
                               "w-full text-left flex items-center gap-2 px-2 py-1.5 rounded-lg transition-all",
-                              isSelected ? "bg-accent-cyan/5 border border-accent-cyan/15" : "hover:bg-white/[0.02]"
+                              isSelected ? "bg-accent-cyan/5 border border-accent-cyan/15" : "hover:bg-studio-tone/5"
                             )}
                           >
-                            <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: STATUS_DOT_C[a.status] ?? "#64748b" }} />
+                            <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: STATUS_DOT_C[a.status] ?? "#5a665b" }} />
                             <p className="text-[12px] text-text-secondary flex-1 truncate">{a.title}</p>
                             {a.priority !== "medium" && (
                               <span className={cn("text-[10px] capitalize flex-shrink-0", PRIORITY_C[a.priority] ?? "text-text-ghost")}>
@@ -759,7 +759,7 @@ export function WorkforceView() {
 
                           {/* 6E: Assignment detail + chat */}
                           {isSelected && (
-                            <div className="mt-1 mb-1 ml-3 pl-3 border-l border-white/[0.08]">
+                            <div className="mt-1 mb-1 ml-3 pl-3 border-l border-studio-line">
                               {a.description && (
                                 <p className="text-[11px] text-text-muted mb-2 leading-relaxed">{a.description}</p>
                               )}
@@ -830,8 +830,8 @@ export function WorkforceView() {
                                     <div key={msg.id} className={cn(
                                       "px-2 py-1.5 rounded-lg text-[11px]",
                                       msg.senderType === "operator" ? "bg-accent-cyan/5 text-accent-cyan/90" :
-                                      msg.senderType === "system"   ? "bg-white/[0.02] text-text-ghost italic" :
-                                      "bg-white/[0.03] text-text-secondary"
+                                      msg.senderType === "system"   ? "bg-studio-tone/5 text-text-ghost italic" :
+                                      "bg-studio-tone/5 text-text-secondary"
                                     )}>
                                       <p className="text-[9px] text-text-ghost mb-0.5 uppercase tracking-wide">
                                         {msg.senderType === "operator" ? "You" : msg.senderType === "system" ? "System" : "Team"}
@@ -857,7 +857,7 @@ export function WorkforceView() {
                                     if (Array.isArray(upd)) setAssignments(upd);
                                     setChatInput(""); setSubmitting(false);
                                   }}
-                                  className="flex-1 bg-white/[0.03] border border-white/[0.06] rounded-lg px-2 py-1 text-[11px] text-text-secondary placeholder:text-text-ghost outline-none focus:border-accent-cyan/20 transition-colors"
+                                  className="flex-1 bg-studio-tone/5 border border-studio-line rounded-lg px-2 py-1 text-[11px] text-text-secondary placeholder:text-text-ghost outline-none focus:border-accent-cyan/20 transition-colors"
                                 />
                                 <button
                                   disabled={!chatInput.trim() || submitting}
@@ -894,8 +894,8 @@ export function WorkforceView() {
           const activeTeams = wfPerf.teams.filter(t => t.completedThisWeek > 0 || t.outputsThisWeek > 0 || t.completedThisMonth > 0);
           if (activeTeams.length === 0 && wfPerf.completedThisWeek === 0) return null;
           return (
-            <div className="rounded-2xl border border-white/[0.05] bg-[#0d1220] overflow-hidden mb-5">
-              <div className="px-5 py-4 border-b border-white/[0.04] flex items-center justify-between">
+            <div className="rounded-2xl border border-studio-line bg-[#fdfbf5] overflow-hidden mb-5">
+              <div className="px-5 py-4 border-b border-studio-line flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-text-primary">Department Outcomes</span>
                 <div className="flex items-center gap-4 text-[11px] text-text-ghost">
                   <span><span className="text-text-secondary font-medium">{wfPerf.completedThisWeek}</span> done this week</span>
@@ -906,7 +906,7 @@ export function WorkforceView() {
                 </div>
               </div>
               {activeTeams.length > 0 && (
-                <div className="divide-y divide-white/[0.03]">
+                <div className="divide-y divide-studio-line">
                   {activeTeams.map(t => (
                     <div key={t.teamId} className="flex items-center gap-4 px-5 py-3">
                       <p className="text-[12px] text-text-secondary font-medium flex-1 truncate">{t.teamName}</p>
@@ -915,7 +915,7 @@ export function WorkforceView() {
                           <span><span className="text-accent-green font-medium">{t.completedThisWeek}</span> completed</span>
                         )}
                         {t.outputsThisWeek > 0 && (
-                          <span><span className="text-[#00D4FF] font-medium">{t.outputsThisWeek}</span> output{t.outputsThisWeek !== 1 ? "s" : ""}</span>
+                          <span><span className="text-[#315843] font-medium">{t.outputsThisWeek}</span> output{t.outputsThisWeek !== 1 ? "s" : ""}</span>
                         )}
                         {t.pendingApprovals > 0 && (
                           <span className="text-accent-amber"><span className="font-medium">{t.pendingApprovals}</span> pending</span>
@@ -939,10 +939,10 @@ export function WorkforceView() {
           if (activityItems.length === 0) return null;
 
           const STATUS_DOT: Record<string, string> = {
-            pending:   "#64748b",
-            active:    "#10b981",
-            review:    "#f59e0b",
-            completed: "#6366f1",
+            pending:   "#5a665b",
+            active:    "#37654d",
+            review:    "#86541f",
+            completed: "#315843",
           };
           const STATUS_VERB: Record<string, string> = {
             pending:   "queued",
@@ -952,34 +952,34 @@ export function WorkforceView() {
           };
 
           return (
-            <div className="rounded-2xl border border-white/[0.05] bg-[#0d1220] overflow-hidden mb-5">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.04]">
+            <div className="rounded-2xl border border-studio-line bg-[#fdfbf5] overflow-hidden mb-5">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-studio-line">
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse-slow" />
                   <span className="text-[13px] font-semibold text-text-primary">Company Activity</span>
                 </div>
                 <button
                   onClick={() => setActiveView("requests")}
-                  className="flex items-center gap-1.5 text-[11px] text-[#00D4FF] hover:opacity-80 transition-opacity font-medium"
+                  className="flex items-center gap-1.5 text-[11px] text-[#315843] hover:opacity-80 transition-opacity font-medium"
                 >
                   <Zap className="w-3 h-3" /> New request
                 </button>
               </div>
-              <div className="divide-y divide-white/[0.03]">
+              <div className="divide-y divide-studio-line">
                 {activityItems.map(a => {
                   const dept  = a.team?.departmentType ?? "";
                   const deptDef = DEPARTMENTS.find(d => d.id === dept);
-                  const color = deptDef?.color ?? "#64748b";
+                  const color = deptDef?.color ?? "#5a665b";
                   const Icon  = deptDef?.icon;
 
                   return (
-                    <div key={a.id} className="flex items-center gap-3.5 px-5 py-3 hover:bg-white/[0.015] transition-colors">
+                    <div key={a.id} className="flex items-center gap-3.5 px-5 py-3 hover:bg-studio-tone/5 transition-colors">
                       <div
                         className={cn(
                           "w-1.5 h-1.5 rounded-full flex-shrink-0",
                           a.status === "active" && "animate-pulse-slow"
                         )}
-                        style={{ background: STATUS_DOT[a.status] ?? "#64748b" }}
+                        style={{ background: STATUS_DOT[a.status] ?? "#5a665b" }}
                       />
                       {Icon && (
                         <div
@@ -1006,7 +1006,7 @@ export function WorkforceView() {
         })()}
 
         {/* Footer — manage agents */}
-        <div className="flex items-center justify-between py-4 px-5 rounded-2xl border border-white/[0.04] bg-[#0d1220]">
+        <div className="flex items-center justify-between py-4 px-5 rounded-2xl border border-studio-line bg-[#fdfbf5]">
           <div>
             <p className="text-[13px] text-text-secondary font-medium">Manage individual agents</p>
             <p className="text-[11px] text-text-muted mt-0.5">
@@ -1015,7 +1015,7 @@ export function WorkforceView() {
           </div>
           <button
             onClick={() => setActiveView("agents")}
-            className="flex items-center gap-2 text-[12px] text-[#00D4FF] hover:opacity-80 transition-opacity font-medium"
+            className="flex items-center gap-2 text-[12px] text-[#315843] hover:opacity-80 transition-opacity font-medium"
           >
             Agent Registry <ArrowRight className="w-3.5 h-3.5" />
           </button>

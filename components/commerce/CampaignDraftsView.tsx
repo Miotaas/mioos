@@ -22,13 +22,13 @@ const CHANNEL_COLORS: Record<CampaignChannel, string> = {
 
 function statusBadge(status: CampaignStatus) {
   const cfg: Record<CampaignStatus, string> = {
-    draft: "bg-white/[0.06] text-text-muted border-white/[0.08]",
+    draft: "bg-studio-tone/5 text-text-muted border-studio-line",
     pending_approval: "bg-accent-amber/10 text-accent-amber border-accent-amber/20",
     approved: "bg-accent-green/10 text-accent-green border-accent-green/20",
     rejected: "bg-accent-red/10 text-accent-red border-accent-red/20",
     ready_to_launch: "bg-accent-blue/10 text-accent-blue border-accent-blue/20",
     launched_manually: "bg-accent-green/15 text-accent-green border-accent-green/30",
-    archived: "bg-white/[0.04] text-text-ghost border-white/[0.06]",
+    archived: "bg-studio-tone/5 text-text-ghost border-studio-line",
   };
   return cfg[status] ?? cfg.draft;
 }
@@ -117,7 +117,7 @@ export function CampaignDraftsView() {
         ) : (
           <div className="space-y-3">
             {items.map(item => (
-              <div key={item.id} className="bg-surface-2 border border-white/[0.06] rounded-xl overflow-hidden">
+              <div key={item.id} className="bg-surface-2 border border-studio-line rounded-xl overflow-hidden">
                 <div className="flex items-center gap-3 p-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -133,13 +133,13 @@ export function CampaignDraftsView() {
                   </div>
                   <button
                     onClick={() => setExpanded(expanded === item.id ? null : item.id)}
-                    className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs text-text-muted hover:text-text-primary hover:bg-white/[0.04] transition-colors border border-white/[0.06]"
+                    className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-colors border border-studio-line"
                   >
                     {expanded === item.id ? "Collapse" : "View"}
                   </button>
                 </div>
                 {expanded === item.id && (
-                  <div className="px-4 pb-4 space-y-3 border-t border-white/[0.04] pt-3">
+                  <div className="px-4 pb-4 space-y-3 border-t border-studio-line pt-3">
                     {item.targetAudience && <DetailRow label="Target Audience" value={item.targetAudience} />}
                     {item.offer && <DetailRow label="Offer" value={item.offer} />}
                     {item.hook && <DetailRow label="Hook" value={item.hook} />}
@@ -158,7 +158,7 @@ export function CampaignDraftsView() {
                         <button onClick={() => updateStatus(item.id, "ready_to_launch")} className="text-[10px] px-2 py-1 rounded bg-accent-blue/10 text-accent-blue border border-accent-blue/20 hover:bg-accent-blue/15 transition-colors">Mark Ready</button>
                       )}
                       {!["archived", "launched_manually"].includes(item.status) && (
-                        <button onClick={() => updateStatus(item.id, "archived")} className="text-[10px] px-2 py-1 rounded bg-white/[0.04] text-text-ghost border border-white/[0.06] hover:text-text-muted transition-colors ml-auto">Archive</button>
+                        <button onClick={() => updateStatus(item.id, "archived")} className="text-[10px] px-2 py-1 rounded bg-studio-tone/5 text-text-ghost border border-studio-line hover:text-text-muted transition-colors ml-auto">Archive</button>
                       )}
                     </div>
                   </div>
@@ -172,7 +172,7 @@ export function CampaignDraftsView() {
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowCreate(false)} />
-          <div className="relative z-10 bg-surface-2 border border-white/[0.08] rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="relative z-10 bg-surface-2 border border-studio-line rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-base font-semibold text-text-primary">New Campaign Draft</h2>
               <button onClick={() => setShowCreate(false)} className="text-text-muted hover:text-text-primary transition-colors"><X className="w-4 h-4" /></button>

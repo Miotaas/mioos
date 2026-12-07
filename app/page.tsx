@@ -13,7 +13,7 @@ import { DecisionsView } from "@/components/decisions/DecisionsView";
 import { LifeView } from "@/components/life/LifeView";
 import { SettingsView } from "@/components/settings/SettingsView";
 // ── V3 legacy — still routable ──────────────────────────────────────
-import { TodayView } from "@/components/today/TodayView";
+import { FounderHome } from "@/components/today/FounderHome";
 import { DecideView } from "@/components/decide/DecideView";
 import { ProjectsView } from "@/components/dashboard/ProjectsView";
 import { TeamsView } from "@/components/teams/TeamsView";
@@ -41,7 +41,7 @@ export default function Home() {
   const { activeView, selectedNode, aiPanelOpen, toast } = useAppStore();
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#070B14]">
+    <div className="flex h-screen w-screen overflow-hidden bg-void">
       {/* Desktop sidebar */}
       <div className="hidden md:flex flex-col h-full flex-shrink-0">
         <Sidebar />
@@ -49,20 +49,11 @@ export default function Home() {
 
       <main className="flex-1 flex flex-col overflow-hidden relative min-w-0">
         <MobileNav />
-        <div
-          className="absolute inset-0 opacity-[0.15] pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(0,212,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.02) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-
         {/* Extra bottom padding on mobile for the tab bar */}
         <div className="relative z-10 flex-1 overflow-hidden pb-[60px] md:pb-0">
 
           {/* ── Primary Navigation (6 destinations) ───────────── */}
-          {activeView === "today"     && <ErrorBoundary label="Today"><TodayView /></ErrorBoundary>}
+          {activeView === "today"     && <ErrorBoundary label="Start"><FounderHome /></ErrorBoundary>}
           {activeView === "decide"    && <ErrorBoundary label="Decide"><DecisionsView /></ErrorBoundary>}
           {activeView === "projects"  && <ErrorBoundary label="Projects"><ProjectsView /></ErrorBoundary>}
           {activeView === "workforce" && <ErrorBoundary label="Workforce"><WorkforceView /></ErrorBoundary>}

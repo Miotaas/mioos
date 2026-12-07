@@ -63,11 +63,11 @@ export function GraphCanvas() {
         target: e.targetId,
         label: e.label || undefined,
         animated: e.animated,
-        style: { stroke: "rgba(99,102,241,0.4)", strokeWidth: 1.5 },
-        labelStyle: { fill: "#94a3b8", fontSize: 10, fontFamily: "Inter, sans-serif" },
-        labelBgStyle: { fill: "rgba(13,13,20,0.8)", borderRadius: "4px" },
+        style: { stroke: "rgba(49,88,67,0.4)", strokeWidth: 1.5 },
+        labelStyle: { fill: "#535f54", fontSize: 10, fontFamily: "Inter, sans-serif" },
+        labelBgStyle: { fill: "rgba(253,251,245,0.8)", borderRadius: "4px" },
         labelBgPadding: [4, 6] as [number, number],
-        markerEnd: { type: MarkerType.ArrowClosed, color: "rgba(99,102,241,0.4)", width: 16, height: 16 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: "rgba(49,88,67,0.4)", width: 16, height: 16 },
       }));
 
       setNodes(flowNodes);
@@ -94,8 +94,8 @@ export function GraphCanvas() {
       ...connection,
       id: tempId,
       animated: true,
-      style: { stroke: "rgba(99,102,241,0.4)", strokeWidth: 1.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: "rgba(99,102,241,0.4)", width: 16, height: 16 },
+      style: { stroke: "rgba(49,88,67,0.4)", strokeWidth: 1.5 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: "rgba(49,88,67,0.4)", width: 16, height: 16 },
     };
     setEdges((eds) => addEdge(newEdge, eds));
 
@@ -179,19 +179,19 @@ export function GraphCanvas() {
         deleteKeyCode={["Delete", "Backspace"]}
         defaultEdgeOptions={{
           animated: true,
-          style: { stroke: "rgba(99,102,241,0.4)", strokeWidth: 1.5 },
+          style: { stroke: "rgba(49,88,67,0.4)", strokeWidth: 1.5 },
         }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgba(99,102,241,0.12)" />
+        <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="rgba(49,88,67,0.12)" />
         <Controls className="react-flow__controls" />
         <MiniMap
           nodeColor={(node) => {
             const mioNode = (node.data as { node?: MioNode })?.node;
-            return mioNode?.color || NODE_COLORS[mioNode?.type || "project"] || "#6366f1";
+            return mioNode?.color || NODE_COLORS[mioNode?.type || "project"] || "#315843";
           }}
-          maskColor="rgba(5,5,8,0.8)"
-          style={{ background: "rgba(13,13,20,0.9)" }}
+          maskColor="rgba(244,241,233,0.8)"
+          style={{ background: "rgba(253,251,245,0.9)" }}
         />
 
         <Panel position="top-right" className="flex gap-2">
@@ -204,7 +204,7 @@ export function GraphCanvas() {
           </button>
           <button
             onClick={load}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-surface-2 border border-white/[0.06] text-text-secondary hover:text-text-primary hover:border-white/[0.12] transition-all backdrop-blur-sm"
+            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-surface-2 border border-studio-line text-text-secondary hover:text-text-primary hover:border-studio-line transition-all backdrop-blur-sm"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Refresh

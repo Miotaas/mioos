@@ -8,18 +8,18 @@ import { ShieldCheck, CheckCircle2, XCircle, Clock, AlertCircle, Filter } from "
 import { Button } from "@/components/ui/Button";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  pending:  { label: "Pending",  color: "#f59e0b", bg: "#f59e0b15" },
-  approved: { label: "Approved", color: "#10b981", bg: "#10b98115" },
-  rejected: { label: "Rejected", color: "#ef4444", bg: "#ef444415" },
+  pending:  { label: "Pending",  color: "#86541f", bg: "#86541f15" },
+  approved: { label: "Approved", color: "#37654d", bg: "#37654d15" },
+  rejected: { label: "Rejected", color: "#983e34", bg: "#983e3415" },
 };
 
 const ACTION_TYPE_COLOR: Record<string, string> = {
-  create_task:        "#10b981",
-  update_lead_status: "#8b5cf6",
-  flag_issue:         "#ef4444",
-  schedule_followup:  "#3b82f6",
-  create_note:        "#06b6d4",
-  archive_lead:       "#f59e0b",
+  create_task:        "#37654d",
+  update_lead_status: "#475d4d",
+  flag_issue:         "#983e34",
+  schedule_followup:  "#315843",
+  create_note:        "#315843",
+  archive_lead:       "#86541f",
 };
 
 function fmtDate(d: string): string {
@@ -41,14 +41,14 @@ function ApprovalCard({
   try { parsed = JSON.parse(item.proposedAction) as ParsedProposedAction; } catch { /* ignore */ }
 
   const cfg = STATUS_CONFIG[item.status] ?? STATUS_CONFIG.pending;
-  const actionColor = ACTION_TYPE_COLOR[item.actionType] ?? "#475569";
+  const actionColor = ACTION_TYPE_COLOR[item.actionType] ?? "#5a665b";
   const agentName = item.agentRun?.agent?.name ?? "Unknown Agent";
   const isPending = item.status === "pending";
 
   return (
     <div className={cn(
       "rounded-xl border bg-surface-1 overflow-hidden transition-all",
-      isPending ? "border-accent-amber/20" : "border-white/[0.06]",
+      isPending ? "border-accent-amber/20" : "border-studio-line",
     )}>
       <div className="px-4 py-3.5 flex flex-col gap-3 md:flex-row md:items-start">
         <div className="flex items-start gap-3 flex-1 min-w-0">
@@ -236,10 +236,10 @@ export function ApprovalQueueView() {
         <div className="flex items-center gap-3">
           <Filter className="w-3.5 h-3.5 text-text-muted flex-shrink-0" />
           {([
-            ["all", `All (${approvals.length})`, "#475569"],
-            ["pending", `Pending (${pendingCount})`, "#f59e0b"],
-            ["approved", `Approved (${approvedCount})`, "#10b981"],
-            ["rejected", `Rejected (${rejectedCount})`, "#ef4444"],
+            ["all", `All (${approvals.length})`, "#5a665b"],
+            ["pending", `Pending (${pendingCount})`, "#86541f"],
+            ["approved", `Approved (${approvedCount})`, "#37654d"],
+            ["rejected", `Rejected (${rejectedCount})`, "#983e34"],
           ] as const).map(([val, label, color]) => (
             <button
               key={val}
@@ -247,8 +247,8 @@ export function ApprovalQueueView() {
               className={cn(
                 "text-xs px-3 py-1.5 rounded-lg border transition-all",
                 statusFilter === val
-                  ? "border-white/[0.12] text-text-primary bg-white/[0.05]"
-                  : "border-white/[0.04] text-text-muted hover:text-text-secondary",
+                  ? "border-studio-line text-text-primary bg-studio-tone/5"
+                  : "border-studio-line text-text-muted hover:text-text-secondary",
               )}
               style={statusFilter === val ? { borderColor: `${color}40`, color } : {}}
             >
@@ -258,7 +258,7 @@ export function ApprovalQueueView() {
         </div>
 
         {/* Security Notice */}
-        <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-surface-2 border border-white/[0.06]">
+        <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-surface-2 border border-studio-line">
           <AlertCircle className="w-3.5 h-3.5 text-text-muted flex-shrink-0 mt-0.5" />
           <p className="text-[11px] text-text-muted leading-relaxed">
             <span className="text-text-secondary font-medium">Approval required.</span> No agent action modifies data until explicitly approved here.

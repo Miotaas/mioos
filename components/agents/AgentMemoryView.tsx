@@ -11,22 +11,22 @@ import { Database, Plus, Pencil, Trash2, Search, ChevronDown } from "lucide-reac
 const MEMORY_TYPES: MemoryType[] = ["fact", "decision", "pattern", "preference", "lesson", "risk", "opportunity", "long_term", "short_term"];
 
 const TYPE_CONFIG: Record<MemoryType, { label: string; color: string }> = {
-  fact:        { label: "Fact",        color: "#06b6d4" },
-  decision:    { label: "Decision",    color: "#8b5cf6" },
-  pattern:     { label: "Pattern",     color: "#f59e0b" },
-  preference:  { label: "Preference",  color: "#10b981" },
-  lesson:      { label: "Lesson",      color: "#22d3ee" },
-  risk:        { label: "Risk",        color: "#ef4444" },
-  opportunity: { label: "Opportunity", color: "#4ade80" },
-  long_term:   { label: "Long-term",   color: "#10b981" },
-  short_term:  { label: "Short-term",  color: "#6366f1" },
+  fact:        { label: "Fact",        color: "#315843" },
+  decision:    { label: "Decision",    color: "#475d4d" },
+  pattern:     { label: "Pattern",     color: "#86541f" },
+  preference:  { label: "Preference",  color: "#37654d" },
+  lesson:      { label: "Lesson",      color: "#315843" },
+  risk:        { label: "Risk",        color: "#983e34" },
+  opportunity: { label: "Opportunity", color: "#37654d" },
+  long_term:   { label: "Long-term",   color: "#37654d" },
+  short_term:  { label: "Short-term",  color: "#315843" },
 };
 
 function importanceColor(n: number): string {
-  if (n >= 8) return "#ef4444";
-  if (n >= 6) return "#f59e0b";
-  if (n >= 4) return "#10b981";
-  return "#475569";
+  if (n >= 8) return "#983e34";
+  if (n >= 6) return "#86541f";
+  if (n >= 4) return "#37654d";
+  return "#5a665b";
 }
 
 function fmtDate(d: string): string {
@@ -42,7 +42,7 @@ const DEFAULT_FORM: FormState = {
   agentId: "", memoryType: "fact", title: "", content: "", importance: 5,
 };
 
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
 
 export function AgentMemoryView() {
   const { showToast } = useAppStore();
@@ -156,15 +156,15 @@ export function AgentMemoryView() {
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search memories..."
-              className="text-xs bg-surface-2 border border-white/[0.08] rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 w-52" />
+              className="text-xs bg-surface-2 border border-studio-line rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 w-52" />
           </div>
           <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)}
-            className="text-xs bg-surface-2 border border-white/[0.08] rounded-lg px-3 py-2 text-text-secondary focus:outline-none focus:border-accent-cyan/50">
+            className="text-xs bg-surface-2 border border-studio-line rounded-lg px-3 py-2 text-text-secondary focus:outline-none focus:border-accent-cyan/50">
             <option value="all">All agents</option>
             {agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
-            className="text-xs bg-surface-2 border border-white/[0.08] rounded-lg px-3 py-2 text-text-secondary focus:outline-none focus:border-accent-cyan/50">
+            className="text-xs bg-surface-2 border border-studio-line rounded-lg px-3 py-2 text-text-secondary focus:outline-none focus:border-accent-cyan/50">
             <option value="all">All types</option>
             {MEMORY_TYPES.map((t) => <option key={t} value={t}>{TYPE_CONFIG[t].label}</option>)}
           </select>
@@ -173,7 +173,7 @@ export function AgentMemoryView() {
             {[1, 4, 7].map((v) => (
               <button key={v} onClick={() => setImportanceFilter(v)}
                 className={cn("text-xs px-2 py-1 rounded-lg border transition-all",
-                  importanceFilter === v ? "bg-accent-cyan/15 border-accent-cyan/25 text-accent-cyan" : "bg-surface-2 border-white/[0.06] text-text-muted hover:text-text-secondary")}>
+                  importanceFilter === v ? "bg-accent-cyan/15 border-accent-cyan/25 text-accent-cyan" : "bg-surface-2 border-studio-line text-text-muted hover:text-text-secondary")}>
                 {v === 1 ? "All" : v === 4 ? "Med+" : "High+"}
               </button>
             ))}
@@ -195,7 +195,7 @@ export function AgentMemoryView() {
             const typeCfg = TYPE_CONFIG[mem.memoryType] ?? TYPE_CONFIG.fact;
             const impColor = importanceColor(mem.importance);
             return (
-              <div key={mem.id} className="rounded-xl border border-white/[0.06] bg-surface-1 p-4 flex flex-col gap-3 group hover:border-white/[0.1] transition-all">
+              <div key={mem.id} className="rounded-xl border border-studio-line bg-surface-1 p-4 flex flex-col gap-3 group hover:border-studio-line transition-all">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-[9px] px-1.5 py-0.5 rounded font-medium flex-shrink-0"
@@ -205,7 +205,7 @@ export function AgentMemoryView() {
                     <span className="text-[10px] text-text-ghost truncate">{agentName(mem.agentId)}</span>
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 flex-shrink-0">
-                    <button onClick={(e) => openEdit(mem, e)} className="p-1 rounded hover:bg-white/[0.08] text-text-muted hover:text-text-primary">
+                    <button onClick={(e) => openEdit(mem, e)} className="p-1 rounded hover:bg-studio-tone/5 text-text-muted hover:text-text-primary">
                       <Pencil className="w-3 h-3" />
                     </button>
                     <button onClick={(e) => deleteMemory(mem.id, e)} className="p-1 rounded hover:bg-accent-red/10 text-text-muted hover:text-accent-red">
@@ -224,7 +224,7 @@ export function AgentMemoryView() {
                     <div className="flex gap-0.5">
                       {Array.from({ length: 10 }).map((_, i) => (
                         <div key={i} className="w-1.5 h-1.5 rounded-full"
-                          style={{ background: i < mem.importance ? impColor : "#1e1e32" }} />
+                          style={{ background: i < mem.importance ? impColor : "#e6ebdf" }} />
                       ))}
                     </div>
                     <span className="text-[9px] font-mono" style={{ color: impColor }}>{mem.importance}</span>

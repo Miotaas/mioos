@@ -30,7 +30,7 @@ function statusBadge(status: OpportunityStatus) {
     rejected: "bg-accent-red/10 text-accent-red border-accent-red/20",
     testing: "bg-accent-blue/10 text-accent-blue border-accent-blue/20",
     live: "bg-accent-green/15 text-accent-green border-accent-green/30",
-    archived: "bg-white/[0.04] text-text-ghost border-white/[0.06]",
+    archived: "bg-studio-tone/5 text-text-ghost border-studio-line",
   };
   return cfg[status] ?? cfg.discovered;
 }
@@ -120,7 +120,7 @@ export function OpportunitiesView() {
                 "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
                 filter === s
                   ? "bg-accent-green/15 text-accent-green border-accent-green/30"
-                  : "text-text-muted border-white/[0.06] hover:text-text-secondary hover:border-white/[0.12]"
+                  : "text-text-muted border-studio-line hover:text-text-secondary hover:border-studio-line"
               )}
             >
               {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
@@ -140,7 +140,7 @@ export function OpportunitiesView() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {visible.map(item => (
-              <div key={item.id} className="bg-surface-2 border border-white/[0.06] rounded-xl p-4 flex flex-col gap-3">
+              <div key={item.id} className="bg-surface-2 border border-studio-line rounded-xl p-4 flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-semibold text-text-primary leading-snug">{item.title}</p>
                   <span className={cn("flex-shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full border", statusBadge(item.status))}>
@@ -175,7 +175,7 @@ export function OpportunitiesView() {
                   </div>
                 )}
                 {item.source && <p className="text-[10px] text-text-ghost">Source: {item.source}</p>}
-                <div className="flex items-center gap-1.5 mt-auto pt-2 border-t border-white/[0.04] flex-wrap">
+                <div className="flex items-center gap-1.5 mt-auto pt-2 border-t border-studio-line flex-wrap">
                   {item.status === "discovered" && (
                     <button onClick={() => updateStatus(item.id, "validating")} className="text-[10px] px-2 py-1 rounded bg-accent-amber/10 text-accent-amber border border-accent-amber/20 hover:bg-accent-amber/15 transition-colors">Validate</button>
                   )}
@@ -186,7 +186,7 @@ export function OpportunitiesView() {
                     <button onClick={() => updateStatus(item.id, "rejected")} className="text-[10px] px-2 py-1 rounded bg-accent-red/10 text-accent-red border border-accent-red/20 hover:bg-accent-red/15 transition-colors">Reject</button>
                   )}
                   {!["archived", "rejected"].includes(item.status) && (
-                    <button onClick={() => updateStatus(item.id, "archived")} className="text-[10px] px-2 py-1 rounded bg-white/[0.04] text-text-ghost border border-white/[0.06] hover:text-text-muted transition-colors ml-auto">Archive</button>
+                    <button onClick={() => updateStatus(item.id, "archived")} className="text-[10px] px-2 py-1 rounded bg-studio-tone/5 text-text-ghost border border-studio-line hover:text-text-muted transition-colors ml-auto">Archive</button>
                   )}
                 </div>
               </div>
@@ -199,7 +199,7 @@ export function OpportunitiesView() {
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowCreate(false)} />
-          <div className="relative z-10 bg-surface-2 border border-white/[0.08] rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="relative z-10 bg-surface-2 border border-studio-line rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-base font-semibold text-text-primary">New Opportunity</h2>
               <button onClick={() => setShowCreate(false)} className="text-text-muted hover:text-text-primary transition-colors"><X className="w-4 h-4" /></button>
@@ -274,7 +274,7 @@ if (typeof document !== "undefined") {
   if (!style) {
     const s = document.createElement("style");
     s.id = "commerce-input-style";
-    s.textContent = `.input-dark{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text-primary,#e2e8f0);outline:none;transition:border-color 0.15s}.input-dark:focus{border-color:rgba(99,102,241,0.5)}.input-dark option{background:#1e1e2e}`;
+    s.textContent = `.input-dark{width:100%;background:rgba(65,84,66,0.04);border:1px solid rgba(65,84,66,0.08);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text-primary,#38483d);outline:none;transition:border-color 0.15s}.input-dark:focus{border-color:rgba(49,88,67,0.5)}.input-dark option{background:#e6ebdf}`;
     document.head.appendChild(s);
   }
 }

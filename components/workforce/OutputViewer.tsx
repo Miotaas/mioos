@@ -48,7 +48,7 @@ function renderMarkdown(raw: string): string {
     // Horizontal rule
     if (/^-{3,}$/.test(trimmed)) {
       closePara(); closeList();
-      out.push('<hr class="border-white/[0.08] my-5" />');
+      out.push('<hr class="border-studio-line my-5" />');
       continue;
     }
 
@@ -57,7 +57,7 @@ function renderMarkdown(raw: string): string {
     if (hMatch) {
       closePara(); closeList();
       const level = hMatch[1].length;
-      const sizes = ["text-xl font-bold text-white mt-6 mb-2", "text-lg font-semibold text-white mt-5 mb-2", "text-base font-semibold text-text-primary mt-4 mb-1", "text-sm font-semibold text-text-primary mt-3 mb-1"];
+      const sizes = ["text-xl font-bold text-text-primary mt-6 mb-2", "text-lg font-semibold text-text-primary mt-5 mb-2", "text-base font-semibold text-text-primary mt-4 mb-1", "text-sm font-semibold text-text-primary mt-3 mb-1"];
       out.push(`<h${level} class="${sizes[level - 1] ?? sizes[2]}">${inline(hMatch[2])}</h${level}>`);
       continue;
     }
@@ -97,7 +97,7 @@ function renderMarkdown(raw: string): string {
       closePara(); closeList();
       const cells = trimmed.split("|").filter(c => c.trim() !== "");
       if (cells.every(c => !/[a-zA-Z0-9]/.test(c))) continue; // separator row (only dashes/colons/spaces)
-      out.push(`<div class="flex gap-0 border-b border-white/[0.06] py-1">${cells.map(c => `<div class="flex-1 text-sm text-text-secondary px-2 first:pl-0">${inline(c.trim())}</div>`).join("")}</div>`);
+      out.push(`<div class="flex gap-0 border-b border-studio-line py-1">${cells.map(c => `<div class="flex-1 text-sm text-text-secondary px-2 first:pl-0">${inline(c.trim())}</div>`).join("")}</div>`);
       continue;
     }
 
@@ -159,10 +159,10 @@ export function OutputViewer({ output, onClose }: OutputViewerProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-surface-1 border border-white/[0.08] rounded-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-surface-1 border border-studio-line rounded-2xl overflow-hidden">
 
         {/* Header */}
-        <div className="flex items-start gap-3 px-5 py-4 border-b border-white/[0.06] flex-shrink-0">
+        <div className="flex items-start gap-3 px-5 py-4 border-b border-studio-line flex-shrink-0">
           <div className="flex-1 min-w-0">
             <p className="text-[10px] text-text-ghost uppercase tracking-[0.12em] mb-1">
               {output.outputType.replace(/_/g, " ")} · {output.status.replace(/_/g, " ")}
@@ -178,7 +178,7 @@ export function OutputViewer({ output, onClose }: OutputViewerProps) {
                 "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-all",
                 copied
                   ? "bg-accent-green/10 text-accent-green border-accent-green/20"
-                  : "bg-white/[0.04] text-text-secondary border-white/[0.06] hover:bg-white/[0.07]"
+                  : "bg-studio-tone/5 text-text-secondary border-studio-line hover:bg-studio-tone/5"
               )}
             >
               {copied ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -186,14 +186,14 @@ export function OutputViewer({ output, onClose }: OutputViewerProps) {
             </button>
             <button
               onClick={handleExport}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border bg-white/[0.04] text-text-secondary border-white/[0.06] hover:bg-white/[0.07] transition-all"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border bg-studio-tone/5 text-text-secondary border-studio-line hover:bg-studio-tone/5 transition-all"
             >
               <Download className="w-3 h-3" />
               Export
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-white/[0.06] text-text-ghost hover:text-text-secondary transition-all"
+              className="p-1.5 rounded-lg hover:bg-studio-tone/5 text-text-ghost hover:text-text-secondary transition-all"
             >
               <X className="w-4 h-4" />
             </button>
@@ -218,7 +218,7 @@ export function OutputViewer({ output, onClose }: OutputViewerProps) {
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-white/[0.04] flex items-center justify-between flex-shrink-0">
+        <div className="px-5 py-3 border-t border-studio-line flex items-center justify-between flex-shrink-0">
           <p className="text-[11px] text-text-ghost">
             Generated {new Date(output.createdAt).toLocaleDateString("en-GB", {
               day: "numeric", month: "short", year: "numeric",

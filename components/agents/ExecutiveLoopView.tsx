@@ -34,9 +34,9 @@ const GOAL_TYPE_COLORS: Record<GoalType, string> = {
   execution:  "bg-accent-cyan/10 text-accent-cyan",
   research:   "bg-accent-purple/10 text-accent-purple",
   operations: "bg-accent-amber/10 text-accent-amber",
-  knowledge:  "bg-blue-500/10 text-blue-400",
-  support:    "bg-pink-500/10 text-pink-400",
-  custom:     "bg-white/[0.06] text-text-ghost",
+  knowledge:  "bg-accent-blue/10 text-accent-blue",
+  support:    "bg-accent-pink/10 text-accent-pink",
+  custom:     "bg-studio-tone/5 text-text-ghost",
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -54,7 +54,7 @@ function StatChip({ icon, label, value, alert }: {
   icon: React.ReactNode; label: string; value: number; alert?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-white/[0.06]">
+    <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-studio-line">
       <span className={cn("opacity-60", alert && value > 0 ? "text-accent-amber opacity-100" : "")}>{icon}</span>
       <div>
         <p className={cn("text-lg font-bold font-mono leading-none", alert && value > 0 ? "text-accent-amber" : "text-text-primary")}>
@@ -73,7 +73,7 @@ function ScoreBar({ label, score, color }: { label: string; score: number; color
         <span className="text-[9px] text-text-ghost uppercase tracking-wider">{label}</span>
         <span className="text-[10px] font-bold font-mono text-text-secondary">{score.toFixed(1)}</span>
       </div>
-      <div className="h-1 rounded-full bg-white/[0.06]">
+      <div className="h-1 rounded-full bg-studio-tone/5">
         <div
           className={cn("h-1 rounded-full transition-all", color)}
           style={{ width: `${(score / 10) * 100}%` }}
@@ -85,7 +85,7 @@ function ScoreBar({ label, score, color }: { label: string; score: number; color
 
 function EmptyCard({ text }: { text: string }) {
   return (
-    <div className="flex items-center justify-center py-8 rounded-xl border border-dashed border-white/[0.06]">
+    <div className="flex items-center justify-center py-8 rounded-xl border border-dashed border-studio-line">
       <p className="text-xs text-text-ghost">{text}</p>
     </div>
   );
@@ -96,7 +96,7 @@ function SectionHeader({ label, count, color }: { label: string; count?: number;
     <div className="flex items-center gap-2 mb-3">
       <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-widest">{label}</h3>
       {count !== undefined && (
-        <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded", color ?? "bg-white/[0.06] text-text-ghost")}>
+        <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded", color ?? "bg-studio-tone/5 text-text-ghost")}>
           {count}
         </span>
       )}
@@ -156,7 +156,7 @@ function AddGoalForm({ onCreated }: { onCreated: () => void }) {
       <select
         value={agentId}
         onChange={e => setAgentId(e.target.value)}
-        className="w-full px-3 py-2 rounded-lg bg-surface-3 border border-white/[0.06] text-xs text-text-primary"
+        className="w-full px-3 py-2 rounded-lg bg-surface-3 border border-studio-line text-xs text-text-primary"
       >
         {agents.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
       </select>
@@ -164,13 +164,13 @@ function AddGoalForm({ onCreated }: { onCreated: () => void }) {
         value={title}
         onChange={e => setTitle(e.target.value)}
         placeholder="Goal title…"
-        className="w-full px-3 py-2 rounded-lg bg-surface-3 border border-white/[0.06] text-xs text-text-primary placeholder:text-text-ghost"
+        className="w-full px-3 py-2 rounded-lg bg-surface-3 border border-studio-line text-xs text-text-primary placeholder:text-text-ghost"
       />
       <div className="flex gap-2">
         <select
           value={goalType}
           onChange={e => setGoalType(e.target.value)}
-          className="flex-1 px-3 py-2 rounded-lg bg-surface-3 border border-white/[0.06] text-xs text-text-primary"
+          className="flex-1 px-3 py-2 rounded-lg bg-surface-3 border border-studio-line text-xs text-text-primary"
         >
           {["revenue","opportunity","execution","research","operations","knowledge","support","custom"].map(t => (
             <option key={t} value={t}>{t}</option>
@@ -179,7 +179,7 @@ function AddGoalForm({ onCreated }: { onCreated: () => void }) {
         <select
           value={period}
           onChange={e => setPeriod(e.target.value)}
-          className="flex-1 px-3 py-2 rounded-lg bg-surface-3 border border-white/[0.06] text-xs text-text-primary"
+          className="flex-1 px-3 py-2 rounded-lg bg-surface-3 border border-studio-line text-xs text-text-primary"
         >
           {["daily","weekly","monthly","quarterly","ongoing"].map(p => (
             <option key={p} value={p}>{p}</option>
@@ -190,7 +190,7 @@ function AddGoalForm({ onCreated }: { onCreated: () => void }) {
         value={targetMetric}
         onChange={e => setTargetMetric(e.target.value)}
         placeholder="Target metric (optional)…"
-        className="w-full px-3 py-2 rounded-lg bg-surface-3 border border-white/[0.06] text-xs text-text-primary placeholder:text-text-ghost"
+        className="w-full px-3 py-2 rounded-lg bg-surface-3 border border-studio-line text-xs text-text-primary placeholder:text-text-ghost"
       />
       <div className="flex gap-2">
         <button
@@ -295,7 +295,7 @@ export function ExecutiveLoopView() {
             </button>
             <button
               onClick={loadAll}
-              className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-text-secondary hover:bg-white/[0.06] transition-all"
+              className="p-2 rounded-lg bg-studio-tone/5 border border-studio-line text-text-secondary hover:bg-studio-tone/5 transition-all"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
@@ -352,10 +352,10 @@ export function ExecutiveLoopView() {
                       ? Math.min(100, (goal.currentValue / goal.targetValue) * 100)
                       : null;
                     return (
-                      <div key={goal.id} className="rounded-xl border border-white/[0.06] bg-surface-1 p-4">
+                      <div key={goal.id} className="rounded-xl border border-studio-line bg-surface-1 p-4">
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded flex-shrink-0", GOAL_TYPE_COLORS[goal.goalType as GoalType] ?? "bg-white/[0.06] text-text-ghost")}>
+                            <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded flex-shrink-0", GOAL_TYPE_COLORS[goal.goalType as GoalType] ?? "bg-studio-tone/5 text-text-ghost")}>
                               {goal.goalType.toUpperCase()}
                             </span>
                             <p className="text-sm font-semibold text-text-primary truncate">{goal.title}</p>
@@ -374,7 +374,7 @@ export function ExecutiveLoopView() {
                               <span>Progress</span>
                               <span>{goal.currentValue} / {goal.targetValue}</span>
                             </div>
-                            <div className="h-1.5 rounded-full bg-white/[0.06]">
+                            <div className="h-1.5 rounded-full bg-studio-tone/5">
                               <div
                                 className="h-1.5 rounded-full bg-accent-cyan transition-all"
                                 style={{ width: `${progress}%` }}
@@ -399,13 +399,13 @@ export function ExecutiveLoopView() {
             {overview?.latestRun && (
               <div>
                 <SectionHeader label="Latest Loop Run" color="bg-accent-violet/10 text-accent-violet" />
-                <div className="rounded-xl border border-white/[0.06] bg-surface-1 p-4">
+                <div className="rounded-xl border border-studio-line bg-surface-1 p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <span className={cn("text-xs font-semibold", STATUS_COLORS[overview.latestRun.status] ?? "text-text-secondary")}>
                         {overview.latestRun.status}
                       </span>
-                      <span className="text-[9px] text-text-ghost px-1.5 py-0.5 rounded bg-white/[0.04]">
+                      <span className="text-[9px] text-text-ghost px-1.5 py-0.5 rounded bg-studio-tone/5">
                         {overview.latestRun.triggerType}
                       </span>
                     </div>
@@ -424,7 +424,7 @@ export function ExecutiveLoopView() {
                       const decisions: string[] = JSON.parse(overview.latestRun.decisions!);
                       if (decisions.length === 0) return null;
                       return (
-                        <div className="mt-3 pt-3 border-t border-white/[0.04] space-y-1.5">
+                        <div className="mt-3 pt-3 border-t border-studio-line space-y-1.5">
                           <p className="text-[9px] text-text-ghost uppercase tracking-widest mb-2">Decisions</p>
                           {decisions.slice(0, 5).map((d, i) => (
                             <div key={i} className="flex items-start gap-2">
@@ -451,7 +451,7 @@ export function ExecutiveLoopView() {
               ) : (
                 <div className="space-y-2">
                   {overview.recentRuns.slice(1).map(run => (
-                    <div key={run.id} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-white/[0.05] bg-surface-1">
+                    <div key={run.id} className="flex items-center gap-3 px-4 py-3 rounded-xl border border-studio-line bg-surface-1">
                       <span className={cn("w-2 h-2 rounded-full flex-shrink-0",
                         run.status === "completed" ? "bg-accent-green" :
                         run.status === "failed" ? "bg-accent-red" : "bg-accent-amber"
@@ -479,7 +479,7 @@ export function ExecutiveLoopView() {
                 />
                 <div className="space-y-2">
                   {topScorecards.map(sc => (
-                    <div key={sc.id} className="rounded-xl border border-white/[0.06] bg-surface-1 p-4">
+                    <div key={sc.id} className="rounded-xl border border-studio-line bg-surface-1 p-4">
                       <div className="flex items-start justify-between mb-3">
                         <div>
                           <p className="text-sm font-semibold text-text-primary">{sc.agent?.name ?? sc.agentId}</p>
@@ -540,7 +540,7 @@ export function ExecutiveLoopView() {
                   {reviews.map(r => (
                     <div key={r.id} className={cn(
                       "rounded-xl border p-3",
-                      r.status === "pending" ? "border-accent-amber/20 bg-accent-amber/[0.03]" : "border-white/[0.05] bg-surface-1"
+                      r.status === "pending" ? "border-accent-amber/20 bg-accent-amber/[0.03]" : "border-studio-line bg-surface-1"
                     )}>
                       <div className="flex items-center justify-between mb-1">
                         <span className={cn("text-[9px] font-bold", STATUS_COLORS[r.status] ?? "text-text-ghost")}>
@@ -595,7 +595,7 @@ export function ExecutiveLoopView() {
                 await fetch("/api/agent-scorecards/generate", { method: "POST" });
                 await loadAll();
               }}
-              className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] text-text-secondary text-xs font-medium hover:bg-white/[0.06] transition-all"
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-studio-tone/5 border border-studio-line text-text-secondary text-xs font-medium hover:bg-studio-tone/5 transition-all"
             >
               <Star className="w-3.5 h-3.5" />
               Generate Scorecards (7-day)

@@ -1,3 +1,4 @@
+import { emergencyStopRefusal, EmergencyStopError } from "@/lib/governance/emergency-stop";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { analyzeProspect } from "@/lib/ai-ventures/prospect-engine";
@@ -24,6 +25,10 @@ export async function POST(req: Request) {
     if (!body.companyName?.trim()) {
       return NextResponse.json({ error: "companyName is required" }, { status: 400 });
     }
+    if (body.analyze) {
+      const refusal = await emergencyStopRefusal();
+      if (refusal) return refusal;
+    }
     const prospect = await prisma.prospect.create({
       data: {
         companyName: body.companyName.trim(),
@@ -44,6 +49,7 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ prospect }, { status: 201 });
   } catch (err) {
+    if (err instanceof EmergencyStopError) return NextResponse.json({ error: err.message }, { status: 423 });
     console.error("[api/ai-ventures/prospects] POST", err);
     return NextResponse.json({ error: "Failed to create prospect" }, { status: 500 });
   }

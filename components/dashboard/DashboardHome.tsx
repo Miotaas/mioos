@@ -438,28 +438,28 @@ export function DashboardHome() {
             label="Revenue Pipeline"
             value={displayPipeline > 0 ? fmtEuro(displayPipeline) : "—"}
             sub={liveMRR > 0 ? `${fmtEuro(liveMRR)} live MRR` : `${openRevenueCount} active source${openRevenueCount === 1 ? "" : "s"}`}
-            color="#10b981"
+            color="#37654d"
             onClick={() => setActiveView("revenue")}
           />
           <KpiCard
             label="Live MRR"
             value={liveMRR > 0 ? fmtEuro(liveMRR) : "—"}
             sub={liveMRR > 0 ? `${liveRevEntries.length} contract${liveRevEntries.length !== 1 ? "s" : ""}` : openRevenueCount > 0 ? `${openRevenueCount} in pipeline` : "No revenue yet"}
-            color="#00D4FF"
+            color="#315843"
             onClick={() => setActiveView("revenue")}
           />
           <KpiCard
             label="Active Projects"
             value={String(activeProjects.length)}
             sub={`${activeGoals.length} active goal${activeGoals.length === 1 ? "" : "s"}`}
-            color="#8b5cf6"
+            color="#475d4d"
             onClick={() => setActiveView("projects")}
           />
           <KpiCard
             label="Tasks Due Today"
             value={String(dueTodayTasks.length + overdueTasks.length)}
             sub={overdueTasks.length > 0 ? `${overdueTasks.length} overdue` : completedToday.length > 0 ? `${completedToday.length} done today` : "Due before midnight"}
-            color={overdueTasks.length > 0 ? "#f59e0b" : "#6366f1"}
+            color={overdueTasks.length > 0 ? "#86541f" : "#315843"}
             alert={overdueTasks.length > 0}
             onClick={() => setActiveView("tasks")}
           />
@@ -511,8 +511,8 @@ export function DashboardHome() {
         {/* ── RECOMMENDED ACTIONS STRIP ────────────────────────── */}
         {execRecs.length > 0 && (
           <div className="mb-5">
-            <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-white/[0.04] flex items-center justify-between">
+            <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-studio-line flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Zap className="w-3.5 h-3.5 text-accent-amber" />
                   <span className="text-[12px] font-semibold text-text-primary">
@@ -521,17 +521,17 @@ export function DashboardHome() {
                 </div>
                 <button
                   onClick={() => setActiveView("briefing")}
-                  className="text-[11px] text-text-ghost hover:text-[#00D4FF] transition-colors flex items-center gap-1"
+                  className="text-[11px] text-text-ghost hover:text-[#315843] transition-colors flex items-center gap-1"
                 >
                   View all <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
-              <div className="divide-y divide-white/[0.03]">
+              <div className="divide-y divide-studio-line">
                 {execRecs.map(rec => {
                   const dotCls =
                     rec.priority === "critical" ? "bg-accent-red" :
                     rec.priority === "high"     ? "bg-accent-amber" :
-                    rec.priority === "medium"   ? "bg-[#00D4FF]" : "bg-text-ghost";
+                    rec.priority === "medium"   ? "bg-[#315843]" : "bg-text-ghost";
                   const targetView = rec.viewTarget as Parameters<typeof setActiveView>[0] | undefined;
                   return (
                     <div key={rec.id} className="flex items-center gap-3 px-5 py-3">
@@ -540,7 +540,7 @@ export function DashboardHome() {
                       {targetView && (
                         <button
                           onClick={() => setActiveView(targetView)}
-                          className="flex-shrink-0 text-[11px] text-text-ghost hover:text-[#00D4FF] transition-colors flex items-center gap-0.5"
+                          className="flex-shrink-0 text-[11px] text-text-ghost hover:text-[#315843] transition-colors flex items-center gap-0.5"
                         >
                           Open <ChevronRight className="w-3 h-3" />
                         </button>
@@ -556,8 +556,8 @@ export function DashboardHome() {
         {/* ── DRAFTS AWAITING REVIEW ───────────────────────────── */}
         {recentDrafts.length > 0 && (
           <div className="mb-5">
-            <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-white/[0.04] flex items-center justify-between">
+            <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-studio-line flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5 text-accent-violet" />
                   <span className="text-[12px] font-semibold text-text-primary">Drafts Awaiting Review</span>
@@ -569,12 +569,12 @@ export function DashboardHome() {
                 </div>
                 <button
                   onClick={() => setActiveView("drafts")}
-                  className="text-[11px] text-text-ghost hover:text-[#00D4FF] transition-colors flex items-center gap-1"
+                  className="text-[11px] text-text-ghost hover:text-[#315843] transition-colors flex items-center gap-1"
                 >
                   Draft Center <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
-              <div className="divide-y divide-white/[0.03]">
+              <div className="divide-y divide-studio-line">
                 {recentDrafts.map(draft => {
                   const DraftIcon = {
                     email: Mail, campaign: Megaphone, content: FileText,
@@ -593,7 +593,7 @@ export function DashboardHome() {
                     <div
                       key={draft.id}
                       onClick={() => setActiveView("drafts")}
-                      className="flex items-start gap-3 px-5 py-3.5 hover:bg-white/[0.015] transition-colors cursor-pointer"
+                      className="flex items-start gap-3 px-5 py-3.5 hover:bg-studio-tone/5 transition-colors cursor-pointer"
                     >
                       <DraftIcon className="w-3.5 h-3.5 text-text-ghost flex-shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
@@ -617,8 +617,8 @@ export function DashboardHome() {
         {/* ── PROJECT RISKS ─────────────────────────────────────── */}
         {liveData && liveData.projectRisks.length > 0 && (
           <div className="mb-5">
-            <div className="rounded-2xl bg-[#0d1220] border border-accent-red/10 overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-white/[0.04] flex items-center justify-between">
+            <div className="rounded-2xl bg-[#fdfbf5] border border-accent-red/10 overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-studio-line flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-3.5 h-3.5 text-accent-red" />
                   <span className="text-[12px] font-semibold text-text-primary">
@@ -628,16 +628,16 @@ export function DashboardHome() {
                 </div>
                 <button
                   onClick={() => setActiveView("projects")}
-                  className="text-[11px] text-text-ghost hover:text-[#00D4FF] transition-colors flex items-center gap-1"
+                  className="text-[11px] text-text-ghost hover:text-[#315843] transition-colors flex items-center gap-1"
                 >
                   All projects <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
-              <div className="divide-y divide-white/[0.03]">
+              <div className="divide-y divide-studio-line">
                 {liveData.projectRisks.map((risk, i) => (
                   <div
                     key={i}
-                    className="px-5 py-4 hover:bg-white/[0.015] transition-colors cursor-pointer"
+                    className="px-5 py-4 hover:bg-studio-tone/5 transition-colors cursor-pointer"
                     onClick={() => setActiveView("projects")}
                   >
                     <div className="flex items-start gap-3">
@@ -688,10 +688,10 @@ export function DashboardHome() {
 
           {/* Focus Today — order-first on mobile */}
           <div className="order-first md:order-last md:col-span-2">
-            <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden">
-              <div className="px-6 py-5 border-b border-white/[0.04] flex items-center justify-between">
+            <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden">
+              <div className="px-6 py-5 border-b border-studio-line flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#00D4FF]" />
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#315843]" />
                   <span className="text-[13px] font-semibold text-text-primary">Focus Today</span>
                 </div>
                 <button
@@ -712,11 +712,11 @@ export function DashboardHome() {
                   <button
                     key={i}
                     onClick={() => setActiveView(item.view)}
-                    className="w-full flex items-start gap-3.5 px-4 py-3.5 rounded-xl hover:bg-white/[0.03] transition-colors text-left group border border-white/[0.04] hover:border-white/[0.07]"
+                    className="w-full flex items-start gap-3.5 px-4 py-3.5 rounded-xl hover:bg-studio-tone/5 transition-colors text-left group border border-studio-line hover:border-studio-line"
                   >
                     <span className={cn(
                       "w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold flex-shrink-0 font-mono mt-0.5",
-                      item.urgent ? "bg-accent-amber/15 text-accent-amber" : "bg-white/[0.05] text-text-ghost"
+                      item.urgent ? "bg-accent-amber/15 text-accent-amber" : "bg-studio-tone/5 text-text-ghost"
                     )}>
                       {i + 1}
                     </span>
@@ -754,10 +754,10 @@ export function DashboardHome() {
         </div>
 
         {/* ── COMPANY ACTIVITY FEED ─────────────────────────────── */}
-        <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden">
-          <div className="px-6 py-5 border-b border-white/[0.04] flex items-center justify-between">
+        <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden">
+          <div className="px-6 py-5 border-b border-studio-line flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <Bot className="w-4 h-4 text-[#00D4FF]" />
+              <Bot className="w-4 h-4 text-[#315843]" />
               <span className="text-[13px] font-semibold text-text-primary">Company Activity</span>
               {activeTeams.length > 0 && (
                 <span className="flex items-center gap-1 text-[10px] text-accent-green font-medium">
@@ -769,7 +769,7 @@ export function DashboardHome() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setActiveView("requests")}
-                className="flex items-center gap-1.5 text-[11px] text-[#00D4FF] hover:opacity-80 transition-opacity font-medium"
+                className="flex items-center gap-1.5 text-[11px] text-[#315843] hover:opacity-80 transition-opacity font-medium"
               >
                 <Zap className="w-3 h-3" /> Send request
               </button>
@@ -789,7 +789,7 @@ export function DashboardHome() {
               <div className="flex items-center justify-center gap-3 mt-2">
                 <button
                   onClick={() => setActiveView("requests")}
-                  className="text-[12px] text-[#00D4FF] hover:opacity-80 transition-opacity flex items-center gap-1"
+                  className="text-[12px] text-[#315843] hover:opacity-80 transition-opacity flex items-center gap-1"
                 >
                   <Zap className="w-3 h-3" /> Send first request
                 </button>
@@ -803,19 +803,19 @@ export function DashboardHome() {
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-white/[0.03]">
+            <div className="divide-y divide-studio-line">
               {feedItems.map(item => (
                 <div
                   key={`feed-${item.id}`}
                   className={cn(
-                    "flex items-center gap-4 px-6 py-3.5 transition-colors hover:bg-white/[0.015]",
+                    "flex items-center gap-4 px-6 py-3.5 transition-colors hover:bg-studio-tone/5",
                     item.urgent && "bg-accent-amber/[0.025]"
                   )}
                 >
                   <div className={cn(
                     "w-1.5 h-1.5 rounded-full flex-shrink-0",
                     item.status === "completed" ? "bg-accent-green" :
-                    item.status === "running"   ? "bg-[#00D4FF] animate-pulse-slow" :
+                    item.status === "running"   ? "bg-[#315843] animate-pulse-slow" :
                     item.status === "failed"    ? "bg-accent-red" :
                     item.status === "pending"   ? "bg-accent-amber" :
                     "bg-text-ghost"
@@ -849,10 +849,10 @@ export function DashboardHome() {
           const urgentAssignments  = assignments.filter(a => a.status === "active" && (a.priority === "urgent" || a.priority === "high"));
           const surfaced = [...reviewAssignments, ...urgentAssignments].slice(0, 5);
           if (surfaced.length === 0) return null;
-          const STATUS_DOT_C: Record<string, string> = { pending: "#64748b", active: "#10b981", review: "#f59e0b", completed: "#6366f1" };
+          const STATUS_DOT_C: Record<string, string> = { pending: "#5a665b", active: "#37654d", review: "#86541f", completed: "#315843" };
           return (
-            <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden">
-              <div className="px-6 py-5 border-b border-white/[0.04] flex items-center justify-between">
+            <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden">
+              <div className="px-6 py-5 border-b border-studio-line flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <CheckSquare className="w-4 h-4 text-accent-cyan" />
                   <span className="text-[13px] font-semibold text-text-primary">Assignments</span>
@@ -869,17 +869,17 @@ export function DashboardHome() {
                   View all <ChevronRight className="w-3 h-3" />
                 </button>
               </div>
-              <div className="divide-y divide-white/[0.03]">
+              <div className="divide-y divide-studio-line">
                 {surfaced.map(a => (
                   <div
                     key={a.id}
                     className={cn(
-                      "flex items-center gap-4 px-6 py-3.5 hover:bg-white/[0.015] transition-colors cursor-pointer",
+                      "flex items-center gap-4 px-6 py-3.5 hover:bg-studio-tone/5 transition-colors cursor-pointer",
                       a.status === "review" && "bg-accent-amber/[0.02]"
                     )}
                     onClick={() => setActiveView("workforce")}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: STATUS_DOT_C[a.status] ?? "#64748b" }} />
+                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: STATUS_DOT_C[a.status] ?? "#5a665b" }} />
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] text-text-secondary truncate">
                         <span className="text-text-primary font-medium">{a.team?.name ?? "Team"}</span>
@@ -927,18 +927,18 @@ function CalendarWidget({
   const hasAnyEvents = todayEvents.length > 0 || tomorrowEvents.length > 0 || laterEvents.length > 0;
 
   return (
-    <div className="rounded-2xl bg-[#0d1220] border border-white/[0.05] overflow-hidden h-full">
+    <div className="rounded-2xl bg-[#fdfbf5] border border-studio-line overflow-hidden h-full">
       {/* Header */}
-      <div className="px-6 py-5 border-b border-white/[0.04] flex items-center justify-between">
+      <div className="px-6 py-5 border-b border-studio-line flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <Calendar className="w-4 h-4 text-[#00D4FF]" />
+          <Calendar className="w-4 h-4 text-[#315843]" />
           <span className="text-[13px] font-semibold text-text-primary">Agenda</span>
           <span className="text-[11px] text-text-ghost">{today}</span>
         </div>
         {calConnected === false && (
           <button
             onClick={onConnectCalendar}
-            className="flex items-center gap-1.5 text-[11px] text-[#00D4FF] hover:opacity-80 transition-opacity"
+            className="flex items-center gap-1.5 text-[11px] text-[#315843] hover:opacity-80 transition-opacity"
           >
             <Plug className="w-3 h-3" />
             Connect calendar
@@ -949,7 +949,7 @@ function CalendarWidget({
       <div className="p-5 space-y-5">
         {/* Connect calendar CTA */}
         {calConnected === false && !hasAnyEvents && (
-          <div className="rounded-xl border border-dashed border-white/[0.08] p-5 text-center">
+          <div className="rounded-xl border border-dashed border-studio-line p-5 text-center">
             <Calendar className="w-5 h-5 text-text-ghost mx-auto mb-2 opacity-40" />
             <p className="text-[13px] text-text-secondary font-medium mb-1">Connect your calendar</p>
             <p className="text-[11px] text-text-muted mb-3 max-w-xs mx-auto">
@@ -957,7 +957,7 @@ function CalendarWidget({
             </p>
             <button
               onClick={onConnectCalendar}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00D4FF]/10 border border-[#00D4FF]/20 text-[#00D4FF] text-[12px] font-medium hover:bg-[#00D4FF]/15 transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#315843]/10 border border-[#315843]/20 text-[#315843] text-[12px] font-medium hover:bg-[#315843]/15 transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
               Connect calendar
@@ -1020,11 +1020,11 @@ function AgendaSection({
               className={cn(
                 "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-colors group",
                 event.view
-                  ? "hover:bg-white/[0.03] cursor-pointer"
+                  ? "hover:bg-studio-tone/5 cursor-pointer"
                   : "cursor-default",
                 event.source === "task"
-                  ? "border border-white/[0.04]"
-                  : "border border-[#00D4FF]/[0.06] bg-[#00D4FF]/[0.02]"
+                  ? "border border-studio-line"
+                  : "border border-[#315843]/[0.06] bg-[#315843]/[0.02]"
               )}
             >
               {/* Time or icon */}
@@ -1034,7 +1034,7 @@ function AgendaSection({
                 ) : event.source === "task" ? (
                   <CheckSquare className="w-3.5 h-3.5 text-text-ghost mx-auto" />
                 ) : (
-                  <span className="text-[12px] font-mono text-[#00D4FF]/70">
+                  <span className="text-[12px] font-mono text-[#315843]/70">
                     {fmtEventTime(event.start)}
                   </span>
                 )}
@@ -1042,7 +1042,7 @@ function AgendaSection({
               {/* Divider */}
               <div className={cn(
                 "w-px h-7 flex-shrink-0",
-                event.source === "calendar" ? "bg-[#00D4FF]/20" : "bg-white/[0.06]"
+                event.source === "calendar" ? "bg-[#315843]/20" : "bg-studio-tone/5"
               )} />
               {/* Title */}
               <p className={cn(
@@ -1072,7 +1072,7 @@ function KpiCard({
   return (
     <button
       onClick={onClick}
-      className="group rounded-2xl bg-[#0d1220] border border-white/[0.05] p-5 md:p-7 text-left hover:border-white/[0.09] hover:bg-[#101828] transition-all"
+      className="group rounded-2xl bg-[#fdfbf5] border border-studio-line p-5 md:p-7 text-left hover:border-studio-line hover:bg-[#fdfbf5] transition-all"
     >
       <p className="text-[10px] text-text-ghost uppercase tracking-[0.1em] mb-4 font-medium">{label}</p>
       <p

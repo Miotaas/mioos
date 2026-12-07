@@ -1,3 +1,4 @@
+import { businessFetch, EmergencyStopError } from "@/lib/governance/emergency-stop";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getConnectorDef } from "@/lib/integrations/connector-catalog";
@@ -56,7 +57,7 @@ export async function POST(
       case "shopify": {
         const domain = process.env.SHOPIFY_STORE_DOMAIN!;
         const token  = process.env.SHOPIFY_ACCESS_TOKEN!;
-        const res = await fetch(`https://${domain}/admin/api/2024-01/shop.json`, {
+        const res = await businessFetch(`https://${domain}/admin/api/2024-01/shop.json`, {
           headers: { "X-Shopify-Access-Token": token },
           signal:  AbortSignal.timeout(5000),
         });
@@ -65,7 +66,7 @@ export async function POST(
         break;
       }
       case "stripe": {
-        const res = await fetch("https://api.stripe.com/v1/balance", {
+        const res = await businessFetch("https://api.stripe.com/v1/balance", {
           headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
           signal:  AbortSignal.timeout(5000),
         });
@@ -89,6 +90,7 @@ export async function POST(
 
     return NextResponse.json({ ok: true, message: testResult });
   } catch (err) {
+    if (err instanceof EmergencyStopError) return NextResponse.json({ error: err.message }, { status: 423 });
     const message = err instanceof Error ? err.message : String(err);
     await prisma.connectorConfig.upsert({
       where:  { slug },

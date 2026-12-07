@@ -1,3 +1,4 @@
+import { businessFetch } from "@/lib/governance/emergency-stop";
 /**
  * Web Search Connector — READ ONLY
  *
@@ -36,7 +37,7 @@ interface SearchResponse {
 }
 
 async function searchWithSerper(query: string): Promise<SearchResponse> {
-  const res = await fetch("https://google.serper.dev/search", {
+  const res = await businessFetch("https://google.serper.dev/search", {
     method: "POST",
     headers: {
       "X-API-KEY": process.env.SERPER_API_KEY!,
@@ -61,7 +62,7 @@ async function searchWithSerper(query: string): Promise<SearchResponse> {
 }
 
 async function searchWithTavily(query: string): Promise<SearchResponse> {
-  const res = await fetch("https://api.tavily.com/search", {
+  const res = await businessFetch("https://api.tavily.com/search", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

@@ -65,14 +65,14 @@ const PROPOSAL_STATUSES = ["not_started", "draft", "sent", "negotiating", "accep
 const PILOT_STATUSES = ["not_started", "offered", "active", "completed", "converted", "failed"];
 
 const PRIORITY_COLOR: Record<string, string> = {
-  low: "#10b981", medium: "#f59e0b", high: "#f97316", urgent: "#ef4444",
+  low: "#37654d", medium: "#86541f", high: "#8d402d", urgent: "#983e34",
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  new: "#6366f1", researched: "#8b5cf6", contacted: "#3b82f6", replied: "#06b6d4",
-  discovery_scheduled: "#f59e0b", demo_scheduled: "#f97316", demo_done: "#ec4899",
-  proposal_sent: "#a855f7", pilot_offered: "#10b981", pilot_active: "#22c55e",
-  won: "#10b981", lost: "#ef4444", archived: "#475569",
+  new: "#315843", researched: "#475d4d", contacted: "#315843", replied: "#315843",
+  discovery_scheduled: "#86541f", demo_scheduled: "#8d402d", demo_done: "#795064",
+  proposal_sent: "#475d4d", pilot_offered: "#37654d", pilot_active: "#37654d",
+  won: "#37654d", lost: "#983e34", archived: "#5a665b",
 };
 
 function isOverdue(date: string | null): boolean {
@@ -135,7 +135,7 @@ const DEFAULT_FORM: FormState = {
   discoveryQuestions: "", likelyObjections: "", pilotStructure: "", pricingSuggestion: "",
 };
 
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";
 
 export function LeadsView() {
   const { showToast } = useAppStore();
@@ -341,8 +341,8 @@ export function LeadsView() {
   return (
     <div className="h-full flex overflow-hidden">
       {/* Left: lead list */}
-      <div className="w-80 flex-shrink-0 border-r border-white/[0.06] flex flex-col">
-        <div className="px-4 py-4 border-b border-white/[0.06]">
+      <div className="w-80 flex-shrink-0 border-r border-studio-line flex flex-col">
+        <div className="px-4 py-4 border-b border-studio-line">
           <div className="flex items-center justify-between mb-3">
             <h1 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <Users className="w-4 h-4 text-accent-blue" /> Leads
@@ -365,16 +365,16 @@ export function LeadsView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search leads..."
-              className="w-full text-xs bg-surface-3 border border-white/[0.08] rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50"
+              className="w-full text-xs bg-surface-3 border border-studio-line rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50"
             />
           </div>
 
           <div className="flex gap-1.5">
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-white/[0.08] rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-studio-line rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
               <option value="all">All statuses</option>
               {LEAD_STATUSES.map((s) => <option key={s} value={s}>{LEAD_STATUS_LABELS[s]}</option>)}
             </select>
-            <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-white/[0.08] rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
+            <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-studio-line rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
               <option value="all">All priorities</option>
               {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
@@ -391,7 +391,7 @@ export function LeadsView() {
           )}
           {filtered.map((lead) => {
             const overdueLead = isOverdue(lead.nextActionDate) && lead.status !== "won" && lead.status !== "lost" && lead.status !== "archived";
-            const statusColor = STATUS_COLOR[lead.status] ?? "#6366f1";
+            const statusColor = STATUS_COLOR[lead.status] ?? "#315843";
             return (
               <div
                 key={lead.id}
@@ -405,13 +405,13 @@ export function LeadsView() {
                     ? "border-accent-purple/25 bg-accent-purple/10"
                     : overdueLead
                     ? "border-accent-red/20 bg-accent-red/5 hover:border-accent-red/30"
-                    : "border-white/[0.04] hover:border-white/[0.08] hover:bg-white/[0.02]"
+                    : "border-studio-line hover:border-studio-line hover:bg-studio-tone/5"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold text-text-primary leading-snug truncate">{lead.companyName}</p>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 flex-shrink-0">
-                    <button onClick={(e) => openEdit(lead, e)} className="p-1 rounded hover:bg-white/[0.08] text-text-muted hover:text-text-primary">
+                    <button onClick={(e) => openEdit(lead, e)} className="p-1 rounded hover:bg-studio-tone/5 text-text-muted hover:text-text-primary">
                       <Pencil className="w-3 h-3" />
                     </button>
                     <button onClick={(e) => deleteLead(lead.id, e)} className="p-1 rounded hover:bg-accent-red/10 text-text-muted hover:text-accent-red">
@@ -448,7 +448,7 @@ export function LeadsView() {
       {selected ? (
         <div className="flex-1 overflow-hidden flex flex-col">
           {/* Detail header */}
-          <div className="px-6 py-4 border-b border-white/[0.06] flex items-start justify-between">
+          <div className="px-6 py-4 border-b border-studio-line flex items-start justify-between">
             <div>
               <h2 className="text-base font-bold text-text-primary">{selected.companyName}</h2>
               {selected.contactName && <p className="text-xs text-text-muted mt-0.5">{selected.contactName}</p>}
@@ -456,7 +456,7 @@ export function LeadsView() {
                 <select
                   value={selected.status}
                   onChange={(e) => updateStatus(selected, e.target.value)}
-                  className="text-[10px] bg-surface-3 border border-white/[0.08] rounded-lg px-2 py-1 text-text-secondary focus:outline-none focus:border-accent-purple/50"
+                  className="text-[10px] bg-surface-3 border border-studio-line rounded-lg px-2 py-1 text-text-secondary focus:outline-none focus:border-accent-purple/50"
                 >
                   {LEAD_STATUSES.map((s) => <option key={s} value={s}>{LEAD_STATUS_LABELS[s]}</option>)}
                 </select>
@@ -476,7 +476,7 @@ export function LeadsView() {
           </div>
 
           {/* Tabs */}
-          <div className="flex border-b border-white/[0.06] px-6">
+          <div className="flex border-b border-studio-line px-6">
             {(["info", "demo", "proposal", "onboarding"] as const).map((tab) => (
               <button
                 key={tab}
@@ -508,13 +508,13 @@ export function LeadsView() {
                   <DetailField label="Recommended Product" value={selected.recommendedProduct?.name} />
                 </div>
                 {selected.painPoint && (
-                  <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+                  <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
                     <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Pain Point</p>
                     <p className="text-sm text-text-secondary">{selected.painPoint}</p>
                   </div>
                 )}
                 {selected.nextAction && (
-                  <div className={cn("border rounded-xl p-4", isOverdue(selected.nextActionDate) ? "bg-accent-red/5 border-accent-red/20" : "bg-surface-2 border-white/[0.06]")}>
+                  <div className={cn("border rounded-xl p-4", isOverdue(selected.nextActionDate) ? "bg-accent-red/5 border-accent-red/20" : "bg-surface-2 border-studio-line")}>
                     <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Next Action</p>
                     <p className="text-sm text-text-secondary">{selected.nextAction}</p>
                     {selected.nextActionDate && (
@@ -526,7 +526,7 @@ export function LeadsView() {
                   </div>
                 )}
                 {selected.notes && (
-                  <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+                  <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
                     <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Notes</p>
                     <p className="text-sm text-text-secondary whitespace-pre-wrap">{selected.notes}</p>
                   </div>
@@ -537,7 +537,7 @@ export function LeadsView() {
             {activeTab === "demo" && (
               <div className="space-y-4 max-w-2xl">
                 {!selected.demoAngle && (
-                  <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4 text-center">
+                  <div className="bg-surface-2 border border-studio-line rounded-xl p-4 text-center">
                     <Sparkles className="w-6 h-6 mx-auto mb-2 text-accent-purple" />
                     <p className="text-sm text-text-secondary mb-3">No demo prep yet. Edit the lead and use &quot;Suggest Product&quot; to generate it from the pain point.</p>
                   </div>
@@ -586,7 +586,7 @@ export function LeadsView() {
 
                 <div className="space-y-1.5">
                   {onboardingItems.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3 p-3 bg-surface-2 border border-white/[0.06] rounded-xl group">
+                    <div key={item.id} className="flex items-center gap-3 p-3 bg-surface-2 border border-studio-line rounded-xl group">
                       <button onClick={() => toggleOnboardingItem(item)}>
                         {item.completed
                           ? <CheckCircle2 className="w-4 h-4 text-accent-green flex-shrink-0" />
@@ -607,7 +607,7 @@ export function LeadsView() {
                     onChange={(e) => setNewItemText(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && addOnboardingItem()}
                     placeholder="Add checklist item..."
-                    className="flex-1 text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50"
+                    className="flex-1 text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50"
                   />
                   <Button variant="ghost" size="sm" onClick={addOnboardingItem}>
                     <Plus className="w-3.5 h-3.5" />
@@ -711,11 +711,11 @@ export function LeadsView() {
             <textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} rows={2} placeholder="Internal notes..." className={`${inputCls} resize-none`} />
           </Field>
 
-          <details className="border border-white/[0.06] rounded-xl overflow-hidden">
+          <details className="border border-studio-line rounded-xl overflow-hidden">
             <summary className="px-3 py-2.5 text-xs text-text-muted cursor-pointer hover:text-text-secondary flex items-center gap-2">
               <ChevronDown className="w-3 h-3" /> Demo Prep
             </summary>
-            <div className="px-3 pb-3 space-y-3 border-t border-white/[0.06] pt-3">
+            <div className="px-3 pb-3 space-y-3 border-t border-studio-line pt-3">
               <Field label="Demo Angle">
                 <textarea value={form.demoAngle} onChange={(e) => setForm((f) => ({ ...f, demoAngle: e.target.value }))} rows={2} className={`${inputCls} resize-none`} />
               </Field>
@@ -734,11 +734,11 @@ export function LeadsView() {
             </div>
           </details>
 
-          <details className="border border-white/[0.06] rounded-xl overflow-hidden">
+          <details className="border border-studio-line rounded-xl overflow-hidden">
             <summary className="px-3 py-2.5 text-xs text-text-muted cursor-pointer hover:text-text-secondary flex items-center gap-2">
               <ChevronDown className="w-3 h-3" /> Proposal & Pilot
             </summary>
-            <div className="px-3 pb-3 space-y-3 border-t border-white/[0.06] pt-3">
+            <div className="px-3 pb-3 space-y-3 border-t border-studio-line pt-3">
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Proposal Status">
                   <select value={form.proposalStatus} onChange={(e) => setForm((f) => ({ ...f, proposalStatus: e.target.value }))} className={inputCls}>
@@ -792,7 +792,7 @@ export function LeadsView() {
 function DemoSection({ label, content, asList }: { label: string; content: string; asList?: boolean }) {
   const lines = content.split("\n").filter(Boolean);
   return (
-    <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+    <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
       <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">{label}</p>
       {asList ? (
         <ul className="space-y-1.5">
@@ -807,7 +807,7 @@ function DemoSection({ label, content, asList }: { label: string; content: strin
 
 function DetailField({ label, value, link }: { label: string; value: string | null | undefined; link?: string }) {
   return (
-    <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-3">
+    <div className="bg-surface-2 border border-studio-line rounded-xl p-3">
       <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-1">{label}</p>
       {link
         ? <a href={link} target="_blank" rel="noopener noreferrer" className="text-xs text-accent-blue hover:underline truncate block">{value || "—"}</a>

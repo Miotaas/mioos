@@ -26,12 +26,12 @@ interface Deployment {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  planned: "#6366f1", configuring: "#f59e0b", testing: "#3b82f6",
-  live: "#10b981", paused: "#f97316", cancelled: "#ef4444",
+  planned: "#315843", configuring: "#86541f", testing: "#315843",
+  live: "#37654d", paused: "#8d402d", cancelled: "#983e34",
 };
 
 const ENV_COLOR: Record<string, string> = {
-  demo: "#6366f1", pilot: "#f59e0b", production: "#10b981",
+  demo: "#315843", pilot: "#86541f", production: "#37654d",
 };
 
 const DEPLOYMENT_STATUSES = ["planned", "configuring", "testing", "live", "paused", "cancelled"];
@@ -53,7 +53,7 @@ const DEFAULT_FORM: FormState = {
   monthlyPrice: "", setupStatus: "", nextCheckIn: "", notes: "",
 };
 
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";
 
 function fmtDate(date: string | null): string {
   if (!date) return "—";
@@ -163,7 +163,7 @@ export function DeploymentsView() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-studio-line">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <Server className="w-5 h-5 text-accent-blue" /> Deployments
@@ -178,10 +178,10 @@ export function DeploymentsView() {
         </Button>
       </div>
 
-      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-white/[0.06] overflow-x-auto">
+      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-studio-line overflow-x-auto">
         <button
           onClick={() => setStatusFilter("all")}
-          className={cn("text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-all", statusFilter === "all" ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25" : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]")}
+          className={cn("text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-all", statusFilter === "all" ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25" : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5")}
         >
           All ({deployments.length})
         </button>
@@ -191,7 +191,7 @@ export function DeploymentsView() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={cn("text-xs px-3 py-1.5 rounded-lg whitespace-nowrap capitalize transition-all", statusFilter === s ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25" : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]")}
+              className={cn("text-xs px-3 py-1.5 rounded-lg whitespace-nowrap capitalize transition-all", statusFilter === s ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25" : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5")}
             >
               {s} ({count})
             </button>
@@ -214,14 +214,14 @@ export function DeploymentsView() {
         <div className="grid grid-cols-1 gap-3 max-w-3xl">
           {filtered.map((d) => {
             const overdue = isOverdue(d.nextCheckIn) && d.status === "live";
-            const statusColor = STATUS_COLOR[d.status] ?? "#6366f1";
-            const envColor = ENV_COLOR[d.environment] ?? "#6366f1";
+            const statusColor = STATUS_COLOR[d.status] ?? "#315843";
+            const envColor = ENV_COLOR[d.environment] ?? "#315843";
             return (
               <div
                 key={d.id}
                 className={cn(
                   "group p-4 rounded-xl border transition-all",
-                  overdue ? "border-accent-red/25 bg-accent-red/5" : "border-white/[0.06] bg-surface-2 hover:border-white/[0.1]"
+                  overdue ? "border-accent-red/25 bg-accent-red/5" : "border-studio-line bg-surface-2 hover:border-studio-line"
                 )}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -259,12 +259,12 @@ export function DeploymentsView() {
                     <select
                       value={d.status}
                       onChange={(e) => updateDeploymentStatus(d.id, e.target.value)}
-                      className="text-[10px] bg-surface-3 border border-white/[0.08] rounded-lg px-2 py-1 text-text-muted focus:outline-none focus:border-accent-purple/50"
+                      className="text-[10px] bg-surface-3 border border-studio-line rounded-lg px-2 py-1 text-text-muted focus:outline-none focus:border-accent-purple/50"
                     >
                       {DEPLOYMENT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                     <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                      <button onClick={(e) => openEdit(d, e)} className="p-1.5 rounded hover:bg-white/[0.06] text-text-muted hover:text-text-primary">
+                      <button onClick={(e) => openEdit(d, e)} className="p-1.5 rounded hover:bg-studio-tone/5 text-text-muted hover:text-text-primary">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button onClick={(e) => deleteDeployment(d.id, e)} className="p-1.5 rounded hover:bg-accent-red/10 text-text-muted hover:text-accent-red">

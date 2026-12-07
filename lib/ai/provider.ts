@@ -1,3 +1,4 @@
+import { businessFetch } from "@/lib/governance/emergency-stop";
 // AI Provider abstraction — swap implementations without touching callers.
 // Provider selection: set AI_PROVIDER=claude|openai|openrouter|ollama in .env.local
 // Default (no key): TemplateProvider (no external calls, always works).
@@ -95,7 +96,7 @@ class ClaudeProvider extends ChatProvider {
     const systemMsg = messages.find(m => m.role === "system");
     const userMsgs  = messages.filter(m => m.role !== "system");
 
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await businessFetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "x-api-key": this.apiKey,
@@ -135,7 +136,7 @@ class OpenAIProvider extends ChatProvider {
   }
 
   protected async callChat(messages: Array<{ role: "user" | "assistant" | "system"; content: string }>): Promise<string> {
-    const res = await fetch(`${this.baseUrl}/chat/completions`, {
+    const res = await businessFetch(`${this.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${this.apiKey}`,
@@ -168,7 +169,7 @@ class OpenRouterProvider extends OpenAIProvider {
   }
 
   protected async callChat(messages: Array<{ role: "user" | "assistant" | "system"; content: string }>): Promise<string> {
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const res = await businessFetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${(this as unknown as { apiKey: string }).apiKey}`,
@@ -208,7 +209,7 @@ class OllamaProvider extends ChatProvider {
   }
 
   protected async callChat(messages: Array<{ role: "user" | "assistant" | "system"; content: string }>): Promise<string> {
-    const res = await fetch(`${this.host}/api/chat`, {
+    const res = await businessFetch(`${this.host}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

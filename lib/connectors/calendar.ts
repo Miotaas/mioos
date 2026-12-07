@@ -1,3 +1,4 @@
+import { businessFetch } from "@/lib/governance/emergency-stop";
 /**
  * Calendar Connector — READ ONLY
  *
@@ -33,7 +34,7 @@ interface CalendarEvent {
 
 async function fetchICalEvents(): Promise<CalendarEvent[]> {
   const url = process.env.CALENDAR_ICAL_URL!;
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await businessFetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`iCal fetch failed: ${res.status}`);
 
   const text = await res.text();

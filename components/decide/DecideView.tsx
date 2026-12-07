@@ -199,11 +199,11 @@ export function DecideView() {
       <div className={cn(
         "flex flex-col overflow-hidden transition-all duration-200",
         selected
-          ? "hidden md:flex md:w-[380px] md:flex-shrink-0 border-r border-white/[0.05]"
+          ? "hidden md:flex md:w-[380px] md:flex-shrink-0 border-r border-studio-line"
           : "flex-1"
       )}>
         {/* Header */}
-        <div className="px-6 pt-8 pb-4 border-b border-white/[0.05] flex-shrink-0">
+        <div className="px-6 pt-8 pb-4 border-b border-studio-line flex-shrink-0">
           <p className="text-[11px] text-text-ghost font-medium tracking-widest uppercase mb-2">Decide</p>
           <div className="flex items-center gap-3">
             <h1 className="text-[28px] font-semibold text-text-primary tracking-tight leading-tight flex-1">
@@ -215,7 +215,7 @@ export function DecideView() {
                   {redCount} urgent
                 </span>
               )}
-              <span className="text-[11px] text-text-muted bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-lg">
+              <span className="text-[11px] text-text-muted bg-studio-tone/5 border border-studio-line px-2 py-0.5 rounded-lg">
                 {totalCount}
               </span>
             </div>
@@ -260,7 +260,7 @@ export function DecideView() {
           onDefer={() => handleDefer(selected)}
         />
       ) : (
-        <div className="hidden md:flex flex-1 items-center justify-center bg-[#08101e] border-l border-white/[0.04]">
+        <div className="hidden md:flex flex-1 items-center justify-center bg-[#f4f1e9] border-l border-studio-line">
           <div className="text-center">
             <CheckCheck className="w-10 h-10 text-text-ghost opacity-20 mx-auto mb-3" />
             <p className="text-[13px] text-text-ghost">Select an item to review</p>
@@ -286,8 +286,8 @@ function DecideListItem({
       className={cn(
         "w-full text-left flex items-stretch rounded-xl overflow-hidden border transition-all",
         selected
-          ? "bg-white/[0.04] border-accent-cyan/15"
-          : "bg-[#0b1020] border-white/[0.05] hover:border-white/[0.09] hover:bg-[#0d1220]"
+          ? "bg-studio-tone/5 border-accent-cyan/15"
+          : "bg-[#f4f1e9] border-studio-line hover:border-studio-line hover:bg-[#fdfbf5]"
       )}
     >
       {/* Urgency bar */}
@@ -329,14 +329,14 @@ function DecideDetail({
   const draft    = item.draft;
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden bg-[#08101e] border-l border-white/[0.04]">
+    <div className="flex-1 flex flex-col overflow-hidden bg-[#f4f1e9] border-l border-studio-line">
 
       {/* Header */}
-      <div className="px-5 py-4 border-b border-white/[0.05] flex-shrink-0">
+      <div className="px-5 py-4 border-b border-studio-line flex-shrink-0">
         <div className="flex items-start gap-3">
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-ghost hover:text-text-muted hover:bg-white/[0.04] transition-colors flex-shrink-0 mt-0.5"
+            className="p-1.5 rounded-lg text-text-ghost hover:text-text-muted hover:bg-studio-tone/5 transition-colors flex-shrink-0 mt-0.5"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -385,7 +385,7 @@ function DecideDetail({
                   "text-[11px] font-medium px-2 py-0.5 rounded border capitalize",
                   approval.priority === "urgent" ? "text-accent-red   bg-accent-red/10   border-accent-red/20"   :
                   approval.priority === "high"   ? "text-accent-amber bg-accent-amber/10 border-accent-amber/20" :
-                                                   "text-text-muted   bg-white/[0.04]    border-white/[0.06]"
+                                                   "text-text-muted   bg-studio-tone/5    border-studio-line"
                 )}>
                   {approval.priority}
                 </span>
@@ -411,7 +411,7 @@ function DecideDetail({
           <>
             {/* Type-specific extras */}
             {draft.draftType === "email" && (draft.subject || draft.recipientName) && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.05] space-y-1">
+              <div className="p-3 rounded-xl bg-studio-tone/5 border border-studio-line space-y-1">
                 {draft.subject && (
                   <p className="text-[12px] text-text-secondary">
                     <span className="text-text-ghost">Subject:</span> {draft.subject}
@@ -426,28 +426,28 @@ function DecideDetail({
               </div>
             )}
             {draft.draftType === "content" && draft.platform && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+              <div className="p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                 <p className="text-[12px] text-text-secondary capitalize">
                   <span className="text-text-ghost">Platform:</span> {draft.platform}
                 </p>
               </div>
             )}
             {draft.draftType === "proposal" && draft.customer && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+              <div className="p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                 <p className="text-[12px] text-text-secondary">
                   <span className="text-text-ghost">Customer:</span> {draft.customer}
                 </p>
               </div>
             )}
             {draft.draftType === "product" && draft.priceSuggestion != null && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+              <div className="p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                 <p className="text-[12px] text-text-secondary">
                   <span className="text-text-ghost">Price suggestion:</span> €{draft.priceSuggestion}
                 </p>
               </div>
             )}
             {draft.draftType === "development" && draft.repoNameSuggestion && (
-              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+              <div className="p-3 rounded-xl bg-studio-tone/5 border border-studio-line">
                 <p className="text-[12px] text-text-secondary font-mono">
                   <span className="text-text-ghost font-sans">Repo:</span> {draft.repoNameSuggestion}
                 </p>
@@ -458,7 +458,7 @@ function DecideDetail({
             {draft.editableContent && (
               <div>
                 <p className="text-[11px] text-text-ghost uppercase tracking-[0.1em] font-medium mb-2">Content</p>
-                <pre className="w-full bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 text-[12px] text-text-secondary leading-relaxed font-mono whitespace-pre-wrap overflow-x-auto">
+                <pre className="w-full bg-studio-tone/5 border border-studio-line rounded-xl p-4 text-[12px] text-text-secondary leading-relaxed font-mono whitespace-pre-wrap overflow-x-auto">
                   {draft.editableContent}
                 </pre>
               </div>
@@ -475,7 +475,7 @@ function DecideDetail({
       </div>
 
       {/* Action bar */}
-      <div className="px-6 py-4 border-t border-white/[0.05] flex-shrink-0">
+      <div className="px-6 py-4 border-t border-studio-line flex-shrink-0">
         {item.source === "approval" ? (
           <div className="flex items-center gap-2">
             <button
@@ -496,7 +496,7 @@ function DecideDetail({
             <button
               onClick={onDefer}
               disabled={acting}
-              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/[0.08] text-text-ghost text-[13px] hover:bg-white/[0.04] hover:text-text-muted transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-studio-line text-text-ghost text-[13px] hover:bg-studio-tone/5 hover:text-text-muted transition-all disabled:opacity-50"
             >
               Defer
             </button>
@@ -521,7 +521,7 @@ function DecideDetail({
             <button
               onClick={() => onDraftAction("archived")}
               disabled={acting}
-              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/[0.08] text-text-ghost text-[13px] hover:bg-white/[0.04] hover:text-text-muted transition-all disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-studio-line text-text-ghost text-[13px] hover:bg-studio-tone/5 hover:text-text-muted transition-all disabled:opacity-50"
             >
               Archive
             </button>
