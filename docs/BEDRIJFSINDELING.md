@@ -1,0 +1,35 @@
+# MioOS als bedrijf
+
+MioOS is het besturingssysteem van het bedrijf. Een demo is testbewijs, geen
+divisie of product. Start is voor overzicht en besluiten; de divisie werkt in
+haar eigen wachtrij. De oprichter stuurt op resultaat, niet op individuele AI-acties.
+
+| Divisie | Hoofd en teams | Resultaat |
+| --- | --- | --- |
+| Solutions | Head of Solutions; Sales & Discovery; Solutions & Engineering; Delivery & Support | Klantprobleem bevestigd, passende oplossing opgeleverd en effect gemeten |
+| Media | Head of Media; Research & Editorial; Content Production; Distribution & Analytics | Onderzochte ideeën, short/long-form productie en leren van bereik, kijktijd en opbrengst |
+| Commerce | Head of Commerce; Market Research; Product Development; Sales & Customer Support | Gevalideerde vraag, product en marge per verkoop |
+| Capital Lab | Head of Capital Lab; Research; Backtesting & Simulation; Risk Review | Onafhankelijke simulatie en risico-evaluatie; geen echte orders |
+
+Elke divisie heeft een eigen eigenaar, werkvoorraad, budget en bevoegdheden.
+De werkers wisselen niet zelfstandig van divisie en lenen geen toegangsrechten.
+De directeur bepaalt per divisie Uit, Test of Live. Test betekent geen live
+klantcontact, publicatie of uitgaven. Alleen Solutions heeft deze interne
+klantcase-pilot; deze indeling betekent niet dat andere divisies al draaien.
+
+## Eén klantcase door Solutions
+
+1. **Sales & Discovery:** spreekt met de klant. Legt probleem, voorbeeld,
+   impact en succescriterium vast. Open vragen blokkeren ontwerp.
+2. **Head of Solutions:** bewaakt de case en brengt het bevestigde probleem
+   naar Engineering. Engineering ontwerpt; Delivery beschrijft acceptatietests.
+3. **Oprichter:** beslist over de afbakening en autoriseert een testsandbox.
+   Wijzigingen aan de klantvraag vragen een nieuwe beoordeling.
+4. **Engineering:** ontvangt de afgebakende opdracht en levert een testversie
+   op. Opdracht in de wachtrij is niet hetzelfde als gestart of gebouwd.
+5. **Delivery & Support:** draait onafhankelijke acceptatietests tegen het
+   klantdoel. Klant acceptatie, livegang en daarna resultaatmeting volgen pas
+   na de toepasselijke goedkeuring.
+
+De huidige pilot kan 1–3 vastleggen en stap 4 klaarzetten. Een uitvoerder,
+klantcontact, testbewijs, oplevering en livegang zijn nog niet aangesloten.

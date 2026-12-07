@@ -2,12 +2,15 @@
 import {useEffect,useState} from "react";
 import {discoveryFields,emptyNotes,readyForReview,type DiscoveryCase,type Notes} from "@/lib/divisions/solutions-discovery";
 
+import {caseStage,companyQueue,departments} from "@/lib/divisions/solutions-pipeline";
+
 const url="/api/pilot/solutions-workbench";
 const headers={"content-type":"application/json","X-MioOS-Pilot-Action":"solutions-workbench"};
 const button="min-h-10 rounded-md border border-studio-line px-3 text-sm font-semibold disabled:opacity-70";
 const primary=button+" border-transparent bg-accent-cyan text-white";
 
 export function SolutionsWorkbench(){
+  const [open,setOpen]=useState(false);
   const [pilot,setPilot]=useState(false),[enabled,setEnabled]=useState(false);
   const [cases,setCases]=useState<DiscoveryCase[]>([]),[selected,setSelected]=useState<DiscoveryCase|null>(null);
   const [notes,setNotes]=useState<Notes>(emptyNotes),[confirmed,setConfirmed]=useState(false),[dirty,setDirty]=useState(false);
@@ -46,18 +49,46 @@ export function SolutionsWorkbench(){
   }
   if(!pilot)return null;
   const proposal=!dirty?selected?.proposal:null;
+  const queue=companyQueue(cases);
+  const reviewCount=queue.filter(item=>caseStage(item)==="review").length;
+  const stage=selected?departments[caseStage(selected)]:departments.discovery;
+  function openCase(item:DiscoveryCase|null){select(item);setOpen(true);}
+  function closeCase(){select(null);setOpen(false);}
   return <section aria-labelledby="solutions-workbench-title" className="mt-4 rounded-lg border border-studio-line bg-surface-1 p-4">
-    <h2 id="solutions-workbench-title" className="font-serif text-2xl">Solutions · klantcases</h2>
-    <p className="mt-1 text-sm text-text-secondary">Begin bij wat de klant vertelde. De werkers mogen pas een oplossing voorstellen als probleem en succescriterium bevestigd zijn.</p>
-    <form className="mt-3 space-y-3" onSubmit={event=>{event.preventDefault();void submit("save");}}>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="solutions-workbench-title" className="font-serif text-2xl">Solutions · klantcases</h2>
+      <button type="button" className={primary} disabled={dirty||busy!==null} onClick={()=>openCase(null)}>Nieuwe klantcase</button>
+    </div>
+    <p className="mt-1 text-sm text-text-secondary">Head of Solutions bewaakt de overdracht. Iedere case heeft één eigenaar voor de volgende stap.</p>
+    {queue.length>0?<div className="mt-3">
+      <p className="text-sm font-semibold">{queue.length} {queue.length===1?"klantcase":"klantcases"} · {reviewCount} wacht{reviewCount===1?"":"en"} op jouw besluit</p>
+      <ul className="mt-2 max-h-72 space-y-1.5 overflow-auto">
+        {queue.map(item=>{
+          const state=caseStage(item),phase=departments[state];
+          return <li key={item.id}><button type="button" onClick={()=>openCase(item)} aria-expanded={open&&selected?.id===item.id}
+            aria-controls="solutions-case-detail" disabled={dirty||busy!==null} className={button+" w-full py-2 text-left"}>
+            <span className="flex flex-wrap justify-between gap-x-3"><span>{item.notes.label}</span>
+            <span className={state==="review"?"text-accent-amber":"text-text-secondary"}>{phase.label}</span></span>
+            <span className="block text-xs font-normal text-text-secondary">{phase.owner} · {state==="design"&&!enabled?"Lokaal AI-model ontbreekt.":phase.next}</span>
+          </button></li>;
+        })}
+      </ul>
+    </div>:<p className="mt-3 text-sm text-text-secondary">Nog geen cases. Begin met een gesprek en leg vast wat voor de klant als succes telt.</p>}
+    <div id="solutions-case-detail" hidden={!open} className="mt-4 border-t border-studio-line pt-3">
+    {open&&<>
+    <div className="flex flex-wrap items-start justify-between gap-2">
+      <div><h3 className="font-serif text-xl">{selected?.notes.label??"Nieuwe klantcase"}</h3>
+      <p className="text-sm text-text-secondary">{stage.owner} · {stage.label}</p></div>
+      <button type="button" className={button} disabled={dirty||busy!==null} onClick={closeCase}>Sluit case</button>
+    </div>
+    {selected?.confirmed&&!proposal&&<div className="mt-3">
+      {enabled?<button type="button" disabled={dirty||busy!==null} className={primary} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":"Maak intern voorstel"}</button>
+      :<p className="text-sm text-text-secondary">Voor dit voorstel is een lokaal AI-model nodig.</p>}
+    </div>}
+    <details key={selected?.id??"new"} open={!selected?.confirmed||dirty?true:undefined} className="mt-3 rounded-md border border-studio-line p-3">
+      <summary className="cursor-pointer text-sm font-semibold">Klantvraag en gespreksnotities</summary>
+      <form className="mt-3 space-y-3" onSubmit={event=>{event.preventDefault();void submit("save");}}>
       <fieldset disabled={busy!==null} className="space-y-3">
-        <label className="block text-sm font-semibold">Open klantcase
-          <select className="mt-1 block w-full rounded-md border border-studio-line bg-surface px-2 py-2" value={selected?.id??""}
-            onChange={event=>select(cases.find(item=>item.id===event.target.value)??null)} disabled={dirty}>
-            <option value="">Nieuwe klantcase</option>
-            {cases.map(item=><option key={item.id} value={item.id}>{item.notes.label} · {item.order?"wacht op Engineering":item.proposal?"voorstel":item.confirmed?"bevestigd":"discovery"}</option>)}
-          </select>
-        </label>
         <p className="text-sm text-text-secondary">Gebruik een interne casecode en geanonimiseerde notities. Geen namen, contactgegevens of inloggegevens.</p>
         <div className="grid gap-3 md:grid-cols-2">
           {discoveryFields.map(([key,label,limit])=><label key={key} className="block text-sm font-semibold">{label}
@@ -74,11 +105,10 @@ export function SolutionsWorkbench(){
         <div className="flex flex-wrap gap-2">
           <button className={primary} disabled={!notes.label.trim()||!dirty}>{busy==="save"?"Opslaan…":"Klantcase opslaan"}</button>
           {dirty&&<button type="button" className={button} onClick={()=>select(selected)}>Wijzigingen verwerpen</button>}
-          {enabled&&selected?.confirmed&&!proposal&&<button type="button" disabled={dirty} className={button} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":"Maak intern voorstel"}</button>}
         </div>
       </fieldset>
     </form>
-    {!enabled&&<p className="mt-3 text-sm text-text-secondary">Discovery werkt al. Voorstellen starten zodra een lokaal AI-model is ingesteld.</p>}
+    </details>
     {error&&<p role="alert" className="mt-3 text-sm text-accent-red">{error}</p>}
     {status&&<p role="status" className="mt-3 text-sm">{status}</p>}
     {proposal&&<div className="mt-4 space-y-3">
@@ -108,5 +138,7 @@ export function SolutionsWorkbench(){
         <button className={primary} disabled={busy!==null||!approved||scope.trim().length<15}>Bouwopdracht klaarzetten</button>
       </form>}
     </div>}
+    </>}
+    </div>
   </section>;
 }

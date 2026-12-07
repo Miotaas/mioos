@@ -1,0 +1,20 @@
+import {expect,it} from "vitest";
+import {caseStage,companyQueue,departments} from "@/lib/divisions/solutions-pipeline";
+import {emptyNotes,type DiscoveryCase} from "@/lib/divisions/solutions-discovery";
+
+const draft:DiscoveryCase={id:"draft",notes:{...emptyNotes,label:"Draft"},updatedAt:"2026-12-07T10:00:00Z",revision:1,confirmed:false,proposal:null};
+const confirmed={...draft,id:"design",confirmed:true};
+const review={...confirmed,id:"review",proposal:{finishedAt:draft.updatedAt,stages:[]}};
+const order:DiscoveryCase={...review,id:"order",order:{caseId:"order",approvedAt:draft.updatedAt,revision:1,
+  owner:"Solutions · Engineering",status:"waiting_for_engineering",scope:"Sandbox",problem:"Problem",success:"Success",design:"Design",dependencies:"None",acceptanceTests:"Tests"}};
+
+it("only shows a founder decision after discovery and a proposal, and never labels a queued build started",()=>{
+  expect([draft,confirmed,review,order].map(caseStage)).toEqual(["discovery","design","review","engineering"]);
+  expect(departments[caseStage(review)].owner).toBe("Oprichter");
+  expect(departments[caseStage(order)].label).toBe("Wacht op uitvoering");
+});
+it("puts decisions first without mutating case order",()=>{
+  const existing=[order,confirmed,draft,review];
+  expect(companyQueue(existing).map(i=>i.id)).toEqual(["review","draft","design","order"]);
+  expect(existing[0]).toBe(order);
+});
