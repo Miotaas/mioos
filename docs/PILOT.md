@@ -58,18 +58,27 @@ The smoke test uses a throwaway database. It checks login, a secure session cook
  
 Stop the service before backing up the pilot directory (including SQLite sidecar files if present); protect it like the login config. Keep the last reviewed build and a matching DB backup. If an upgrade requires a schema change, verify it in a copy before upgrading the pilot. The launcher will not auto-migrate a DB on restart. Never remove a launch lock while its server or worker is still running.
 
-### Optionele Solutions-werkbank (alleen fictieve cases)
+### Klantcases: eerst discovery, dan ontwerp
 
-Start blijft standaard zonder AI-model draaien; de vaste proef werkt gewoon. Om zelf
-een fictief klantverhaal in te voeren, installeer je op dezelfde host een lokaal model
-via Ollama. Houd Ollama op loopback (127.0.0.1:11434), zet cloudfuncties uit
-(`OLLAMA_NO_CLOUD=1`) en blokkeer uitgaand verkeer voor de modelservice nadat het
-model is geïnstalleerd. Zet daarna `MIOOS_PILOT_LOCAL_MODEL` op de lokale modelnaam
-in het private environment-bestand van de pilot. Publiceer poort 11434 niet.
-De pilot geeft geen providercredentials door en gebruikt geen modeltools.
+Op Start kun je zonder AI-model een interne case aanmaken met een casecode,
+gespreksbron, bevestigd probleem, een concreet voorbeeld, impact en een
+succescriterium. Gebruik geanonimiseerde notities; geen klantnamen,
+contactgegevens of inloggegevens. Blokkerende vragen houden de case in discovery.
+Een medewerker bevestigt pas na terugkoppeling van de klant. De pilot bewaart
+maximaal 50 cases in de private SQLite-database.
 
-Vier rollen leveren één intern voorstel op; er wordt geen code gebouwd of uitgevoerd,
-geen bedrijf benaderd en geen zakelijke wachtrij geactiveerd. Alleen het laatste
-volledig verwerkte voorstel wordt opgeslagen in de privé pilotdatabase. De broninvoer
-wordt niet apart bewaard, maar de resultaten kunnen fragmenten uit de invoer bevatten.
-Gebruik uitsluitend verzonnen gegevens. Een mislukte run overschrijft niets.
+De werkers mogen alleen uitwerken vanuit een opgeslagen, bevestigde versie.
+Een wijziging aan de notities vereist herbevestiging in de interface en maakt
+een eerder voorstel ongeldig; een voorstel in uitvoering kan geen nieuwere
+versie overschrijven. Het resultaat blijft bij de juiste case. Het is een
+intern voorstel met beoogde acceptatietests, geen uitvoering, bewijs dat iets
+gebouwd is, of toestemming om klantcontact te starten.
+
+Zonder lokaal AI-model blijft discovery werken. Voor voorstellen installeer je
+lokaal Ollama, gebonden aan 127.0.0.1:11434, met cloudfuncties uit
+(`OLLAMA_NO_CLOUD=1`) en uitgaand verkeer voor de modelservice geblokkeerd nadat
+het model is geïnstalleerd. Zet `MIOOS_PILOT_LOCAL_MODEL` op de lokale modelnaam
+in het private environment-bestand. Publiceer poort 11434 niet. Alleen
+geanonimiseerde bevestigde casevelden gaan naar het lokale model; geen modeltools,
+providercredentials of outreach. De vaste interne demo staat apart van de
+klantcases en is geen productworkflow.

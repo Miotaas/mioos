@@ -102,7 +102,26 @@ async function verify(url,env,since) {
   assert.equal((await response(workbench,{method:"POST",headers})).status,403);
   if(smoke){
     assert.equal((await (await response(workbench,{headers})).json()).enabled,false);
-    assert.equal((await response(workbench,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-workbench","content-type":"application/json"}})).status,503);
+    const caseHeaders={...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-workbench","content-type":"application/json"};
+    const change=body=>response(workbench,{method:"POST",headers:caseHeaders,body:JSON.stringify(body)});
+    const list=await (await response(workbench,{headers})).json();
+    const notes={label:"Proefcase zonder persoonsgegevens",source:"Proefgesprek",problem:"Handleidingen raken kwijt.",
+      evidence:"De handleiding ontbrak bij twee leveringen.",impact:"Klanten moeten nabellen.",success:"Iedere levering bevat automatisch een handleiding.",questions:""};
+    if(!list.cases.length){
+      assert.equal((await change({action:"save",notes:{...notes,questions:"Wat is het juiste document?"},confirmed:true})).status,422);
+      const draft=await change({action:"save",notes,confirmed:false});
+      assert.equal(draft.status,201);
+      const stored=(await draft.json()).case;
+      assert.equal((await change({action:"propose",id:stored.id,revision:stored.revision})).status,409);
+      const verified=await change({action:"save",id:stored.id,revision:stored.revision,notes,confirmed:true});
+      const item=(await verified.json()).case;
+      assert.equal(item.confirmed,true);
+      assert.equal((await change({action:"propose",id:item.id,revision:item.revision})).status,503);
+    }else{
+      assert.equal(list.cases.length,1);
+      assert.equal(list.cases[0].notes.evidence,notes.evidence);
+      assert.equal(list.cases[0].confirmed,true);
+    }
   }
   assert.equal(view.divisions.length,4);
   assert.equal((await response(url+"/api/autonomy/status",{method:"POST",headers:{...headers,"content-type":"application/json"},body:'{"paused":false}'})).status,423);

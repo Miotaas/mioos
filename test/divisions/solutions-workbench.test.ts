@@ -29,33 +29,47 @@ describe("Solutions workbench",()=>{
   });
 });
 
-describe("pilot workbench API with an isolated model substitute",()=>{
-  it("uses only the local endpoint, persists a finished handoff, and retains it on failure",async()=>{
+describe("customer-led pilot API",()=>{
+  it("blocks design until customer confirmation, isolates cases and invalidates stale proposals",async()=>{
     vi.stubEnv("MIOOS_PILOT","true");
     vi.stubEnv("MIOOS_PILOT_LOCAL_MODEL","test-model");
     const {GET,POST}=await import("@/app/api/pilot/solutions-workbench/route");
     let i=0;
     const fetcher=vi.fn(async(url:RequestInfo|URL,init?:RequestInit)=>{
       expect(url).toBe("http://127.0.0.1:11434/api/chat");
-      expect(init?.redirect).toBe("error");
       const body=JSON.parse(String(init?.body));
       expect(body.model).toBe("test-model");
       expect(body.tools).toBeUndefined();
+      expect(body.messages[1].content).toContain("Minder dan één gemiste reservering");
+      expect(body.messages[1].content).not.toContain("Interne casecode-A");
       return i<4?Response.json({message:{content:JSON.stringify(responses[i++])}}):new Response("",{status:503});
     });
     vi.stubGlobal("fetch",fetcher);
-    const request=(value:string)=>new Request("http://localhost/api/pilot/solutions-workbench",{
+    const send=(input:unknown)=>POST(new Request("http://localhost/api/pilot/solutions-workbench",{
       method:"POST",headers:{"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-workbench","content-type":"application/json"},
-      body:JSON.stringify({story:value}),
-    });
-    const first=await POST(request(story));
-    expect(first.status).toBe(201);
-    const data=await first.json();
-    expect(data.result.stages).toHaveLength(4);
+      body:JSON.stringify(input),
+    }));
+    const notes={label:"Interne casecode-A",source:"Gesprek, 7 december",problem:story,evidence:"Onderdeel bleek afwezig op vrijdag.",
+      impact:"Klant moest terugkomen.",success:"Minder dan één gemiste reservering door ontbrekende onderdelen.",questions:"Wie beheert de voorraad?"};
+    const body=await (await send({action:"save",notes,confirmed:false})).json();
+    const draft=body.case;
+    expect((await send({action:"propose",id:draft.id,revision:draft.revision})).status).toBe(409);
+    expect((await send({action:"save",id:draft.id,revision:draft.revision,notes,confirmed:true})).status).toBe(422);
+    expect(fetcher).not.toHaveBeenCalled();
+    const settled={...notes,questions:""};
+    const verified=(await (await send({action:"save",id:draft.id,revision:draft.revision,notes:settled,confirmed:true})).json()).case;
+    expect(verified.confirmed).toBe(true);
+    expect((await send({action:"propose",id:draft.id,revision:draft.revision})).status).toBe(409);
+    const proposal=await send({action:"propose",id:verified.id,revision:verified.revision});
+    expect(proposal.status).toBe(201);
+    expect((await proposal.json()).case.proposal.stages).toHaveLength(4);
     expect(fetcher).toHaveBeenCalledTimes(4);
-    expect(await (await POST(request(story))).json()).toEqual(data);
-    expect(fetcher).toHaveBeenCalledTimes(4);
-    expect((await POST(request(story+" Dit is een andere case."))).status).toBe(503);
-    expect(await (await GET()).json()).toEqual({enabled:true,...data});
+    const other=(await (await send({action:"save",notes:{...notes,label:"Case B"},confirmed:false})).json()).case;
+    expect(other.id).not.toBe(draft.id);
+    expect(other.proposal).toBeNull();
+    const edited=(await (await send({action:"save",id:verified.id,revision:verified.revision,notes:{...settled,success:"Ander doel."},confirmed:false})).json()).case;
+    expect(edited.proposal).toBeNull();
+    expect((await send({action:"propose",id:edited.id,revision:edited.revision})).status).toBe(409);
+    expect((await (await GET()).json()).cases).toHaveLength(2);
   });
 });
