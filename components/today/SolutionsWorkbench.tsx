@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {discoveryFields,emptyNotes,readyForReview,type DiscoveryCase,type Notes} from "@/lib/divisions/solutions-discovery";
 
+import {SolutionsEstimate} from "./SolutionsEstimate";
 import {caseStage,companyQueue,departments} from "@/lib/divisions/solutions-pipeline";
 
 const url="/api/pilot/solutions-workbench";
@@ -122,6 +123,10 @@ export function SolutionsWorkbench(){
           </div>)}</dl>
         </div>)}
       </div>
+      {selected&&<SolutionsEstimate key={selected.id+":"+selected.revision} item={selected} disabled={busy!==null} onSaved={item=>{
+        setCases(previous=>previous.map(other=>other.id===item.id?{...other,estimate:item.estimate}:other));
+        setSelected(current=>current?.id===item.id&&current.revision===item.revision?{...current,estimate:item.estimate}:current);
+      }}/>}
       {selected?.order?<div className="rounded-md border border-studio-line bg-surface p-3 text-sm">
         <h4 className="font-serif text-lg">Wacht op Engineering</h4>
         <p><strong>Afbakening:</strong> {selected.order.scope}</p>
