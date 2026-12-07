@@ -34,7 +34,9 @@ export function PilotRehearsal({onFinished}:{onFinished:()=>void}) {
     }catch{setError("De proef kon niet worden afgerond. Probeer het opnieuw.");}
     finally{setBusy(false);}
   }
-  return <section aria-labelledby="pilot-rehearsal-title" className="mt-4 rounded-lg border border-studio-line bg-surface-1 px-3 py-3 sm:px-4">
+  return <details className="mt-4">
+    <summary className="cursor-pointer text-sm text-text-secondary">Bekijk een interne testdemo</summary>
+    <section aria-labelledby="pilot-rehearsal-title" className="mt-4 rounded-lg border border-studio-line bg-surface-1 px-3 py-3 sm:px-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 id="pilot-rehearsal-title" className="flex items-center gap-2 font-serif text-2xl"><FlaskConical size={18} aria-hidden="true" className="text-accent-cyan"/> Solutions-proefronde</h2>
       {!result&&<button type="button" disabled={busy} onClick={()=>void run()} className="min-h-10 rounded-md bg-accent-cyan px-3 text-sm font-semibold text-white hover:bg-accent-cyan/90 disabled:opacity-70">{busy?"Proef loopt…":"Start fictieve proef"}</button>}
@@ -65,5 +67,6 @@ export function PilotRehearsal({onFinished}:{onFinished:()=>void}) {
         </ol>
       </details>
     </div>}
-  </section>;
+    </section>
+  </details>;
 }
