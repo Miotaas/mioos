@@ -1,3 +1,4 @@
+import { businessFetch, EmergencyStopError } from "@/lib/governance/emergency-stop";
 /**
  * Real website analysis — fetches the prospect's homepage and measures actual
  * signals (not AI guesses). Turns "your site could be better" into "your site
@@ -38,11 +39,12 @@ export async function analyzeWebsite(rawUrl: string): Promise<WebsiteAnalysis | 
   const timer = setTimeout(() => controller.abort(), 8000);
   let html = ""; let finalUrl = url; let ok = false;
   try {
-    const res = await fetch(url, { signal: controller.signal, redirect: "follow", headers: { "User-Agent": "MioOS-Audit/1.0 (+website audit)" } });
+    const res = await businessFetch(url, { signal: controller.signal, redirect: "follow", headers: { "User-Agent": "MioOS-Audit/1.0 (+website audit)" } });
     finalUrl = res.url || url;
     ok = res.ok;
     html = (await res.text()).slice(0, 400_000);
-  } catch {
+  } catch (err) {
+    if (err instanceof EmergencyStopError) throw err;
     return null; // unreachable → caller falls back
   } finally {
     clearTimeout(timer);

@@ -17,6 +17,7 @@
 import { prisma } from "@/lib/db";
 import { isValidEmail } from "@/lib/actions/email-send";
 import { getEmailProvider } from "@/lib/providers";
+import { assertNotStopped, EmergencyStopError, isAutonomyPaused } from "@/lib/governance/emergency-stop";
 
 const BATCH_SIZE = Math.max(1, Number(process.env.OUTBOUND_EMAIL_BATCH ?? "10"));
 
@@ -70,6 +71,8 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
     // Gate 2 — recipient must be a valid address (executor-only recipient sourcing).
     if (!isValidEmail(draft.recipientEmail)) { summary.skipped++; continue; }
 
+    if (await isAutonomyPaused()) break;
+
     // Send-once lock: atomically claim the draft. Only one worker wins.
     const claim = await prisma.emailDraft.updateMany({
       where: { id: draft.id, status: { in: ["draft", "ready"] } },
@@ -98,6 +101,7 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
         throw new Error("Email provider not configured — cannot send approved outreach");
       }
 
+      await assertNotStopped();
       const { messageId } = await emailProvider.send({
         to: draft.recipientEmail as string,
         subject: (draft.subject?.trim() || draft.title),
@@ -140,6 +144,14 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
 
       summary.sent++;
     } catch (err) {
+      if (err instanceof EmergencyStopError) {
+        await prisma.emailDraft.update({ where: { id: draft.id }, data: { status: draft.status } });
+        await prisma.executionHistory.update({
+          where: { id: exec.id }, data: { status: "stopped", error: err.message, executedAt: new Date() },
+        });
+        summary.skipped++;
+        break;
+      }
       const message = err instanceof Error ? err.message : "Unknown send error";
 
       await prisma.emailDraft.update({ where: { id: draft.id }, data: { status: "failed" } });

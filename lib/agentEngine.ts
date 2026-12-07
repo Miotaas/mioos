@@ -1,3 +1,4 @@
+import { businessFetch } from "@/lib/governance/emergency-stop";
 import { prisma } from "@/lib/db";
 import type { ParsedAgentOutput, ParsedProposedAction } from "@/types";
 
@@ -238,7 +239,7 @@ async function callAnthropicAPI(
   userContent: string,
   apiKey: string,
 ): Promise<ParsedAgentOutput> {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
+  const response = await businessFetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

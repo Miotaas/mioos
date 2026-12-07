@@ -1,7 +1,10 @@
+import { emergencyStopRefusal } from "@/lib/governance/emergency-stop";
 import { NextResponse } from "next/server";
 import { getAIProvider, isAIEnabled } from "@/lib/ai/provider";
 
 export async function POST() {
+  const refusal = await emergencyStopRefusal();
+  if (refusal) return refusal;
   if (!isAIEnabled()) {
     return NextResponse.json({
       ok: false,

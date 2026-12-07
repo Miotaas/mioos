@@ -148,12 +148,16 @@ export function SettingsView() {
     setAutonomyLoading(true);
     try {
       const newPaused = !health.autonomy.paused;
-      await fetch("/api/autonomy/status", {
+      const response = await fetch("/api/autonomy/status", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ paused: newPaused }),
       });
-      setHealth(prev => prev ? { ...prev, autonomy: { paused: newPaused } } : prev);
+      if (!response.ok) throw new Error("Autonomy status not confirmed");
+      await loadHealth();
+    } catch {
+      // Never display an optimistic stop or resume when the server did not confirm it.
+      setHealthError(true);
     } finally {
       setAutonomyLoading(false);
     }

@@ -1,3 +1,4 @@
+import { emergencyStopRefusal } from "@/lib/governance/emergency-stop";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { executeWebSearch, getWebSearchConnectorStatus } from "@/lib/connectors/webSearch";
@@ -18,6 +19,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const refusal = await emergencyStopRefusal();
+  if (refusal) return refusal;
   try {
     const body = await req.json();
     const { query, requestedByAgentId, workspaceId } = body;

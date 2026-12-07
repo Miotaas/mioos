@@ -1,3 +1,4 @@
+import { businessFetch } from "@/lib/governance/emergency-stop";
 /**
  * Calendar Signal Source
  *
@@ -99,7 +100,7 @@ async function fetchUpcomingEvents(): Promise<CalendarEvent[]> {
   const timeout    = setTimeout(() => controller.abort(), 15_000);
 
   try {
-    const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+    const res = await businessFetch(url, { cache: "no-store", signal: controller.signal });
     if (!res.ok) throw new Error(`iCal fetch failed: ${res.status}`);
 
     const text   = await res.text();
