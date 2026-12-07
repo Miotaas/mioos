@@ -2,7 +2,9 @@
 import {useEffect,useState} from "react";
 import {FlaskConical} from "lucide-react";
 
-type Result={selected:string;checks:{fixtures:number;expectedConflicts:number;foundConflicts:number;passed:boolean};steps:Array<{title:string;content:string}>};
+import type {CaseSolution} from "@/lib/divisions/solutions-case";
+
+type Result={selected:string;solution?:CaseSolution;checks:{fixtures:number;expectedConflicts:number;foundConflicts:number;passed:boolean};steps:Array<{title:string;content:string}>};
 const url="/api/pilot/solutions-rehearsal";
 
 export function PilotRehearsal({onFinished}:{onFinished:()=>void}) {
@@ -41,7 +43,21 @@ export function PilotRehearsal({onFinished}:{onFinished:()=>void}) {
     {error&&<p role="alert" className="mt-2 text-sm text-accent-red">{error}</p>}
     {result&&<div className="mt-2 text-sm">
       <p role="status" className="font-semibold">{result.selected} · {result.checks.foundConflicts} van {result.checks.expectedConflicts} verwachte overlap gevonden in {result.checks.fixtures} testboekingen.</p>
-      <p className="mt-1 text-text-secondary">De proef staat bij Aandacht nodig. Dit is een interne beoordeling, geen opdracht om iets te versturen.</p>
+      {result.solution && <div className="my-3 grid gap-3 lg:grid-cols-2">
+        <div className="space-y-3 rounded-md border border-studio-line bg-surface-2 p-3">
+          <div><h3 className="font-serif text-lg">Klantvraag</h3><p>{result.solution.problem}</p></div>
+          <div><h3 className="font-serif text-lg">Voorgestelde oplossing</h3><p className="font-semibold">{result.solution.title}</p>
+            <ol className="mt-1 list-decimal space-y-1 pl-5">{result.solution.workflow.map(step=><li key={step}>{step}</li>)}</ol>
+          </div>
+          <p><strong>Voorbeeld:</strong> {result.solution.example}</p>
+        </div>
+        <div className="space-y-3 rounded-md border border-studio-line bg-surface p-3">
+          <div><h3 className="font-serif text-lg">Gebouwd en getest</h3><p>{result.solution.built}</p></div>
+          <div><h3 className="font-serif text-lg">Nog niet gebouwd</h3><p>{result.solution.notBuilt}</p></div>
+          <div><h3 className="font-serif text-lg">Jouw beslissing</h3><p>{result.solution.decision}</p></div>
+        </div>
+      </div>}
+      <p className="mt-1 text-text-secondary">De interne beoordeling staat ook bij Aandacht nodig.</p>
       <details className="mt-2 rounded-md border border-studio-line bg-surface px-3 py-2">
         <summary className="cursor-pointer font-semibold text-accent-cyan">Bekijk de 5 stappen</summary>
         <ol className="mt-2 list-decimal space-y-3 pl-5">

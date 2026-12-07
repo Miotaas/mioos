@@ -111,6 +111,9 @@ async function verify(url,env,since) {
     assert.equal(initial.founderReviewId,repeated.founderReviewId);
     assert.equal(initial.checks.foundConflicts,1);
     assert.equal(initial.steps.length,5);
+    assert.equal(initial.solution.title,"Reserveringscheck vóór bevestiging");
+    assert.equal(initial.solution.workflow.length,3);
+    assert.match(initial.solution.notBuilt,/niet aangesloten/);
     const final=await (await response(url+"/api/company/command-center",{headers})).json();
     assert.equal(final.approvals.items.filter(item=>item.id===initial.founderReviewId).length,1);
     assert.equal(final.approvals.total,2);

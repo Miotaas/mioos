@@ -1,6 +1,7 @@
 import {Prisma} from "@prisma/client";
 import {prisma} from "@/lib/db";
 import {runSolutionsRehearsal} from "@/lib/divisions/solutions-rehearsal";
+import {RESERVATION_CASE_NAME, RESERVATION_CASE_SOLUTION} from "@/lib/divisions/solutions-case";
 
 export const dynamic="force-dynamic";
 const KEY="pilot:solutions-rehearsal:v1";
@@ -9,7 +10,13 @@ const enabled=()=>process.env.MIOOS_PILOT==="true";
 
 async function savedResult() {
   const marker=await prisma.systemConfig.findUnique({where:{key:KEY}});
-  return marker ? JSON.parse(marker.value) : null;
+  if(!marker)return null;
+  const result=JSON.parse(marker.value) as Omit<Awaited<ReturnType<typeof runSolutionsRehearsal>>,"solution"> & Partial<Pick<Awaited<ReturnType<typeof runSolutionsRehearsal>>,"solution">>;
+  // Older stored results concern the same fixed case; enrich without rerunning it.
+  if(!result.solution && result.selected===RESERVATION_CASE_NAME && result.founderReviewId){
+    return {...result,solution:RESERVATION_CASE_SOLUTION};
+  }
+  return result;
 }
 
 export async function GET() {
