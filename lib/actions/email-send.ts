@@ -10,6 +10,7 @@
  * (SMTP_FROM falls back to SMTP_USER if omitted).
  */
 import nodemailer from "nodemailer";
+import { assertNotStopped } from "@/lib/governance/emergency-stop";
 import type { Transporter } from "nodemailer";
 
 export interface SendEmailInput {
@@ -74,6 +75,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
 
   const from = (process.env.SMTP_FROM || process.env.SMTP_USER) as string;
 
+  await assertNotStopped();
   const info = await getTransport().sendMail({
     from,
     to,

@@ -11,6 +11,7 @@
  */
 import { prisma } from "@/lib/db";
 import { getPaymentProvider } from "@/lib/providers";
+import { assertNotStopped, EmergencyStopError, isAutonomyPaused } from "@/lib/governance/emergency-stop";
 
 interface InvoicePayload {
   prospectId?: string;
@@ -70,6 +71,7 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
   const provider = getPaymentProvider();
 
   for (const approval of approvals) {
+    if (await isAutonomyPaused()) break;
     const output = await prisma.workforceOutput.findUnique({ where: { id: approval.relatedOutputId! } });
     if (!output?.content) { s.skipped++; continue; }
     let payload: InvoicePayload;
@@ -88,6 +90,7 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
 
     try {
       if (!provider.isConfigured()) throw new Error(`${provider.id} not configured — set STRIPE_SECRET_KEY`);
+      await assertNotStopped();
       const inv = await provider.createOneOffInvoice({
         customerEmail: payload.customerEmail, customerName: payload.customerName,
         description: payload.description, amountCents: payload.amountCents, currency: payload.currency,
@@ -103,6 +106,14 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
       if (payload.prospectId) await prisma.prospect.updateMany({ where: { id: payload.prospectId }, data: { status: "proposal_sent" } });
       s.invoiced++;
     } catch (err) {
+      if (err instanceof EmergencyStopError) {
+        // A prior Stripe step may have succeeded. Hold the claim for reconciliation.
+        await prisma.executionHistory.update({
+          where: { id: exec.id }, data: { status: "stopped", error: err.message, executedAt: new Date() },
+        });
+        s.skipped++;
+        break;
+      }
       const message = err instanceof Error ? err.message : "Invoice failed";
       await prisma.revenueEntry.update({ where: { id: payload.revenueEntryId }, data: { externalRef: null } }).catch(() => {}); // release claim
       await prisma.executionHistory.update({ where: { id: exec.id }, data: { status: "failed", error: message, executedAt: new Date() } });

@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { PrismaClient } from "@prisma/client";
 import type { TestProject } from "vitest/node";
 
 declare module "vitest" {
@@ -23,7 +24,7 @@ function toSqliteUrl(filePath: string): string {
   return `file:${filePath.replace(/\\/g, "/")}`;
 }
 
-export default function setup(project: TestProject) {
+export default async function setup(project: TestProject) {
   const root = process.cwd();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mioos-test-"));
   const templateDbPath = path.join(dir, "template.db");
@@ -46,6 +47,14 @@ export default function setup(project: TestProject) {
       `[test harness] could not create the SQLite template database with \`prisma db push\`.\n` +
         `Prisma's engines must be installed (\`npm ci\` + \`npx prisma generate\`).\n${stderr ?? String(err)}`,
     );
+  }
+
+  // Existing tests opt in to the running state in scratch SQLite only.
+  const template = new PrismaClient({ datasourceUrl: toSqliteUrl(templateDbPath) });
+  try {
+    await template.systemConfig.create({ data: { key: "autonomy_paused", value: "false" } });
+  } finally {
+    await template.$disconnect();
   }
 
   project.provide("templateDbPath", templateDbPath);

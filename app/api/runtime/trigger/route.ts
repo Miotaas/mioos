@@ -1,3 +1,4 @@
+import { emergencyStopRefusal } from "@/lib/governance/emergency-stop";
 /**
  * POST /api/runtime/trigger
  *
@@ -68,6 +69,8 @@ async function processQueueItems(): Promise<{ processed: number; failed: number 
 }
 
 export async function POST() {
+  const refusal = await emergencyStopRefusal();
+  if (refusal) return refusal;
   const start = Date.now();
 
   try {
