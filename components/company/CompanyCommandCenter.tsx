@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useAppStore } from "@/store/appStore";
+import { FounderOperations } from "./FounderOperations";
 import { Building2, TrendingUp, Zap, AlertTriangle, CheckCircle2,
   RefreshCw, Circle, BarChart3, Lightbulb, Shield, Users2 } from "lucide-react";
 
@@ -122,6 +123,25 @@ function Metric({ label, value, sub }: { label: string; value: string; sub?: str
 }
 
 export function CompanyCommandCenter() {
+  const [view, setView] = useState<"operations" | "strategy">("operations");
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <nav aria-label="Bedrijfsdashboard" className="flex shrink-0 gap-1 border-b border-white/[0.08] px-4 md:px-8">
+        {([["operations", "Overzicht & wachtrij"], ["strategy", "Strategie & cijfers"]] as const).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}
+            className={`border-b-2 px-2.5 py-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${view === id ? "border-accent-cyan text-text-primary" : "border-transparent text-text-secondary hover:text-text-primary"}`}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div className="min-h-0 flex-1">
+        {view === "operations" ? <FounderOperations /> : <CompanyStrategy />}
+      </div>
+    </div>
+  );
+}
+
+function CompanyStrategy() {
   const [data, setData]       = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
