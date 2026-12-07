@@ -73,3 +73,19 @@ geen bedrijf benaderd en geen zakelijke wachtrij geactiveerd. Alleen het laatste
 volledig verwerkte voorstel wordt opgeslagen in de privé pilotdatabase. De broninvoer
 wordt niet apart bewaard, maar de resultaten kunnen fragmenten uit de invoer bevatten.
 Gebruik uitsluitend verzonnen gegevens. Een mislukte run overschrijft niets.
+
+### Werkend prototype: reserveringscheck
+
+De proef op Start voert de controle echt uit. Plak twee kleine, geanonimiseerde
+agenda-exports, bijvoorbeeld met alleen een reserveringscode en materieelcode.
+Kies materieel en tijden voor één nieuwe aanvraag. Het prototype vergelijkt
+tijdstippen met offset en toont alleen bevestigde reserveringen die overlappen.
+Aansluitende tijden tellen niet mee. De uitvoer toont Nederlandse lokale tijd.
+
+Het vaste CSV-formaat: `reservering,materieel,start,einde,status`; bijvoorbeeld
+`B104,aanhanger-1,2027-01-15T09:00+01:00,2027-01-15T11:00+01:00,bevestigd`.
+Status is `bevestigd` of `geannuleerd`, maximaal 100 rijen per agenda. Een lege
+export moet de kopregel behouden. Ongeldige rijen leveren een fout op in plaats
+van een onjuiste vrijmelding. Geen database-opslag of modelcall: de controle is
+een momentopname van de geplakte exports. Er wordt niets geboekt of geblokkeerd.
+Dit is één uitgewerkt prototype, geen automatisch gebouwde variant voor vrije cases.
