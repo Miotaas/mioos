@@ -13,7 +13,7 @@ MIOOS_PILOT=true npm run build
 npm run pilot:smoke
 ```
  
-The smoke test uses a throwaway database. It checks login, a secure session cookie, private dashboard access, four divisions, real worker heartbeat, watch-queue retention and write refusal. It restarts both processes against the same DB and checks again. Separately, `npm run rehearsal:solutions` runs the fictional Solutions workflow. The live pilot is **not** populated with fake tasks.
+The smoke test uses a throwaway database. It checks login, a secure session cookie, private dashboard access, four divisions, real worker heartbeat, watch-queue retention and write refusal. It restarts both processes against the same DB and checks again. Separately, `npm run rehearsal:solutions` runs the fictional Solutions workflow. The live pilot is **not** populated with fake tasks. From **Start → Solutions-proefronde** the owner can explicitly run the fixed fictitious case once per pilot database. It records five internal steps and one review; subsequent clicks retrieve that result. No live queue task is executed.
  
 ## Install on your private server
  

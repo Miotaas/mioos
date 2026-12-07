@@ -4,6 +4,7 @@ import {useState} from "react";
 import {Activity,AlertTriangle,ArrowUpRight,NotebookText,RefreshCw,Shield} from "lucide-react";
 import {useAppStore} from "@/store/appStore";
 import {useFounderSnapshot} from "@/components/company/useFounderSnapshot";
+import {PilotRehearsal} from "./PilotRehearsal";
 import {TodayView} from "./TodayView";
 import type {FounderSnapshot} from "@/lib/founder-dashboard/types";
 
@@ -123,6 +124,7 @@ export function FounderHome() {
           </li>)}
         </ul>:<p className={`text-xs ${muted}`}>Divisiestatus nog niet beschikbaar.</p>}
       </section>
+      <PilotRehearsal onFinished={()=>void refresh()}/>
       {partial&&<p className={`mt-3 flex items-center gap-1.5 text-[11px] ${muted}`}><AlertTriangle size={13} aria-hidden="true"/> Wachtrijstanden gaan over {queue?.items.length} geladen taken van in totaal {queue?.total}.</p>}
     </div>
   </div>;

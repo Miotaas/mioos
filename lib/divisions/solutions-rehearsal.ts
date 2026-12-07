@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { bookingConflicts, type Booking } from "./booking-prototype";
 import { createDivisionDesk } from "./organization";
 
@@ -21,7 +21,7 @@ const sample: Booking[]=[
   {id:"B4",resource:"aanhanger-2",start:10,end:11,status:"confirmed"},
 ];
 
-export async function runSolutionsRehearsal(db: PrismaClient) {
+export async function runSolutionsRehearsal(db: PrismaClient | Prisma.TransactionClient) {
   const desk=await createDivisionDesk(db,"mio-solutions");
   const [picked]=market.map(c=>({...c,score:c.recurrence*2+c.fit})).sort((a,b)=>b.score-a.score);
   const kickoff=await desk.write("head",{
@@ -56,5 +56,5 @@ export async function runSolutionsRehearsal(db: PrismaClient) {
     outputType:"briefing_note",review:true,
   });
   const approval=await desk.requestFounderReview(headReview.id);
-  return {selected:picked.name,checks,approval:approval.status,founderReviewId:approval.id,headOutputId:headReview.id};
+  return {selected:picked.name,checks,approval:approval.status,founderReviewId:approval.id,headOutputId:headReview.id, steps:[kickoff,discovery,engineering,delivery,headReview].map(({title,content})=>({title,content}))};
 }
