@@ -109,6 +109,21 @@ async function verify(url,env,since) {
   if(smoke){
     assert.equal(view.queue.counts.queued,1);
     assert.ok(view.approvals.items.some(row=>row.title==="Pilot smoke: interne beoordeling"));
+    const resCheck=url+"/api/pilot/reservation-check";
+    assert.equal((await response(resCheck)).status,401);
+    assert.equal((await response(resCheck,{method:"POST",headers})).status,403);
+    const checkHeaders={...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"reservation-check","content-type":"application/json"};
+    const header="reservering,materieel,start,einde,status";
+    const sample={calendarA:header+"\nB104,aanhanger-1,2027-01-15T09:00+01:00,2027-01-15T11:00+01:00,bevestigd",
+      calendarB:header,resource:"aanhanger-1",start:"2027-01-15T10:00+01:00",end:"2027-01-15T12:00+01:00"};
+    const check=sample=>response(resCheck,{method:"POST",headers:checkHeaders,body:JSON.stringify(sample)});
+    assert.equal((await check({...sample,calendarB:"niet leesbaar"})).status,422);
+    const hit=await check(sample);
+    assert.equal(hit.status,200);
+    assert.deepEqual((await hit.json()).result.conflicts.map(i=>i.ref),["B104"]);
+    const clear=await check({...sample,start:sample.end,end:"2027-01-15T13:00+01:00"});
+    assert.equal(clear.status,200);
+    assert.deepEqual((await clear.json()).result.conflicts,[]);
     const rehearsal=url+"/api/pilot/solutions-rehearsal";
     assert.equal((await response(rehearsal,{method:"POST",headers})).status,403);
     assert.equal((await response(rehearsal,{method:"POST",headers:{"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-rehearsal"}})).status,401);
