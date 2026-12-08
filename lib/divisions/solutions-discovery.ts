@@ -11,11 +11,13 @@ export const discoveryFields=[
   ["questions","Welke belangrijke vragen staan nog open?",700],
 ] as const;
 export type Notes=Record<(typeof discoveryFields)[number][0],string>;
-export type Proposal={finishedAt:string;stages:Stage[]};
+export type AcceptancePlan={criterion:string;draftMethod:string};
+export type Proposal={finishedAt:string;stages:Stage[];acceptancePlan?:AcceptancePlan};
+export type AcceptanceReview={criterion:string;method:string;evidence:string;reviewedAt:string};
 export type EngineeringOrder={
   caseId:string;revision:number;approvedAt:string;owner:"Solutions · Engineering";
   status:"waiting_for_engineering";scope:string;problem:string;success:string;
-  design:string;dependencies:string;acceptanceTests:string;
+  design:string;dependencies:string;acceptanceTests:string;acceptanceReview?:AcceptanceReview;
 };
 export type DiscoveryCase={
   id:string;revision:number;notes:Notes;confirmed:boolean;updatedAt:string;proposal:Proposal|null;order?:EngineeringOrder|null;estimate?:CaseEstimate|null;
@@ -40,12 +42,24 @@ export function discoveryStory(notes:Notes):string{
 }
 
 
-export function makeEngineeringOrder(item:DiscoveryCase,scope:unknown,approvedAt:string):EngineeringOrder|null{
+export function buildAcceptancePlan(notes:Notes,stages:readonly Stage[]):AcceptancePlan{
+  const draftMethod=stages.find(stage=>stage.title==="Delivery")?.fields.Acceptatietests;
+  if(!notes.success.trim()||!draftMethod?.trim())throw new Error("Missing acceptance plan");
+  return {criterion:notes.success,draftMethod};
+}
+
+export function reviewAcceptance(item:DiscoveryCase,method:unknown,evidence:unknown,reviewedAt:string):AcceptanceReview|null{
+  const plan=item.proposal?.acceptancePlan;
+  if(!plan||plan.criterion!==item.notes.success||typeof method!=="string"||typeof evidence!=="string"
+    ||method.length>1200||method.trim().length<30||evidence.length>700||evidence.trim().length<15)return null;
+  return {criterion:plan.criterion,method:method.trim(),evidence:evidence.trim(),reviewedAt};
+}
+
+export function makeEngineeringOrder(item:DiscoveryCase,scope:unknown,approvedAt:string,acceptanceReview:AcceptanceReview):EngineeringOrder|null{
   if(!item.confirmed||!readyForReview(item.notes)||!item.proposal||typeof scope!=="string"||scope.length>1000||scope.trim().length<15)return null;
   const engineering=item.proposal.stages.find(stage=>stage.title==="Engineering")?.fields;
-  const delivery=item.proposal.stages.find(stage=>stage.title==="Delivery")?.fields;
-  if(!engineering?.Oplossing||!engineering.Werkwijze||!engineering.Afhankelijkheden||!delivery?.Acceptatietests)return null;
+  if(!engineering?.Oplossing||!engineering.Werkwijze||!engineering.Afhankelijkheden||acceptanceReview.criterion!==item.notes.success)return null;
   return {caseId:item.id,revision:item.revision,approvedAt,owner:"Solutions · Engineering",status:"waiting_for_engineering",scope:scope.trim(),
     problem:item.notes.problem,success:item.notes.success,design:engineering.Oplossing+"\n"+engineering.Werkwijze,
-    dependencies:engineering.Afhankelijkheden,acceptanceTests:delivery.Acceptatietests};
+    dependencies:engineering.Afhankelijkheden,acceptanceTests:acceptanceReview.method,acceptanceReview};
 }

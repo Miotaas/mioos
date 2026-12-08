@@ -1,4 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
+import {reviewAcceptance,type DiscoveryCase} from "@/lib/divisions/solutions-discovery";
 import {planSolutions} from "@/lib/divisions/solutions-workbench";
 
 const story="De fictieve reparatiewinkel ontdekt pas bij afhalen dat onderdelen ontbreken.";
@@ -63,26 +64,34 @@ describe("customer-led pilot API",()=>{
     const verified=(await (await send({action:"save",id:draft.id,revision:draft.revision,notes:settled,confirmed:true})).json()).case;
     expect(verified.confirmed).toBe(true);
     expect((await send({action:"propose",id:draft.id,revision:draft.revision})).status).toBe(409);
-    const release={action:"approve-build",id:verified.id,revision:verified.revision,scope:"Bouw één voorraadcheck met lokale testdata, zonder integraties.",approved:true};
+    const release={action:"approve-build",id:verified.id,revision:verified.revision,scope:"Bouw één voorraadcheck met lokale testdata, zonder integraties.",approved:true,testPlanReviewed:true,
+      testMethod:"Speel de hele proefreeks af. Tel de gemiste reserveringen door ontbrekende onderdelen en vergelijk met het klantdoel.",
+      testEvidence:"Tabel met aanvragen, uitkomsten en reden per gemiste reservering."};
     expect((await send(release)).status).toBe(409);
     const quote={action:"estimate",id:verified.id,revision:verified.revision,priceCents:150000,costCents:100000};
     expect((await send(quote)).status).toBe(409);
     const proposal=await send({action:"propose",id:verified.id,revision:verified.revision});
     expect(proposal.status).toBe(201);
-    expect((await proposal.json()).case.proposal.stages).toHaveLength(4);
+    const proposed=(await proposal.json()).case as DiscoveryCase;
+    expect(proposed.proposal?.stages).toHaveLength(4);
+    expect(proposed.proposal?.acceptancePlan).toEqual({criterion:notes.success,draftMethod:responses[2].Acceptatietests});
+    expect(reviewAcceptance({...proposed,notes:{...proposed.notes,success:"Gewijzigd doel."}},release.testMethod,release.testEvidence,"")).toBeNull();
     expect((await send({...quote,costCents:-1})).status).toBe(422);
     const estimateResponse=await send(quote);
     expect(estimateResponse.status).toBe(200);
     expect((await estimateResponse.json()).case.estimate).toMatchObject({contributionCents:50000,ratePercent:33.3});
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect((await send({...release,approved:false})).status).toBe(400);
+    expect((await send({...release,testPlanReviewed:false})).status).toBe(422);
+    expect((await send({...release,testEvidence:""})).status).toBe(422);
     expect((await send({...release,scope:"kort"})).status).toBe(422);
     const approvals=await Promise.all([send(release),send(release)]);
     expect(approvals.map(item=>item.status).sort()).toEqual([200,201]);
     const [orderA,orderB]=await Promise.all(approvals.map(async item=>(await item.json()).case.order));
     expect(orderA).toEqual(orderB);
     expect(orderA).toMatchObject({caseId:verified.id,revision:verified.revision,owner:"Solutions · Engineering",
-      status:"waiting_for_engineering",success:notes.success,acceptanceTests:responses[2].Acceptatietests});
+      status:"waiting_for_engineering",success:notes.success,acceptanceTests:release.testMethod,
+      acceptanceReview:{criterion:notes.success,method:release.testMethod,evidence:release.testEvidence}});
     expect((await send({...release,scope:"Een tweede, gewijzigde afbakening."})).status).toBe(409);
     expect(fetcher).toHaveBeenCalledTimes(4);
     const {prisma}=await import("@/lib/db");
