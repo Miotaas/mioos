@@ -5,7 +5,8 @@ import {planSolutions} from "@/lib/divisions/solutions-workbench";
 const story="De fictieve reparatiewinkel ontdekt pas bij afhalen dat onderdelen ontbreken.";
 const responses=[
   {"Klantvraag":"Onverwachte ontbrekende onderdelen","Bevestigde signalen":"Ontdekking bij het afhalen","Open vragen":"Wie reserveert onderdelen?"},
-  {"Route A":"Voer een handmatige voorraadtelling in.","Route B":"Automatiseer de onderdelencheck met een export.","Afweging":"Een export kan vaak sneller; controleer eerst of de voorraad klopt.","Oplossing":"Voorraadcheck","Werkwijze":"Controleer onderdelen bij aanmelding","Afhankelijkheden":"Toegang tot artikellijst"},
+  {"Route A":"Voer een handmatige voorraadtelling in.","Route B":"Automatiseer de onderdelencheck met een export.","Afweging":"Een export kan vaak sneller; controleer eerst of de voorraad klopt."},
+  {"Oplossing":"Voorraadcheck","Werkwijze":"Controleer onderdelen bij aanmelding","Afhankelijkheden":"Toegang tot artikellijst"},
   {"Acceptatietests":"Simuleer een ontbrekend onderdeel","Risico’s":"Voorraad kan verouderd zijn"},
   {"Advies":"Start met een fictieve export","Jouw beslissing":"Goedkeuren van een afgebakende proef"},
 ];
@@ -14,9 +15,9 @@ describe("Solutions workbench",()=>{
     let n=0;
     const model=vi.fn(async(_system:string,_prompt:string)=>JSON.stringify(responses[n++]));
     const result=await planSolutions(story,model);
-    expect(result.map(x=>x.title)).toEqual(["Sales & Discovery","Engineering","Delivery","Head of Solutions"]);
-    expect(JSON.parse(model.mock.calls[2][1]).overdrachten[1].fields.Oplossing).toBe("Voorraadcheck");
-    expect(result[3].fields["Jouw beslissing"]).toContain("proef");
+    expect(result.map(x=>x.title)).toEqual(["Sales & Discovery","Oplossingsverkenning","Engineering","Delivery","Head of Solutions"]);
+    expect(JSON.parse(model.mock.calls[3][1]).overdrachten[2].fields.Oplossing).toBe("Voorraadcheck");
+    expect(result[4].fields["Jouw beslissing"]).toContain("proef");
     expect(model.mock.calls[0][0]).toContain("Vaste divisieopdracht (v1)");
     expect(model.mock.calls[1][0]).not.toContain("short- en long-form");
   });
@@ -54,7 +55,7 @@ describe("customer-led pilot API",()=>{
       if(i<responses.length)expect(body.format.required).toEqual(Object.keys(responses[i]));
       expect(body.messages[1].content).toContain("Minder dan één gemiste reservering");
       expect(body.messages[1].content).not.toContain("Interne casecode-A");
-      return i<4?Response.json({message:{content:JSON.stringify(responses[i++])}}):new Response("",{status:503});
+      return i<5?Response.json({message:{content:JSON.stringify(responses[i++])}}):new Response("",{status:503});
     });
     vi.stubGlobal("fetch",fetcher);
     const send=(input:unknown)=>POST(new Request("http://localhost/api/pilot/solutions-workbench",{
@@ -81,15 +82,15 @@ describe("customer-led pilot API",()=>{
     const proposal=await send({action:"propose",id:verified.id,revision:verified.revision});
     expect(proposal.status).toBe(201);
     const proposed=(await proposal.json()).case as DiscoveryCase;
-    expect(proposed.proposal?.stages).toHaveLength(4);
+    expect(proposed.proposal?.stages).toHaveLength(5);
     expect(proposed.proposal?.mandateVersion).toBe(1);
-    expect(proposed.proposal?.acceptancePlan).toEqual({criterion:notes.success,draftMethod:responses[2].Acceptatietests});
+    expect(proposed.proposal?.acceptancePlan).toEqual({criterion:notes.success,draftMethod:responses[3].Acceptatietests});
     expect(reviewAcceptance({...proposed,notes:{...proposed.notes,success:"Gewijzigd doel."}},release.testMethod,release.testEvidence,"")).toBeNull();
     expect((await send({...quote,costCents:-1})).status).toBe(422);
     const estimateResponse=await send(quote);
     expect(estimateResponse.status).toBe(200);
     expect((await estimateResponse.json()).case.estimate).toMatchObject({contributionCents:50000,ratePercent:33.3});
-    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher).toHaveBeenCalledTimes(5);
     expect((await send({...release,approved:false})).status).toBe(400);
     expect((await send({...release,testPlanReviewed:false})).status).toBe(422);
     expect((await send({...release,testEvidence:""})).status).toBe(422);
@@ -102,7 +103,7 @@ describe("customer-led pilot API",()=>{
       status:"waiting_for_engineering",success:notes.success,acceptanceTests:release.testMethod,
       acceptanceReview:{criterion:notes.success,method:release.testMethod,evidence:release.testEvidence}});
     expect((await send({...release,scope:"Een tweede, gewijzigde afbakening."})).status).toBe(409);
-    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher).toHaveBeenCalledTimes(5);
     const {prisma}=await import("@/lib/db");
     expect(await prisma.runtimeQueue.count()).toBe(0);
     expect(await prisma.emailDraft.count()).toBe(0);

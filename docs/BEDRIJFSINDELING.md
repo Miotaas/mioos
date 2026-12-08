@@ -55,8 +55,8 @@ een tekstuele opdracht geeft een werker geen nieuwe toegang.
 Een werkpakket bevat alleen context van zijn eigen divisie en taak. Voor
 Solutions zijn dat het bevestigde probleem, de klantwaarneming, de impact
 en het letterlijke succescriterium. De pilootwerkers krijgen daarnaast de
-vaste Solutions-opdracht. Engineering levert twee oplossingsroutes en een
-afweging voordat andere rollen het testplan en de aanbeveling uitwerken.
+vaste Solutions-opdracht. Een verkenner levert twee oplossingsroutes en een afweging. Engineering
+werkt de gekozen route uit voordat Delivery het testplan opstelt.
 Twee identieke routes of een ontbrekende afweging leveren geen voorstel op.
 De pilot verkent vanuit de aangeleverde gegevens; hij raadpleegt geen
 externe bronnen. De drie andere divisieopdrachten zijn zichtbaar, maar hun
