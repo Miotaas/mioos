@@ -5,11 +5,17 @@ import {discussionBrief,firstCase,readScoutSignal,scoutPrefix,type Scout} from "
 
 import {directoryEnabled,directoryKey,visibleDirectory,type DirectorySnapshot} from "@/lib/divisions/solutions-directory";
 
+import {currentSiteCheck,siteCheckEnabled,siteCheckKey,type SiteCheck,type SiteSnapshot} from "@/lib/divisions/solutions-site-check";
+
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 const pilot=()=>process.env.MIOOS_PILOT==="true";
-const view=(item:Scout)=>({...item,brief:discussionBrief(item.signal)});
+function briefFor(signal:Scout["signal"],check?:SiteCheck){
+  const brief=discussionBrief(signal);
+  return check?.fact?{...brief,questions:[check.fact.question,...brief.questions.slice(1)]}:brief;
+}
+const view=(item:Scout)=>({...item,brief:briefFor(item.signal,item.siteCheck)});
 const cap=30;
 async function directorySnapshot(){
   if(!directoryEnabled())return null;
@@ -32,15 +38,20 @@ async function body(req:Request):Promise<Record<string,unknown>|null>{
     return input&&typeof input==="object"&&!Array.isArray(input)?input:null;
   }catch{return null;}
 }
+async function siteSnapshot(){
+  if(!siteCheckEnabled())return null;
+  const row=await prisma.systemConfig.findUnique({where:{key:siteCheckKey}});
+  return row?JSON.parse(row.value) as SiteSnapshot:null;
+}
 export async function GET(){
   if(!pilot())return json({},404);
   try{
     const rows=await prisma.systemConfig.findMany({where:{key:{startsWith:scoutPrefix}},take:cap,orderBy:{updatedAt:"desc"}});
     const items=rows.map(row=>view(JSON.parse(row.value) as Scout));
-    const directory=await directorySnapshot();
+    const [directory,site]=await Promise.all([directorySnapshot(),siteSnapshot()]);
     const known=new Set(items.map(item=>item.signal.domain));
-    const candidates=visibleDirectory(directory,Date.now()).filter(item=>!known.has(item.signal.domain)).map(item=>({...item,brief:discussionBrief(item.signal)}));
-    return json({items,...(directoryEnabled()?{directory:{status:directory?.status??"pending",lastSuccessAt:directory?.lastSuccessAt??null,candidates}}:{})});
+    const candidates=visibleDirectory(directory,Date.now()).filter(item=>!known.has(item.signal.domain)).map(item=>{const check=currentSiteCheck(directory,site,item);return {...item,siteCheck:check,brief:briefFor(item.signal,check)};});
+    return json({items,...(directoryEnabled()?{directory:{status:directory?.status??"pending",lastSuccessAt:directory?.lastSuccessAt??null,siteChecking:siteCheckEnabled(),candidates}}:{})});
   }catch{return json({error:"Bedrijfsverkenningen zijn tijdelijk niet beschikbaar."},503);}
 }
 
@@ -54,7 +65,9 @@ export async function POST(request:Request){
     if(input.action==="save"||input.action==="from-directory"){
       const fromDirectory=input.action==="from-directory";
       if(fromDirectory&&!directoryEnabled())return json({error:"Deze openbare bron staat uit."},409);
-      const candidate=fromDirectory?visibleDirectory(await directorySnapshot(),Date.now()).find(item=>item.signal.domain===input.domain):undefined;
+      const directory=fromDirectory?await directorySnapshot():null;
+      const candidate=fromDirectory?visibleDirectory(directory,Date.now()).find(item=>item.signal.domain===input.domain):undefined;
+      const siteCheck=candidate?currentSiteCheck(directory,await siteSnapshot(),candidate):undefined;
       if(fromDirectory&&!candidate)return json({error:"Dit bedrijf staat niet meer in de actuele lijst. Vernieuw de pagina."},404);
       const signal=candidate?.signal??readScoutSignal(input);
       if(!signal)return json({error:"Vul een bedrijfsnaam, openbare HTTPS-bron en concrete waarneming in."},422);
@@ -63,7 +76,7 @@ export async function POST(request:Request){
         const row=await tx.systemConfig.findUnique({where:{key}});
         if(row)return {item:JSON.parse(row.value) as Scout,created:false};
         if(await tx.systemConfig.count({where:{key:{startsWith:scoutPrefix}}})>=cap)return null;
-        const item:Scout={id:randomUUID(),signal,...(candidate?{mapUrl:candidate.mapUrl}:{}),createdAt:now,handoff:null};
+        const item:Scout={id:randomUUID(),signal,...(candidate?{mapUrl:candidate.mapUrl}:{}),...(siteCheck?.fact?{siteCheck}:{}),createdAt:now,handoff:null};
         await tx.systemConfig.create({data:{key,value:JSON.stringify(item)}});
         return {item,created:true};
       });

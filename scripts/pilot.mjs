@@ -220,7 +220,7 @@ async function start(env,port,localModel,autoresearch,labs,ted,osm) {
     const transport=Object.fromEntries(["NODE_USE_ENV_PROXY","HTTPS_PROXY","HTTP_PROXY","NO_PROXY","https_proxy","http_proxy","no_proxy","NODE_EXTRA_CA_CERTS","SSL_CERT_FILE"]
       .filter(key=>process.env[key]!==undefined).map(key=>[key,process.env[key]]));
     if(ted) nodes.push(child(["--import","tsx","scripts/pilot-solutions-market.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_TED:"true",...(env.MIOOS_PILOT_TED_QUALIFY?{MIOOS_PILOT_TED_QUALIFY:"true",MIOOS_PILOT_LOCAL_MODEL:localModel}:{})}));
-    if(osm) nodes.push(child(["--import","tsx","scripts/pilot-solutions-directory.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_OSM:"true"}));
+    if(osm) nodes.push(child(["--import","tsx","scripts/pilot-solutions-directory.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_OSM:"true",...(env.MIOOS_PILOT_SITE_CHECK?{MIOOS_PILOT_SITE_CHECK:"true"}:{})}));
   }
   return nodes;
 }
@@ -254,6 +254,7 @@ async function main() {
   }
   const ted=!smoke&&process.env.MIOOS_PILOT_TED==="true",osm=!smoke&&process.env.MIOOS_PILOT_OSM==="true";
   if(osm)env.MIOOS_PILOT_OSM="true";
+  if(osm&&process.env.MIOOS_PILOT_SITE_CHECK==="true")env.MIOOS_PILOT_SITE_CHECK="true";
   if(ted)env.MIOOS_PILOT_TED="true";
   if(ted&&localModel&&process.env.MIOOS_PILOT_TED_QUALIFY==="true")env.MIOOS_PILOT_TED_QUALIFY="true";
   for(let round=1;round<=(smoke?2:1);round++){

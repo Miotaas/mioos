@@ -1,8 +1,10 @@
 import {emptyNotes, type DiscoveryCase} from "./solutions-discovery";
 
+import type {SiteCheck} from "./solutions-site-check";
+
 export const scoutPrefix="pilot:solutions-scout:v1:";
 export type ScoutSignal={company:string;sourceUrl:string;domain:string;observation:string};
-export type Scout={id:string;signal:ScoutSignal;mapUrl?:string;createdAt:string;handoff:null|{caseId:string;recordedAt:string}};
+export type Scout={id:string;signal:ScoutSignal;mapUrl?:string;siteCheck?:SiteCheck;createdAt:string;handoff:null|{caseId:string;recordedAt:string}};
 
 function text(value:unknown,min:number,max:number){
   return typeof value==="string"&&value.length<=max&&value.trim().length>=min?value.trim():null;
