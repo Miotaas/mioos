@@ -23,11 +23,16 @@ export async function researchLocally(item:DiscoveryCase,model:string):Promise<P
 }
 
 export async function tickSolutionsResearch(db:PrismaClient,generate:(item:DiscoveryCase)=>Promise<Proposal>,now=new Date()){
-  const rows=await db.systemConfig.findMany({where:{key:{startsWith:casePrefix}},orderBy:{updatedAt:"asc"},take:50});
-  for(const row of rows){
+  // Scan all case pages; old completed cases must not hide newer queued work.
+  let after:string|undefined;
+  for(;;){
+    const rows=await db.systemConfig.findMany({where:{key:{startsWith:casePrefix,...(after?{gt:after}:{})}},orderBy:{key:"asc"},take:50});
+    if(!rows.length)return false;
+    after=rows[rows.length-1].key;
+    for(const row of rows){
     const item=JSON.parse(row.value) as DiscoveryCase;
     const job=item.researchJob;
-    if(!item.confirmed||!readyForReview(item.notes)||item.proposal||job?.revision!==item.revision)continue;
+    if(row.key!==casePrefix+item.id||!item.confirmed||!readyForReview(item.notes)||item.proposal||job?.revision!==item.revision)continue;
     if(job.status==="running"&&now.getTime()-Date.parse(job.changedAt)>120000){
       await db.systemConfig.updateMany({where:{key:row.key,value:row.value},data:{value:JSON.stringify({...item,
         researchJob:{...job,status:"blocked",changedAt:now.toISOString()}})}});
@@ -42,6 +47,6 @@ export async function tickSolutionsResearch(db:PrismaClient,generate:(item:Disco
     // A changed case cannot receive the old revision's research output.
     await db.systemConfig.updateMany({where:{key:row.key,value:claim},data:{value:JSON.stringify(next)}});
     return true;
+    }
   }
-  return false;
 }

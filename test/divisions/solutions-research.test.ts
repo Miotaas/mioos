@@ -31,3 +31,16 @@ it("queues only confirmed revisions, claims once and rejects stale output",async
   expect((await read()).researchJob?.status).toBe("blocked");
   expect(await tickSolutionsResearch(prisma,generate)).toBe(false);
 });
+
+it("processes queued work beyond a page of old inactive cases",async()=>{
+  const notes={...emptyNotes,label:"Test",source:"Fictief gesprek",problem:"Trage triage",impact:"Meer terugbelverzoeken",evidence:"Zes van twintig te laat",success:"19 van de 20 op tijd"};
+  const time=new Date().toISOString();
+  const inactive=Array.from({length:51},(_,i)=>({id:"a-"+String(i).padStart(3,"0"),revision:1,notes,confirmed:false,updatedAt:time,proposal:null}));
+  const queued={id:"z-queued",revision:1,notes,confirmed:true,updatedAt:time,proposal:null,researchJob:{revision:1,status:"queued",changedAt:time}};
+  await prisma.systemConfig.createMany({data:[...inactive,queued].map(item=>({key:casePrefix+item.id,value:JSON.stringify(item)}))});
+  const generate=vi.fn(async()=>({finishedAt:time,stages:[]}));
+  expect(await tickSolutionsResearch(prisma,generate)).toBe(true);
+  expect(generate).toHaveBeenCalledTimes(1);
+  expect(generate.mock.calls).toHaveLength(1);
+  expect(JSON.parse((await prisma.systemConfig.findUniqueOrThrow({where:{key:casePrefix+queued.id}})).value).proposal).not.toBeNull();
+});
