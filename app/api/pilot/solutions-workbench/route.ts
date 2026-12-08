@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {prisma} from "@/lib/db";
-import {planSolutions,solutionsMandate} from "@/lib/divisions/solutions-workbench";
-import {type DiscoveryCase,buildAcceptancePlan,discoveryStory,getNotes,idPattern,makeEngineeringOrder,readyForReview,reviewAcceptance} from "@/lib/divisions/solutions-discovery";
+import {autoResearchEnabled,casePrefix as prefix,getLocalModel as model,researchLocally} from "@/lib/divisions/solutions-research";
+import {type DiscoveryCase,getNotes,idPattern,makeEngineeringOrder,readyForReview,reviewAcceptance} from "@/lib/divisions/solutions-discovery";
 
 import {buildLeadTimePrototype,readLeadTimeSpec} from "@/lib/divisions/solutions-prototype";
 import {recordDelivery} from "@/lib/divisions/solutions-delivery";
@@ -9,10 +9,8 @@ import {estimateCase} from "@/lib/divisions/solutions-economics";
 
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
-const prefix="pilot:solutions-case:v1:";
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 const pilot=()=>process.env.MIOOS_PILOT==="true";
-const model=()=>process.env.MIOOS_PILOT_LOCAL_MODEL?.match(/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,80}$/)?.[0];
 let running=false;
 const validRevision=(value:unknown)=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=1;
 
@@ -20,7 +18,7 @@ export async function GET(){
   if(!pilot()) return json({error:"Niet beschikbaar."},404);
   try{
     const rows=await prisma.systemConfig.findMany({where:{key:{startsWith:prefix}},orderBy:{updatedAt:"desc"},take:50});
-    return json({enabled:!!model(),cases:rows.map(row=>JSON.parse(row.value) as DiscoveryCase)});
+    return json({enabled:!!model(),autoResearch:autoResearchEnabled(),cases:rows.map(row=>JSON.parse(row.value) as DiscoveryCase)});
   }catch{return json({error:"De klantcases konden niet worden geladen."},503);}
 }
 
@@ -63,7 +61,9 @@ export async function POST(request:Request){
       if(!notes||typeof input.confirmed!=="boolean")return json({error:"Geef de case een naam en controleer de velden."},400);
       if(input.confirmed&&!readyForReview(notes))return json({error:"Leg eerst bron, voorbeeld, gevolgen en succescriterium vast. Los de blokkerende vragen op."},422);
       if(saved&&saved.confirmed===input.confirmed&&JSON.stringify(saved.notes)===JSON.stringify(notes))return json({case:saved});
-      const next:DiscoveryCase={id:caseId,revision:(saved?.revision??0)+1,notes,confirmed:input.confirmed,updatedAt:new Date().toISOString(),proposal:null,order:null,estimate:null};
+      const revision=(saved?.revision??0)+1, now=new Date().toISOString();
+      const researchJob=input.confirmed&&autoResearchEnabled()?{revision,status:"queued" as const,changedAt:now}:null;
+      const next:DiscoveryCase={id:caseId,revision,notes,confirmed:input.confirmed,updatedAt:now,proposal:null,order:null,estimate:null,researchJob};
       const value=JSON.stringify(next);
       if(row){
         if(!(await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value}})).count)
@@ -142,23 +142,17 @@ export async function POST(request:Request){
     if(saved.proposal?.acceptancePlan||saved.order)return json({case:saved});
     const localModel=model();
     if(!localModel)return json({error:"Er is geen lokaal AI-model ingesteld."},503);
+    if(autoResearchEnabled()){
+      if(saved.researchJob?.status==="running"||saved.researchJob?.status==="queued")return json({case:saved},202);
+      const next:DiscoveryCase={...saved,researchJob:{revision:saved.revision,status:"queued",changedAt:new Date().toISOString()}};
+      if(!(await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(next)}})).count)
+        return json({error:"De case is intussen gewijzigd."},409);
+      return json({case:next},202);
+    }
     if(running)return json({error:"Er loopt al een voorstelronde."},409);
     running=true;
     try{
-      const deadline=AbortSignal.timeout(90000);
-      const stages=await planSolutions(discoveryStory(saved.notes),async(system,prompt,format)=>{
-        const response=await fetch("http://127.0.0.1:11434/api/chat",{
-          method:"POST",redirect:"error",cache:"no-store",signal:deadline,
-          headers:{"content-type":"application/json"},
-          body:JSON.stringify({model:localModel,stream:false,format,options:{num_predict:850,temperature:0.1},
-            messages:[{role:"system",content:system},{role:"user",content:prompt}]}),
-        });
-        if(!response.ok)throw new Error("Local model unavailable");
-        const data=await response.json();
-        if(typeof data.message?.content!=="string"||data.message.content.length>10000)throw new Error("Invalid local response");
-        return data.message.content;
-      });
-      const next={...saved,proposal:{finishedAt:new Date().toISOString(),stages,mandateVersion:solutionsMandate.version,acceptancePlan:buildAcceptancePlan(saved.notes,stages)}};
+      const next={...saved,proposal:await researchLocally(saved,localModel),researchJob:null};
       const updated=await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(next)}});
       if(!updated.count)return json({error:"De case is intussen gewijzigd. Bevestig de nieuwe versie."},409);
       return json({case:next},201);

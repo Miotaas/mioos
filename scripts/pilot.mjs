@@ -151,8 +151,9 @@ async function verify(url,env,since) {
     console.log("Offline rehearsal: five steps, one review, idempotent and readable after restart.");
   }
 }
-async function start(env,port,localModel) {
-  const nodes=[child(["--import","tsx","runtime/runtime-worker.ts"],env),child(["node_modules/next/dist/bin/next","start","--hostname",socketHost,"--port",String(port)],localModel?{...env,MIOOS_PILOT_LOCAL_MODEL:localModel}:env)];
+async function start(env,port,localModel,autoresearch) {
+  const nodes=[child(["--import","tsx","runtime/runtime-worker.ts"],env),child(["node_modules/next/dist/bin/next","start","--hostname",socketHost,"--port",String(port)],localModel?{...env,MIOOS_PILOT_LOCAL_MODEL:localModel,MIOOS_PILOT_AUTORESEARCH:String(autoresearch)}:env)];
+  if(autoresearch)nodes.push(child(["--import","tsx","scripts/pilot-solutions-worker.ts"],{PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_LOCAL_MODEL:localModel,MIOOS_PILOT_AUTORESEARCH:"true"}));
   return nodes;
 }
 async function main() {
@@ -185,7 +186,7 @@ async function main() {
   }
   for(let round=1;round<=(smoke?2:1);round++){
     const since=Date.now();
-    const nodes=await start(env,port,smoke?undefined:localModel);
+    const nodes=await start(env,port,smoke?undefined:localModel,!smoke&&process.env.MIOOS_PILOT_AUTORESEARCH==="true"&&!!localModel);
     try {
       const premature=Promise.race(nodes.map(n=>n.done)).then(({code,signal})=>{
         if(!stopping)throw new Error(`Pilot process exited before expected shutdown (${signal??code}).`);

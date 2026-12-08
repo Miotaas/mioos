@@ -114,3 +114,14 @@ en toont het resultaat en een direct bruikbaar invoerformulier. Dit is één
 goedgekeurd type oplossing; geen uitvoering van vrije modelcode of van
 arbitraire opdrachten, geen kalenderberekening, geen klantbewijs en geen
 productiehandeling.
+
+### Automatisch intern onderzoek
+
+Met `MIOOS_PILOT_AUTORESEARCH=true` en een ingesteld, lokaal model gaat een
+nieuw bevestigde caseversie direct in de lokale Solutions-wachtrij. De
+afzonderlijke werker verwerkt één case tegelijk, alleen uit de pilotdatabase.
+Een latere revisie kan geen oud voorstel krijgen. Bij een mislukte modelrun
+staat de case op geblokkeerd in plaats van eindeloos te worden herhaald.
+Een ouder dan twee minuten afgebroken uitvoering wordt eveneens geblokkeerd.
+Start toont wachtrij, onderzoek en blokkade. Deze opt-in zet geen live runner,
+contacten, betalingsfuncties of andere divisies aan.

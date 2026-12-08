@@ -14,7 +14,7 @@ const primary=button+" border-transparent bg-accent-cyan text-white";
 
 export function SolutionsWorkbench(){
   const [open,setOpen]=useState(false);
-  const [pilot,setPilot]=useState(false),[enabled,setEnabled]=useState(false);
+  const [pilot,setPilot]=useState(false),[enabled,setEnabled]=useState(false),[autoResearch,setAutoResearch]=useState(false);
   const [cases,setCases]=useState<DiscoveryCase[]>([]),[selected,setSelected]=useState<DiscoveryCase|null>(null);
   const [notes,setNotes]=useState<Notes>(emptyNotes),[confirmed,setConfirmed]=useState(false),[dirty,setDirty]=useState(false);
   const [testMethod,setTestMethod]=useState(""),[testEvidence,setTestEvidence]=useState("");
@@ -22,12 +22,24 @@ export function SolutionsWorkbench(){
   const [busy,setBusy]=useState<"save"|"propose"|"approve-build"|null>(null),[error,setError]=useState(""),[status,setStatus]=useState("");
   useEffect(()=>{
     const controller=new AbortController();
-    fetch(url,{cache:"no-store",signal:controller.signal}).then(async res=>{
-      if(!res.ok)return;
-      const data=await res.json();
-      if(!controller.signal.aborted){setPilot(true);setEnabled(data.enabled);setCases(data.cases);}
-    }).catch(()=>{});
-    return ()=>controller.abort();
+    let timer:ReturnType<typeof setTimeout>;
+    async function refresh(){
+      try{
+        const res=await fetch(url,{cache:"no-store",signal:controller.signal});
+        if(!res.ok||controller.signal.aborted)return;
+        const data=await res.json() as {enabled:boolean;autoResearch:boolean;cases:DiscoveryCase[]};
+        if(controller.signal.aborted)return;
+        setPilot(true);setEnabled(data.enabled);setAutoResearch(data.autoResearch);setCases(data.cases);
+        setSelected(previous=>{
+          const item=data.cases.find(c=>c.id===previous?.id&&c.revision===previous.revision);
+          return previous&&item&&(previous.researchJob?.status!==item.researchJob?.status||previous.proposal!==null&&item.proposal===null||!previous.proposal&&item.proposal)
+            ?item:previous;
+        });
+        if(data.autoResearch)timer=setTimeout(()=>void refresh(),3500);
+      }catch{if(!controller.signal.aborted)timer=setTimeout(()=>void refresh(),5000);}
+    }
+    void refresh();
+    return ()=>{controller.abort();clearTimeout(timer);};
   },[]);
   function select(item:DiscoveryCase|null){
     setSelected(item);setNotes(item?.notes??emptyNotes);setConfirmed(item?.confirmed??false);
@@ -48,7 +60,7 @@ export function SolutionsWorkbench(){
       const item=payload.case as DiscoveryCase;
       setCases(previous=>[item,...previous.filter(other=>other.id!==item.id)]);
       select(item);
-      setStatus(action==="approve-build"?"Bouwopdracht klaargezet voor Engineering.":action==="propose"?"Voorstel toegevoegd aan deze case.":item.confirmed?"Klantvraag bevestigd.":"Gespreksnotities opgeslagen.");
+      setStatus(action==="approve-build"?"Bouwopdracht klaargezet voor Engineering.":action==="propose"?(item.proposal?"Voorstel toegevoegd aan deze case.":"Onderzoek klaargezet."):item.confirmed?(item.researchJob?"Klantvraag bevestigd. Het onderzoek start vanzelf.":"Klantvraag bevestigd."):"Gespreksnotities opgeslagen.");
     }catch{setError("Deze stap is niet afgerond. Probeer het opnieuw.");}
     finally{setBusy(null);}
   }
@@ -74,7 +86,7 @@ export function SolutionsWorkbench(){
             aria-controls="solutions-case-detail" disabled={dirty||busy!==null} className={button+" w-full py-2 text-left"}>
             <span className="flex flex-wrap justify-between gap-x-3"><span>{item.notes.label}</span>
             <span className={state==="review"?"text-accent-amber":"text-text-secondary"}>{phase.label}</span></span>
-            <span className="block text-xs font-normal text-text-secondary">{phase.owner} · {state==="design"&&!enabled?"Lokaal AI-model ontbreekt.":phase.next}</span>
+            <span className="block text-xs font-normal text-text-secondary">{phase.owner} · {item.researchJob?.status==="blocked"?"Onderzoek geblokkeerd. Bekijk de case.":item.researchJob?.status==="queued"?"Onderzoek wacht op de lokale werker.":item.researchJob?.status==="running"?"Lokaal onderzoek loopt.":state==="design"&&!enabled?"Lokaal AI-model ontbreekt.":phase.next}</span>
           </button></li>;
         })}
       </ul>
@@ -87,7 +99,8 @@ export function SolutionsWorkbench(){
       <button type="button" className={button} disabled={dirty||busy!==null} onClick={closeCase}>Sluit case</button>
     </div>
     {selected?.confirmed&&!proposal?.acceptancePlan&&!selected.order&&<div className="mt-3">
-      {enabled?<button type="button" disabled={dirty||busy!==null} className={primary} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":proposal?"Werk acceptatietestplan bij":"Maak intern voorstel"}</button>
+      {autoResearch&&selected.researchJob?.status&&selected.researchJob.status!=="blocked"?
+        <p role="status" className="text-sm text-text-secondary">{selected.researchJob.status==="running"?"Onderzoek loopt automatisch.":"Onderzoek staat in de wachtrij."}</p>:enabled?<button type="button" disabled={dirty||busy!==null} className={primary} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":proposal?"Werk acceptatietestplan bij":selected.researchJob?.status==="blocked"?"Probeer onderzoek opnieuw":autoResearch?"Zet onderzoek klaar":"Maak intern voorstel"}</button>
       :<p className="text-sm text-text-secondary">Voor dit voorstel is een lokaal AI-model nodig.</p>}
     </div>}
     <details key={selected?.id??"new"} open={!selected?.confirmed||dirty?true:undefined} className="mt-3 rounded-md border border-studio-line p-3">
