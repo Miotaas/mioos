@@ -113,11 +113,11 @@ export async function POST(request:Request){
     running=true;
     try{
       const deadline=AbortSignal.timeout(90000);
-      const stages=await planSolutions(discoveryStory(saved.notes),async(system,prompt)=>{
+      const stages=await planSolutions(discoveryStory(saved.notes),async(system,prompt,format)=>{
         const response=await fetch("http://127.0.0.1:11434/api/chat",{
           method:"POST",redirect:"error",cache:"no-store",signal:deadline,
           headers:{"content-type":"application/json"},
-          body:JSON.stringify({model:localModel,stream:false,format:"json",options:{num_predict:850},
+          body:JSON.stringify({model:localModel,stream:false,format,options:{num_predict:850,temperature:0.1},
             messages:[{role:"system",content:system},{role:"user",content:prompt}]}),
         });
         if(!response.ok)throw new Error("Local model unavailable");
