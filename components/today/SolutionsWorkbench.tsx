@@ -82,7 +82,7 @@ export function SolutionsWorkbench(){
       <ul className="mt-2 max-h-72 space-y-1.5 overflow-auto">
         {queue.map(item=>{
           const state=caseStage(item),phase=departments[state];
-          return <li key={item.id}><button type="button" onClick={()=>openCase(item)} aria-expanded={open&&selected?.id===item.id}
+          return <li key={item.id}><button id={"solutions-case-"+item.id} type="button" onClick={()=>openCase(item)} aria-expanded={open&&selected?.id===item.id}
             aria-controls="solutions-case-detail" disabled={dirty||busy!==null} className={button+" w-full py-2 text-left"}>
             <span className="flex flex-wrap justify-between gap-x-3"><span>{item.notes.label}</span>
             <span className={state==="review"?"text-accent-amber":"text-text-secondary"}>{phase.label}</span></span>

@@ -97,6 +97,9 @@ async function verify(url,env,since) {
   const view=await result.json();
   assert.equal(view.stopState,"paused");
   assert.equal((await response(url+"/api/pilot/solutions-workbench")).status,401);
+  const opportunities=url+"/api/pilot/opportunities";
+  assert.equal((await response(opportunities)).status,401);
+  assert.equal((await response(opportunities,{headers})).status,200);
   const readiness=url+"/api/pilot/readiness";
   assert.equal((await response(readiness)).status,401);
   const local=(await (await response(readiness,{headers})).json()).divisions;
@@ -121,6 +124,10 @@ async function verify(url,env,since) {
       const draft=await change({action:"save",notes,confirmed:false});
       assert.equal(draft.status,201);
       const stored=(await draft.json()).case;
+      const dossier=await (await response(opportunities,{headers})).json();
+      assert.equal(dossier.decisions,0);
+      assert.equal(dossier.items.find(item=>item.reference===stored.id).source.observation,notes.evidence);
+      assert.equal(dossier.items.find(item=>item.reference===stored.id).receivedPaymentCents,null);
       assert.equal((await change({action:"propose",id:stored.id,revision:stored.revision})).status,409);
       const verified=await change({action:"save",id:stored.id,revision:stored.revision,notes,confirmed:true});
       const item=(await verified.json()).case;

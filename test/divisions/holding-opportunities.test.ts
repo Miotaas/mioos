@@ -1,0 +1,41 @@
+import {expect,it,vi} from "vitest";
+import {prisma} from "@/lib/db";
+import {emptyNotes,type DiscoveryCase} from "@/lib/divisions/solutions-discovery";
+import {founderOrder,labOpportunity,solutionsOpportunity} from "@/lib/divisions/holding-opportunities";
+import {labPrefix,type LabJob} from "@/lib/divisions/division-lab";
+import {casePrefix} from "@/lib/divisions/solutions-research";
+
+const updatedAt="2026-12-08T07:00:00Z";
+const notes={...emptyNotes,label:"Testcase",source:"Proefgesprek",evidence:"Waarneming die in de case is vastgelegd.",success:"Doel vastgelegd"};
+const confirmed:DiscoveryCase={id:"test-case",revision:1,updatedAt,notes,confirmed:true,proposal:null};
+const ready:DiscoveryCase={...confirmed,proposal:{finishedAt:updatedAt,stages:[{title:"Engineering",fields:{Oplossing:"Ontwerp, geen bouwbewijs"}}],
+  acceptancePlan:{criterion:notes.success,draftMethod:"Testmethode"}},estimate:{priceCents:150_000,costCents:100_000,contributionCents:50000,ratePercent:33.3,updatedAt}};
+const media:LabJob={id:"media-test",division:"mio-media",source:"Publiekssignaal",signal:"Een signaal voor onderzoek.",status:"ready",changedAt:updatedAt,mandateVersion:1,result:{Contentproef:"Een concept."}};
+
+it("separates evidence, proposal and unconfirmed price, and prioritizes actual founder decisions",()=>{
+  const plan=solutionsOpportunity(ready);
+  expect(plan.needsFounder).toBe(true);
+  expect(plan.source.observation).toBe(notes.evidence);
+  expect(plan.proposedApproach).toBe("Ontwerp, geen bouwbewijs");
+  expect(plan.indicativePriceCents).toBe(150_000);
+  expect(plan.receivedPaymentCents).toBeNull();
+  const changed=solutionsOpportunity({...ready,revision:2,notes:{...notes,success:"Ander doel"}});
+  expect(changed.needsFounder).toBe(false);
+  expect(changed.key).not.toBe(plan.key);
+  const items=founderOrder([labOpportunity(media),labOpportunity({...media,status:"blocked"}),plan]);
+  expect(items.map(i=>i.phase)).toEqual(["founder_decision","blocked","plan_ready"]);
+});
+it("reads only valid dossier references from the private pilot",async()=>{
+  vi.stubEnv("MIOOS_PILOT","true");
+  await prisma.systemConfig.createMany({data:[
+    {key:casePrefix+ready.id,value:JSON.stringify(ready)},
+    {key:labPrefix(media.division)+media.id,value:JSON.stringify(media)},
+    {key:labPrefix("mio-capital")+media.id,value:JSON.stringify(media)},
+  ]});
+  const {GET}=await import("@/app/api/pilot/opportunities/route");
+  const response=await GET();
+  expect(response.status).toBe(200);
+  const data=await response.json();
+  expect(data.decisions).toBe(1);
+  expect(data.items.map((item:{division:string})=>item.division)).toEqual(["mio-solutions","mio-media"]);
+});

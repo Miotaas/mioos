@@ -61,3 +61,14 @@ Twee identieke routes of een ontbrekende afweging leveren geen voorstel op.
 De pilot verkent vanuit de aangeleverde gegevens; hij raadpleegt geen
 externe bronnen. De drie andere divisieopdrachten zijn zichtbaar, maar hun
 werkers zijn nog niet op deze contextlaag aangesloten.
+
+## Kansendossier over de holding
+
+De pilot toont een kansendossier vanuit een opgeslagen klantcaseversie of
+een divisiesignaal, zonder een tweede kopie van het werk te beheren. Bron
+en waarneming blijven gescheiden van voorgestelde aanpak en gemeld
+testresultaat. Het huidige bewijs bepaalt wie aan zet is. Alleen een
+bevestigde Solutions-case met een geldig voorstel zonder goedgekeurde
+bouwopdracht telt als besluit voor de oprichter. Een concept uit een
+andere divisie is niet vanzelf een opdracht om te publiceren, te kopen of
+te handelen. Prijsraming is nooit ontvangen betaling of geboekte omzet.
