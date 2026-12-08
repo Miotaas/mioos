@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, ClipboardList, Layers3, RefreshCw, Search, Shield } from "lucide-react";
 import { useAppStore } from "@/store/appStore";
 import type { FounderQueueState } from "@/lib/founder-dashboard/types";
+import { getMandate } from "@/lib/divisions/mandates";
 import { useFounderSnapshot } from "./useFounderSnapshot";
 
 const STATE_ORDER = ["queued", "running", "blocked", "completed"] as const;
@@ -145,14 +146,25 @@ export function FounderOperations() {
             </h2>
             <p className="mt-1 text-sm text-text-secondary">Kies een divisie om alleen haar wachtrij te bekijken.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {divisions.map((item) => (
-                <button key={item.slug} type="button" aria-pressed={division === item.slug} onClick={() => selectDivision(item.slug)}
-                  className={`min-w-0 rounded-lg border px-3 py-3 text-left hover:bg-studio-tone/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${division === item.slug ? "border-accent-cyan/40 bg-accent-cyan/[0.06]" : "border-studio-line bg-surface"}`}>
+              {divisions.map((item) => {
+                const mandate=getMandate(item.slug);
+                return <div key={item.slug} className="min-w-0 space-y-2">
+                <button type="button" aria-pressed={division === item.slug} onClick={() => selectDivision(item.slug)}
+                  className={`w-full min-w-0 rounded-lg border px-3 py-3 text-left hover:bg-studio-tone/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${division === item.slug ? "border-accent-cyan/40 bg-accent-cyan/[0.06]" : "border-studio-line bg-surface"}`}>
                   <p className="break-words text-sm font-semibold text-text-primary">{item.name}</p>
                   <p className="mt-1 text-xs text-text-secondary">{DIVISION_STATUS[item.status]}</p>
                   <p className="mt-3 text-xs leading-relaxed text-text-secondary">{item.counts.running} loopt · {item.counts.queued} wacht · {item.counts.blocked} vast</p>
                 </button>
-              ))}
+                {mandate&&<details className="rounded border border-studio-line px-2 py-1.5 text-xs text-text-secondary">
+                  <summary className="cursor-pointer">Divisieopdracht</summary>
+                  <dl className="mt-2 space-y-2">
+                    {([["Doel",mandate.mission],["Startsignaal",mandate.trigger],["Zelfstandig werk",mandate.independentWork],
+                      ["Oplevering",mandate.output],["Succes meten",mandate.measures],["Grenzen",mandate.boundary]] as const).map(([label,value])=>
+                      <div key={label}><dt className="font-semibold">{label}</dt><dd>{value}</dd></div>)}
+                  </dl>
+                </details>}
+                </div>;
+              })}
             </div>
           </section>
 

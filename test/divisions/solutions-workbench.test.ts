@@ -5,7 +5,7 @@ import {planSolutions} from "@/lib/divisions/solutions-workbench";
 const story="De fictieve reparatiewinkel ontdekt pas bij afhalen dat onderdelen ontbreken.";
 const responses=[
   {"Klantvraag":"Onverwachte ontbrekende onderdelen","Bevestigde signalen":"Ontdekking bij het afhalen","Open vragen":"Wie reserveert onderdelen?"},
-  {"Oplossing":"Voorraadcheck","Werkwijze":"Controleer onderdelen bij aanmelding","Afhankelijkheden":"Toegang tot artikellijst"},
+  {"Route A":"Voer een handmatige voorraadtelling in.","Route B":"Automatiseer de onderdelencheck met een export.","Afweging":"Een export kan vaak sneller; controleer eerst of de voorraad klopt.","Oplossing":"Voorraadcheck","Werkwijze":"Controleer onderdelen bij aanmelding","Afhankelijkheden":"Toegang tot artikellijst"},
   {"Acceptatietests":"Simuleer een ontbrekend onderdeel","Risico’s":"Voorraad kan verouderd zijn"},
   {"Advies":"Start met een fictieve export","Jouw beslissing":"Goedkeuren van een afgebakende proef"},
 ];
@@ -17,11 +17,19 @@ describe("Solutions workbench",()=>{
     expect(result.map(x=>x.title)).toEqual(["Sales & Discovery","Engineering","Delivery","Head of Solutions"]);
     expect(JSON.parse(model.mock.calls[2][1]).overdrachten[1].fields.Oplossing).toBe("Voorraadcheck");
     expect(result[3].fields["Jouw beslissing"]).toContain("proef");
+    expect(model.mock.calls[0][0]).toContain("Vaste divisieopdracht (v1)");
+    expect(model.mock.calls[1][0]).not.toContain("short- en long-form");
   });
   it("does not run subsequent stages when a handoff is broken",async()=>{
     const model=vi.fn(async()=>JSON.stringify({...responses[0],unexpected:"bad"}));
     await expect(planSolutions(story,model)).rejects.toThrow("Invalid model handoff");
     expect(model).toHaveBeenCalledTimes(1);
+  });
+  it("does not accept an Engineering handoff with two identical routes",async()=>{
+    const model=vi.fn().mockResolvedValueOnce(JSON.stringify(responses[0]))
+      .mockResolvedValueOnce(JSON.stringify({...responses[1],"Route B":"VOER EEN HANDMATIGE VOORRAADTELLING IN."}));
+    await expect(planSolutions(story,model)).rejects.toThrow("Two distinct solution routes");
+    expect(model).toHaveBeenCalledTimes(2);
   });
   it("does not invoke a model for malformed stories",async()=>{
     const model=vi.fn();
@@ -74,6 +82,7 @@ describe("customer-led pilot API",()=>{
     expect(proposal.status).toBe(201);
     const proposed=(await proposal.json()).case as DiscoveryCase;
     expect(proposed.proposal?.stages).toHaveLength(4);
+    expect(proposed.proposal?.mandateVersion).toBe(1);
     expect(proposed.proposal?.acceptancePlan).toEqual({criterion:notes.success,draftMethod:responses[2].Acceptatietests});
     expect(reviewAcceptance({...proposed,notes:{...proposed.notes,success:"Gewijzigd doel."}},release.testMethod,release.testEvidence,"")).toBeNull();
     expect((await send({...quote,costCents:-1})).status).toBe(422);
