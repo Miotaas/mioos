@@ -3,6 +3,7 @@ import {prisma} from "@/lib/db";
 import {planSolutions} from "@/lib/divisions/solutions-workbench";
 import {type DiscoveryCase,buildAcceptancePlan,discoveryStory,getNotes,idPattern,makeEngineeringOrder,readyForReview,reviewAcceptance} from "@/lib/divisions/solutions-discovery";
 
+import {buildLeadTimePrototype,readLeadTimeSpec} from "@/lib/divisions/solutions-prototype";
 import {recordDelivery} from "@/lib/divisions/solutions-delivery";
 import {estimateCase} from "@/lib/divisions/solutions-economics";
 
@@ -45,7 +46,7 @@ export async function POST(request:Request){
     if(!input||typeof input!=="object"||Array.isArray(input))throw new Error();
   }catch{return json({error:"Ongeldige klantcase."},400);}
   const {action,id,revision}=input;
-  if(action!=="save"&&action!=="propose"&&action!=="approve-build"&&action!=="estimate"&&action!=="submit-build"&&action!=="record-test")return json({error:"Ongeldige stap."},400);
+  if(action!=="save"&&action!=="propose"&&action!=="approve-build"&&action!=="estimate"&&action!=="submit-build"&&action!=="record-test"&&action!=="run-sandbox-prototype")return json({error:"Ongeldige stap."},400);
   if(id!==undefined&&(typeof id!=="string"||!idPattern.test(id)||!validRevision(revision)))
     return json({error:"Ongeldige caseversie."},400);
   if(id===undefined&&(action!=="save"||revision!==undefined))return json({error:"Sla eerst de klantcase op."},400);
@@ -79,7 +80,26 @@ export async function POST(request:Request){
     }
 
     if(!row||!saved?.confirmed||!readyForReview(saved.notes))return json({error:"Bevestig eerst de klantvraag en het succescriterium."},409);
+    if(action==="run-sandbox-prototype"){
+      if(saved.order?.acceptanceReview?.criterion!==saved.notes.success||saved.deliveryAttempts?.length)
+        return json({error:"Deze proef vraagt een goedgekeurde opdracht, zonder bestaande Delivery-pogingen."},409);
+      const spec=readLeadTimeSpec(input.spec);
+      if(!spec||input.matchesCustomerGoal!==true)
+        return json({error:"Vul de meetgrens en steekproef in en vergelijk ze met het bevestigde klantdoel."},422);
+      if(saved.sandboxPrototype){
+        if(JSON.stringify(saved.sandboxPrototype.spec)===JSON.stringify(spec))return json({case:saved});
+        return json({error:"Deze caseversie heeft al een opgebouwde en geteste proef."},409);
+      }
+      // Only a reviewed, allowlisted recipe runs. Never execute model output or user-provided code.
+      const sandboxPrototype=buildLeadTimePrototype(spec,saved.notes.success,"sandbox-"+randomUUID(),new Date().toISOString());
+      const next={...saved,sandboxPrototype};
+      if(!(await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(next)}})).count)
+        return json({error:"De case is intussen gewijzigd. Vernieuw de pagina."},409);
+      return json({case:next},201);
+    }
     if(action==="submit-build"||action==="record-test"){
+      if(saved.sandboxPrototype&&input.artifactRef===saved.sandboxPrototype.reference)
+        return json({error:"Dit is intern testbewijs op fictieve data, geen Delivery-testversie."},409);
       const result=recordDelivery(saved,input,new Date().toISOString(),randomUUID());
       if("error" in result)return json({error:result.error},result.status);
       if(result.status===201&&!(await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(result.case)}})).count)

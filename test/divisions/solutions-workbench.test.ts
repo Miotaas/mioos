@@ -98,6 +98,15 @@ describe("customer-led pilot API",()=>{
     expect(await prisma.runtimeQueue.count()).toBe(0);
     expect(await prisma.emailDraft.count()).toBe(0);
     const delivery={id:verified.id,revision:verified.revision};
+    const sandbox={...delivery,action:"run-sandbox-prototype",spec:{maxMinutes:480,sampleSize:20,minOnTime:19},matchesCustomerGoal:true};
+    expect((await send({...sandbox,matchesCustomerGoal:false})).status).toBe(422);
+    const built=await send(sandbox);
+    expect(built.status).toBe(201);
+    const builtCase=(await built.json()).case;
+    expect(builtCase.sandboxPrototype).toMatchObject({criterion:notes.success,evidence:{passed:true,expectedPassCount:19,expectedFailCount:18}});
+    expect(builtCase.deliveryAttempts).toBeUndefined();
+    expect((await send(sandbox)).status).toBe(200);
+    expect((await send({...delivery,action:"submit-build",artifactRef:builtCase.sandboxPrototype.reference})).status).toBe(409);
     const result={...delivery,action:"record-test",outcome:"pass",testPerformed:true,
       observation:"Gemeten in de complete set met de voorgeschreven invoer.",evidenceRef:"testrapport-01"};
     expect((await send({...result,attemptId:"does-not-exist"})).status).toBe(409);
@@ -121,6 +130,7 @@ describe("customer-led pilot API",()=>{
     expect(edited.order).toBeNull();
     expect(edited.estimate).toBeNull();
     expect(edited.deliveryAttempts).toBeUndefined();
+    expect(edited.sandboxPrototype).toBeUndefined();
     expect((await send(quote)).status).toBe(409);
     expect((await send(release)).status).toBe(409);
     expect((await send({action:"propose",id:edited.id,revision:edited.revision})).status).toBe(409);

@@ -106,3 +106,11 @@ betekent terug naar Engineering; een nieuwe poging houdt het oude resultaat
 zichtbaar binnen dezelfde klantcaseversie. Een melding dat de test slaagt
 is geen geverifieerd testbewijs, klantakkoord of uitrol. De pilot voert geen
 code uit en opent of downloadt geen referenties.
+
+De bouwproef voor een doorlooptijddoel maakt een casegebonden hulpmiddel uit
+de goedgekeurde, gestructureerde meetgrens. Het voert een echte berekening
+uit op fictieve proefreeksen voor de grens, net eronder en ongeldige invoer,
+en toont het resultaat en een direct bruikbaar invoerformulier. Dit is één
+goedgekeurd type oplossing; geen uitvoering van vrije modelcode of van
+arbitraire opdrachten, geen kalenderberekening, geen klantbewijs en geen
+productiehandeling.
