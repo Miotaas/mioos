@@ -179,7 +179,7 @@ async function start(env,port,localModel,autoresearch,labs,ted) {
     // Respect the operator's network and CA settings, without forwarding application credentials.
     const transport=Object.fromEntries(["NODE_USE_ENV_PROXY","HTTPS_PROXY","HTTP_PROXY","NO_PROXY","https_proxy","http_proxy","no_proxy","NODE_EXTRA_CA_CERTS","SSL_CERT_FILE"]
       .filter(key=>process.env[key]!==undefined).map(key=>[key,process.env[key]]));
-    nodes.push(child(["--import","tsx","scripts/pilot-solutions-market.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_TED:"true"}));
+    nodes.push(child(["--import","tsx","scripts/pilot-solutions-market.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_TED:"true",...(env.MIOOS_PILOT_TED_QUALIFY?{MIOOS_PILOT_TED_QUALIFY:"true",MIOOS_PILOT_LOCAL_MODEL:localModel}:{})}));
   }
   return nodes;
 }
@@ -213,6 +213,7 @@ async function main() {
   }
   const ted=!smoke&&process.env.MIOOS_PILOT_TED==="true";
   if(ted)env.MIOOS_PILOT_TED="true";
+  if(ted&&localModel&&process.env.MIOOS_PILOT_TED_QUALIFY==="true")env.MIOOS_PILOT_TED_QUALIFY="true";
   for(let round=1;round<=(smoke?2:1);round++){
     const since=Date.now();
     const labs=smoke?"":(process.env.MIOOS_PILOT_LAB_DIVISIONS??"").split(",").map(x=>x.trim()).filter(x=>["mio-media","mio-commerce","mio-capital"].includes(x)).join(",");

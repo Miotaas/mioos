@@ -6,6 +6,8 @@ import type {DiscoveryCase} from "@/lib/divisions/solutions-discovery";
 
 import {marketSnapshotKey,marketSourceEnabled,visibleMarketSignals,type MarketSnapshot} from "@/lib/divisions/solutions-market-signals";
 
+import {marketReviewKey,qualificationModel,reviewForSignal,type MarketReview} from "@/lib/divisions/solutions-market-qualification";
+
 export const dynamic="force-dynamic";
 export async function GET(){
   const headers={"Cache-Control":"no-store"};
@@ -25,8 +27,13 @@ export async function GET(){
     const marketEnabled=marketSourceEnabled();
     const row=marketEnabled?await prisma.systemConfig.findUnique({where:{key:marketSnapshotKey}}):null;
     const market=row?JSON.parse(row.value) as MarketSnapshot:null;
-    const signals=visibleMarketSignals(market,Date.now()).map(marketOpportunity);
+    const qualification=!!qualificationModel();
+    const reviewRow=qualification?await prisma.systemConfig.findUnique({where:{key:marketReviewKey}}):null;
+    const reviews=reviewRow?JSON.parse(reviewRow.value) as Record<string,MarketReview>:{};
+    const now=new Date();
+    const signals=visibleMarketSignals(market,now.getTime()).map(signal=>marketOpportunity(signal,qualification?
+      reviewForSignal(signal,reviews[signal.id],now.toISOString().slice(0,10)):undefined));
     const items=founderOrder([...cases,...jobs,...signals]);
-    return Response.json({items,market:marketEnabled?{status:market?.status??"pending",lastSuccessAt:market?.lastSuccessAt??null,count:signals.length}:null,decisions:items.filter(i=>i.needsFounder).length,blocked:items.filter(i=>i.phase==="blocked").length},{headers});
+    return Response.json({items,market:marketEnabled?{status:market?.status??"pending",lastSuccessAt:market?.lastSuccessAt??null,count:signals.length,qualifying:qualification,reviewed:signals.filter(signal=>signal.marketReview).length,research:signals.filter(signal=>signal.marketReview?.verdict==="investigate").length}:null,decisions:items.filter(i=>i.needsFounder).length,blocked:items.filter(i=>i.phase==="blocked").length},{headers});
   }catch{return Response.json({error:"Kansendossiers tijdelijk niet beschikbaar."},{status:503,headers});}
 }

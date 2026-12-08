@@ -18,13 +18,18 @@ describe("Solutions public market",()=>{
     expect(()=>readTedNotices({notices:[],timedOut:true},now)).toThrow();
     expect(()=>readTedNotices({notices:[{}]},now)).toThrow();
   });
+  it("uses the procedure description and the latest valid published lot deadline",()=>{
+    const notice={...hit,"BT-24-Procedure":{nld:"Stukken via https://example.invalid of persoon@example.invalid."},
+      "deadline-receipt-tender-date-lot":["2026-12-19+01:00","2026-12-32","2026-12-23+01:00"]};
+    expect(readTedNotices({notices:[notice]},now)).toEqual([{...signals[0],description:"Stukken via [verborgen] of [verborgen].",lastDeadline:"2026-12-23"}]);
+  });
   it("uses only the official bounded read endpoint with no redirects",async()=>{
     const request=vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({notices:[hit]})));
     expect(await fetchTedSignals(now,request)).toEqual(signals);
     const [url,opts]=request.mock.calls[0];
     expect(url).toBe("https://api.ted.europa.eu/v3/notices/search");
     expect(opts).toMatchObject({redirect:"error",method:"POST"});
-    expect(JSON.parse(String(opts?.body))).toMatchObject({scope:"ACTIVE",limit:8,fields:["publication-number","notice-title","publication-date"]});
+    expect(JSON.parse(String(opts?.body))).toMatchObject({scope:"ACTIVE",limit:8,fields:["publication-number","notice-title","publication-date","BT-24-Procedure","deadline-receipt-tender-date-lot"]});
     request.mockResolvedValue(new Response("x".repeat(262145)));
     await expect(fetchTedSignals(now,request)).rejects.toThrow("exceeds limit");
   });
