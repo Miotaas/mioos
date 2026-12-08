@@ -85,4 +85,11 @@ Met daarnaast `MIOOS_PILOT_TED_QUALIFY=true` en `MIOOS_PILOT_LOCAL_MODEL=<naam>`
 
 Op Start staat **Solutions · eerste gesprekken** los van klantcases en openbare markttrends. De privépilot begint leeg. Leg een openbaar bedrijfsdomein en een feitelijke waarneming vast; de assistent maakt een interne gespreksbriefing. De app bezoekt geen ingevoerde links, slaat geen contactpersonen op, stuurt niets en belt niet. Er is één verkenning per domein.
 
-Een gevoerd gesprek kan één keer worden overgezet. Vastlegging vereist wanneer en hoe het gesprek plaatsvond, het knelpunt in de woorden van het bedrijf, een concreet voorbeeld en de gevolgen. Zonder gesprek geen overdracht vanuit deze verkenning. De conceptcase telt niet als klant of opdracht en start geen voorstel, onderzoek of bouw. Bevestig het probleem en het succescriterium afzonderlijk in de werkbank. Deze verkenningsstap verzamelt nog niet zelfstandig bedrijven uit externe bronnen.
+Een gevoerd gesprek kan één keer worden overgezet. Vastlegging vereist wanneer en hoe het gesprek plaatsvond, het knelpunt in de woorden van het bedrijf, een concreet voorbeeld en de gevolgen. Zonder gesprek geen overdracht vanuit deze verkenning. De conceptcase telt niet als klant of opdracht en start geen voorstel, onderzoek of bouw. Bevestig het probleem en het succescriterium afzonderlijk in de werkbank.
+
+
+### Automatische bedrijfsverkenning
+
+Optioneel zoekt de privépilot met `MIOOS_PILOT_OSM=true` bij start en daarna hoogstens eenmaal per 24 uur in een vaste proefregio rond Hoorn. De zoekopdracht gebruikt geen gebruikerslocatie, contactpersonen, postadressen of contactgegevens. De [Overpass-bron](https://ovp.dresel.systems/en/) projecteert alleen kaart-ID, publieke naam, vermelde website en brede bedrijfscategorie. De pilot bewaart maximaal negen unieke domeinen, afgewisseld per categorie. Al opgeslagen domeinen worden bij een nieuwe zoekronde overgeslagen. Dit is een steekproef, geen ranglijst of compleet bedrijfsregister. Bron: [© OpenStreetMap-bijdragers, ODbL](https://www.openstreetmap.org/copyright).
+
+Onder **Solutions · eerste gesprekken** is de lijst apart zichtbaar. Bij elk resultaat staat een neutrale gespreksvraag en een klikbare kaartbron. De vermelde website wordt niet automatisch bezocht of als geverifieerd gezien. Een klik slaat alleen een interne verkenning op, niet een lead, klant of case. Een bronfout bewaart de laatste resultaten, maximaal 72 uur. De bron staat standaard uit en de offline smoke-test leest geen netwerkbron.

@@ -78,6 +78,8 @@ async function verifyScout(url,headers){
   assert.equal((await response(route,{method:"POST",headers})).status,403);
   const post=body=>response(route,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-scout","content-type":"application/json"},body:JSON.stringify(body)});
   const before=await (await response(route,{headers})).json();
+  assert.equal(before.directory,undefined);
+  assert.equal((await post({action:"from-directory",domain:"example.org"})).status,409);
   const scout={action:"save",company:"TEST fictieve verkenning",sourceUrl:"https://www.example.org/aanvragen?token=never-store",observation:"De fictieve website toont een openbaar aanvraagformulier."};
   const created=await post(scout);
   assert.equal(created.status,before.items.length?200:201);
@@ -210,14 +212,15 @@ async function verify(url,env,since) {
     console.log("Offline rehearsal: five steps, one review, idempotent and readable after restart.");
   }
 }
-async function start(env,port,localModel,autoresearch,labs,ted) {
+async function start(env,port,localModel,autoresearch,labs,ted,osm) {
   const nodes=[child(["--import","tsx","runtime/runtime-worker.ts"],env),child(["node_modules/next/dist/bin/next","start","--hostname",socketHost,"--port",String(port)],localModel?{...env,MIOOS_PILOT_LOCAL_MODEL:localModel,MIOOS_PILOT_AUTORESEARCH:String(autoresearch),MIOOS_PILOT_LAB_DIVISIONS:labs}:env)];
   if(localModel&&(autoresearch||labs))nodes.push(child(["--import","tsx","scripts/pilot-solutions-worker.ts"],{PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_LOCAL_MODEL:localModel,MIOOS_PILOT_AUTORESEARCH:String(autoresearch),MIOOS_PILOT_LAB_DIVISIONS:labs,MIOOS_PILOT_BOOT_ID:env.MIOOS_PILOT_BOOT_ID}));
-  if(ted){
+  if(ted||osm){
     // Respect the operator's network and CA settings, without forwarding application credentials.
     const transport=Object.fromEntries(["NODE_USE_ENV_PROXY","HTTPS_PROXY","HTTP_PROXY","NO_PROXY","https_proxy","http_proxy","no_proxy","NODE_EXTRA_CA_CERTS","SSL_CERT_FILE"]
       .filter(key=>process.env[key]!==undefined).map(key=>[key,process.env[key]]));
-    nodes.push(child(["--import","tsx","scripts/pilot-solutions-market.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_TED:"true",...(env.MIOOS_PILOT_TED_QUALIFY?{MIOOS_PILOT_TED_QUALIFY:"true",MIOOS_PILOT_LOCAL_MODEL:localModel}:{})}));
+    if(ted) nodes.push(child(["--import","tsx","scripts/pilot-solutions-market.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_TED:"true",...(env.MIOOS_PILOT_TED_QUALIFY?{MIOOS_PILOT_TED_QUALIFY:"true",MIOOS_PILOT_LOCAL_MODEL:localModel}:{})}));
+    if(osm) nodes.push(child(["--import","tsx","scripts/pilot-solutions-directory.ts"],{...transport,PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_OSM:"true"}));
   }
   return nodes;
 }
@@ -249,13 +252,14 @@ async function main() {
     run(["node_modules/prisma/build/index.js","db","push","--skip-generate"]);
     run(["--import","tsx","scripts/pilot-bootstrap.ts"]);
   }
-  const ted=!smoke&&process.env.MIOOS_PILOT_TED==="true";
+  const ted=!smoke&&process.env.MIOOS_PILOT_TED==="true",osm=!smoke&&process.env.MIOOS_PILOT_OSM==="true";
+  if(osm)env.MIOOS_PILOT_OSM="true";
   if(ted)env.MIOOS_PILOT_TED="true";
   if(ted&&localModel&&process.env.MIOOS_PILOT_TED_QUALIFY==="true")env.MIOOS_PILOT_TED_QUALIFY="true";
   for(let round=1;round<=(smoke?2:1);round++){
     const since=Date.now();
     const labs=smoke?"":(process.env.MIOOS_PILOT_LAB_DIVISIONS??"").split(",").map(x=>x.trim()).filter(x=>["mio-media","mio-commerce","mio-capital"].includes(x)).join(",");
-    const nodes=await start(env,port,smoke?undefined:localModel,!smoke&&process.env.MIOOS_PILOT_AUTORESEARCH==="true"&&!!localModel,labs,ted);
+    const nodes=await start(env,port,smoke?undefined:localModel,!smoke&&process.env.MIOOS_PILOT_AUTORESEARCH==="true"&&!!localModel,labs,ted,osm);
     try {
       const premature=Promise.race(nodes.map(n=>n.done)).then(({code,signal})=>{
         if(!stopping)throw new Error(`Pilot process exited before expected shutdown (${signal??code}).`);

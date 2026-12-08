@@ -2,7 +2,10 @@
 import {useEffect,useState,type FormEvent} from "react";
 import type {Scout,discussionBrief} from "@/lib/divisions/solutions-scout";
 
+import type {DirectoryCandidate} from "@/lib/divisions/solutions-directory";
+
 type Item=Scout&{brief:ReturnType<typeof discussionBrief>};
+type Directory={status:"pending"|"ok"|"unavailable";lastSuccessAt:string|null;candidates:(DirectoryCandidate&{brief:Item["brief"]})[]};
 const url="/api/pilot/solutions-scout";
 const headers={"content-type":"application/json","X-MioOS-Pilot-Action":"solutions-scout"};
 const control="mt-1 block w-full rounded-md border border-studio-line bg-surface px-2 py-2";
@@ -17,20 +20,25 @@ const fields=[
 
 export function SolutionsScout({onHandoff}:{onHandoff:()=>void}){
   const [items,setItems]=useState<Item[]|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[status,setStatus]=useState("");
+  const [directory,setDirectory]=useState<Directory|null>(null);
   useEffect(()=>{
     const abort=new AbortController();
-    (async()=>{
+    let timer:ReturnType<typeof setTimeout>;
+    async function refresh(){
       try{
         const r=await fetch(url,{cache:"no-store",signal:abort.signal});
         if(r.status===404||abort.signal.aborted)return;
         if(!r.ok)throw new Error();
         const data=await r.json();
-        if(!abort.signal.aborted)setItems(data.items);
+        if(abort.signal.aborted)return;
+        setItems(data.items);setDirectory(data.directory??null);
+        if(data.directory)timer=setTimeout(()=>void refresh(),data.directory.status==="pending"?4000:30000);
       }catch{if(!abort.signal.aborted)setError("De bedrijfsverkenningen konden niet worden geladen.");}
-    })();
-    return ()=>abort.abort();
+    }
+    void refresh();
+    return ()=>{abort.abort();clearTimeout(timer);};
   },[]);
-  async function submit(event:FormEvent<HTMLFormElement>,action:"save"|"handoff",domain?:string){
+  async function submit(event:FormEvent<HTMLFormElement>,action:"save"|"handoff"|"from-directory",domain?:string){
     event.preventDefault();
     if(busy)return;
     const form=event.currentTarget,data=new FormData(form);
@@ -42,6 +50,7 @@ export function SolutionsScout({onHandoff}:{onHandoff:()=>void}){
       if(!r.ok){setError(result.error??"Niet opgeslagen.");return;}
       const item=result.item as Item;
       setItems(previous=>[item,...(previous??[]).filter(old=>old.id!==item.id)]);
+      setDirectory(previous=>previous?{...previous,candidates:previous.candidates.filter(candidate=>candidate.signal.domain!==item.signal.domain)}:null);
       form.reset();
       if(action==="handoff"){onHandoff();setStatus("Conceptcase opgeslagen. De klantvraag is nog niet bevestigd.");}
       else setStatus(r.status===201?"Gespreksbriefing voorbereid. Er is niets verstuurd.":"Voor dit domein bestaat al een verkenning.");
@@ -55,6 +64,23 @@ export function SolutionsScout({onHandoff}:{onHandoff:()=>void}){
     <p className="text-text-secondary">{items?.length??0} bedrijfsverkenningen · {handoffs} gesprekken vastgelegd. Dit zijn geen klanten of opdrachten.</p>
     {error&&<p role="alert" className="mt-2 text-accent-amber">{error}</p>}
     {status&&<p role="status" className="mt-2 font-semibold">{status}</p>}
+    {directory&&<details className="mt-2 rounded border border-studio-line p-3" open={directory.status==="pending"?true:undefined}>
+      <summary className="cursor-pointer font-semibold">Automatisch gevonden rond Hoorn · {directory.candidates.length} bedrijven</summary>
+      <p className="text-text-secondary">Kaartvermeldingen, geen gekwalificeerde leads. De website en de fit moeten nog worden gecontroleerd. Bron: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">© OpenStreetMap-bijdragers</a>.</p>
+      {directory.status==="pending"&&<p role="status">Eerste zoekronde loopt.</p>}
+      {directory.status==="unavailable"&&<p role="status">OpenStreetMap is tijdelijk niet bereikbaar. Alleen eventuele bewaarde resultaten worden getoond.</p>}
+      {directory.status==="ok"&&!directory.candidates.length&&<p>Geen nieuwe bedrijven in de laatste zoekronde.</p>}
+      {directory.lastSuccessAt&&<p className="text-xs text-text-secondary">Laatst opgehaald: <time dateTime={directory.lastSuccessAt}>{new Date(directory.lastSuccessAt).toLocaleString("nl-NL")}</time></p>}
+      <ul className="mt-2 space-y-2">{directory.candidates.map(item=><li key={item.signal.domain} className="rounded border border-studio-line px-2 py-2">
+        <p className="font-semibold">{item.signal.company} · {item.category}</p>
+        <p className="text-text-secondary">{item.brief.questions[0]}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <a href={item.mapUrl} target="_blank" rel="noopener noreferrer" className="underline">Kaartbron</a>
+          <a href={item.signal.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">Vermelde website</a>
+          <form onSubmit={event=>void submit(event,"from-directory",item.signal.domain)}><button disabled={busy} className={button}>Zet gespreksbriefing klaar</button></form>
+        </div>
+      </li>)}</ul>
+    </details>}
     {items&&<details className="mt-2">
       <summary className="cursor-pointer font-semibold">Bedrijf verkennen</summary>
       <form className="mt-2" onSubmit={event=>void submit(event,"save")}>
@@ -70,7 +96,8 @@ export function SolutionsScout({onHandoff}:{onHandoff:()=>void}){
       {items.map(item=><li key={item.id} className="rounded border border-studio-line bg-surface p-3">
         <details>
           <summary className="cursor-pointer font-semibold">{item.signal.company} · {item.handoff?"Conceptcase":"Gesprek voorbereiden"}</summary>
-          <p className="mt-2"><a href={item.signal.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Openbare bron: {item.signal.domain}</a></p>
+          <p className="mt-2"><a href={item.signal.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{item.mapUrl?"Vermelde website":"Openbare bron"}: {item.signal.domain}</a></p>
+          {item.mapUrl&&<a href={item.mapUrl} target="_blank" rel="noopener noreferrer" className="underline">Kaartvermelding</a>}
           <p className="mt-1">{item.brief.observation}</p>
           <p className="text-text-secondary">{item.brief.assumption}</p>
           <ol className="ml-4 mt-2 list-decimal space-y-1">{item.brief.questions.map(question=><li key={question}>{question}</li>)}</ol>

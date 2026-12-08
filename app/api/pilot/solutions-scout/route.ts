@@ -3,12 +3,19 @@ import {prisma} from "@/lib/db";
 import {casePrefix} from "@/lib/divisions/solutions-research";
 import {discussionBrief,firstCase,readScoutSignal,scoutPrefix,type Scout} from "@/lib/divisions/solutions-scout";
 
+import {directoryEnabled,directoryKey,visibleDirectory,type DirectorySnapshot} from "@/lib/divisions/solutions-directory";
+
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 const pilot=()=>process.env.MIOOS_PILOT==="true";
 const view=(item:Scout)=>({...item,brief:discussionBrief(item.signal)});
 const cap=30;
+async function directorySnapshot(){
+  if(!directoryEnabled())return null;
+  const row=await prisma.systemConfig.findUnique({where:{key:directoryKey}});
+  return row?JSON.parse(row.value) as DirectorySnapshot:null;
+}
 async function body(req:Request):Promise<Record<string,unknown>|null>{
   if(req.headers.get("content-type")?.split(";")[0]!=="application/json"||!req.body)return null;
   const reader=req.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
@@ -29,7 +36,11 @@ export async function GET(){
   if(!pilot())return json({},404);
   try{
     const rows=await prisma.systemConfig.findMany({where:{key:{startsWith:scoutPrefix}},take:cap,orderBy:{updatedAt:"desc"}});
-    return json({items:rows.map(row=>view(JSON.parse(row.value) as Scout))});
+    const items=rows.map(row=>view(JSON.parse(row.value) as Scout));
+    const directory=await directorySnapshot();
+    const known=new Set(items.map(item=>item.signal.domain));
+    const candidates=visibleDirectory(directory,Date.now()).filter(item=>!known.has(item.signal.domain)).map(item=>({...item,brief:discussionBrief(item.signal)}));
+    return json({items,...(directoryEnabled()?{directory:{status:directory?.status??"pending",lastSuccessAt:directory?.lastSuccessAt??null,candidates}}:{})});
   }catch{return json({error:"Bedrijfsverkenningen zijn tijdelijk niet beschikbaar."},503);}
 }
 
@@ -40,15 +51,19 @@ export async function POST(request:Request){
   if(!input)return json({error:"De aanvraag ontbreekt of is te lang."},400);
   const now=new Date().toISOString();
   try{
-    if(input.action==="save"){
-      const signal=readScoutSignal(input);
+    if(input.action==="save"||input.action==="from-directory"){
+      const fromDirectory=input.action==="from-directory";
+      if(fromDirectory&&!directoryEnabled())return json({error:"Deze openbare bron staat uit."},409);
+      const candidate=fromDirectory?visibleDirectory(await directorySnapshot(),Date.now()).find(item=>item.signal.domain===input.domain):undefined;
+      if(fromDirectory&&!candidate)return json({error:"Dit bedrijf staat niet meer in de actuele lijst. Vernieuw de pagina."},404);
+      const signal=candidate?.signal??readScoutSignal(input);
       if(!signal)return json({error:"Vul een bedrijfsnaam, openbare HTTPS-bron en concrete waarneming in."},422);
       const key=scoutPrefix+signal.domain;
       const result=await prisma.$transaction(async tx=>{
         const row=await tx.systemConfig.findUnique({where:{key}});
         if(row)return {item:JSON.parse(row.value) as Scout,created:false};
         if(await tx.systemConfig.count({where:{key:{startsWith:scoutPrefix}}})>=cap)return null;
-        const item:Scout={id:randomUUID(),signal,createdAt:now,handoff:null};
+        const item:Scout={id:randomUUID(),signal,...(candidate?{mapUrl:candidate.mapUrl}:{}),createdAt:now,handoff:null};
         await tx.systemConfig.create({data:{key,value:JSON.stringify(item)}});
         return {item,created:true};
       });
@@ -73,7 +88,7 @@ export async function POST(request:Request){
       });
       return "item" in result&&result.item?json({item:view(result.item)},result.status):json({error:result.error},result.status);
     }
-    return json({error:"Alleen intern opslaan en een gevoerd gesprek overdragen zijn mogelijk."},400);
+    return json({error:"Alleen intern verkennen of een gevoerd gesprek overdragen is mogelijk."},400);
   }catch{
     return json({error:"Niet opgeslagen. Bestaande dossiers blijven bewaard."},503);
   }
