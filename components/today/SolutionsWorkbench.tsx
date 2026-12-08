@@ -12,7 +12,7 @@ const headers={"content-type":"application/json","X-MioOS-Pilot-Action":"solutio
 const button="min-h-10 rounded-md border border-studio-line px-3 text-sm font-semibold disabled:opacity-70";
 const primary=button+" border-transparent bg-accent-cyan text-white";
 
-export function SolutionsWorkbench(){
+export function SolutionsWorkbench({reload=0}:{reload?:number}={}){
   const [open,setOpen]=useState(false);
   const [pilot,setPilot]=useState(false),[enabled,setEnabled]=useState(false),[autoResearch,setAutoResearch]=useState(false);
   const [cases,setCases]=useState<DiscoveryCase[]>([]),[selected,setSelected]=useState<DiscoveryCase|null>(null);
@@ -40,7 +40,7 @@ export function SolutionsWorkbench(){
     }
     void refresh();
     return ()=>{controller.abort();clearTimeout(timer);};
-  },[]);
+  },[reload]);
   function select(item:DiscoveryCase|null){
     setSelected(item);setNotes(item?.notes??emptyNotes);setConfirmed(item?.confirmed??false);
     setTestMethod(item?.proposal?.acceptancePlan?.draftMethod??"");setTestEvidence("");

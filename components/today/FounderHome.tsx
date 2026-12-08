@@ -5,6 +5,7 @@ import {Activity,AlertTriangle,ArrowUpRight,NotebookText,RefreshCw,Shield} from 
 import {useAppStore} from "@/store/appStore";
 import {useFounderSnapshot} from "@/components/company/useFounderSnapshot";
 import {PilotRehearsal} from "./PilotRehearsal";
+import {SolutionsScout} from "./SolutionsScout";
 import {SolutionsWorkbench} from "./SolutionsWorkbench";
 import {HoldingOpportunities} from "./HoldingOpportunities";
 import {TodayView} from "./TodayView";
@@ -33,6 +34,7 @@ function SystemLine({data}:{data:FounderSnapshot}) {
 }
 
 export function FounderHome() {
+  const [caseRefresh,setCaseRefresh]=useState(0);
   const {snapshot,loading,error,refresh}=useFounderSnapshot();
   const setActiveView=useAppStore(s=>s.setActiveView);
   const [briefing,setBriefing]=useState(false);
@@ -126,8 +128,9 @@ export function FounderHome() {
           </li>)}
         </ul>:<p className={`text-xs ${muted}`}>Divisiestatus nog niet beschikbaar.</p>}
       </section>
+      <SolutionsScout onHandoff={()=>setCaseRefresh(n=>n+1)}/>
+      <SolutionsWorkbench reload={caseRefresh}/>
       <HoldingOpportunities/>
-      <SolutionsWorkbench/>
       <PilotRehearsal onFinished={()=>void refresh()}/>
       {partial&&<p className={`mt-3 flex items-center gap-1.5 text-[11px] ${muted}`}><AlertTriangle size={13} aria-hidden="true"/> Wachtrijstanden gaan over {queue?.items.length} geladen taken van in totaal {queue?.total}.</p>}
     </div>

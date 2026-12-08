@@ -36,3 +36,5 @@ jobs:
         run: npm run rehearsal:solutions
       - name: Build (smoke test)
         run: npm run build
+      - name: Test private pilot routes through HTTP
+        run: npm run pilot:smoke

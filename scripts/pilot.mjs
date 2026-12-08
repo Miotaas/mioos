@@ -72,6 +72,42 @@ async function until(check,max=50) {
   }
   throw last??new Error("Pilot readiness timed out.");
 }
+async function verifyScout(url,headers){
+  const route=url+"/api/pilot/solutions-scout",cases=url+"/api/pilot/solutions-workbench";
+  assert.equal((await response(route)).status,401);
+  assert.equal((await response(route,{method:"POST",headers})).status,403);
+  const post=body=>response(route,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-scout","content-type":"application/json"},body:JSON.stringify(body)});
+  const before=await (await response(route,{headers})).json();
+  const scout={action:"save",company:"TEST fictieve verkenning",sourceUrl:"https://www.example.org/aanvragen?token=never-store",observation:"De fictieve website toont een openbaar aanvraagformulier."};
+  const created=await post(scout);
+  assert.equal(created.status,before.items.length?200:201);
+  const {item}=await created.json();
+  assert.equal(item.signal.sourceUrl,"https://www.example.org/aanvragen");
+  assert.match(item.brief.questions[0],/aanvraag/);
+  const duplicate=await post({...scout,sourceUrl:"https://example.org/andere-pagina"});
+  assert.equal((await duplicate.json()).item.id,item.id);
+  if(!before.items.length){
+    const noCase=await (await response(cases,{headers})).json();
+    assert.ok(!noCase.cases.some(record=>record.id===item.id));
+    assert.equal((await post({action:"send",domain:item.signal.domain})).status,400);
+    assert.equal((await post({action:"handoff",domain:item.signal.domain,conversationHappened:false})).status,422);
+  }
+  const transfer={action:"handoff",domain:item.signal.domain,conversationHappened:true,conversation:"Fictieve oefening op 8 december, telefonisch.",
+    problem:"Aanvragen komen in verschillende werkbakken.",example:"Twee aanvragen werden tijdens de test dubbel afgehandeld.",impact:"Handmatig uitzoekwerk."};
+  const attached=await post(transfer);
+  assert.equal(attached.status,before.items.length?200:201);
+  const link=(await attached.json()).item.handoff;
+  assert.equal(link.caseId,item.id);
+  assert.equal((await post(transfer)).status,200);
+  const list=await (await response(cases,{headers})).json();
+  const drafts=list.cases.filter(record=>record.id===link.caseId);
+  assert.equal(drafts.length,1);
+  assert.deepEqual([drafts[0].confirmed,drafts[0].notes.success,drafts[0].proposal,drafts[0].researchJob],[false,"",null,null]);
+  const attempt=await response(cases,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-workbench","content-type":"application/json"},body:JSON.stringify({action:"propose",id:link.caseId,revision:1})});
+  assert.equal(attempt.status,409);
+  console.log("Solutions scout: source-only briefing, one draft after a documented conversation, survives restart.");
+}
+
 async function verify(url,env,since) {
   await until(async()=>{
     const r=await response(url+"/api/health");
@@ -121,7 +157,8 @@ async function verify(url,env,since) {
     assert.equal((await (await response(workbench,{headers})).json()).enabled,false);
     const caseHeaders={...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-workbench","content-type":"application/json"};
     const change=body=>response(workbench,{method:"POST",headers:caseHeaders,body:JSON.stringify(body)});
-    const list=await (await response(workbench,{headers})).json();
+    const snapshot=await (await response(workbench,{headers})).json();
+    const list={cases:snapshot.cases.filter(item=>item.notes.label==="Proefcase zonder persoonsgegevens")};
     const notes={label:"Proefcase zonder persoonsgegevens",source:"Proefgesprek",problem:"Handleidingen raken kwijt.",
       evidence:"De handleiding ontbrak bij twee leveringen.",impact:"Klanten moeten nabellen.",success:"Iedere levering bevat automatisch een handleiding.",questions:""};
     if(!list.cases.length){
@@ -146,6 +183,7 @@ async function verify(url,env,since) {
       assert.equal(list.cases[0].confirmed,true);
     }
   }
+  if(smoke)await verifyScout(url,headers);
   assert.equal(view.divisions.length,4);
   assert.equal((await response(url+"/api/autonomy/status",{method:"POST",headers:{...headers,"content-type":"application/json"},body:'{"paused":false}'})).status,423);
   if(smoke){
