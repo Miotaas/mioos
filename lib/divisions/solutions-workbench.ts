@@ -4,8 +4,8 @@ type Model = (system:string,prompt:string,format:OutputSchema)=>Promise<string>;
 
 const roles = [
   ["Sales & Discovery","Vat de klantvraag samen. Onderscheid wat letterlijk uit het verhaal blijkt van aannames en formuleer gerichte vervolgvragen.",["Klantvraag","Bevestigde signalen","Open vragen"]],
-  ["Engineering","Ontwerp één passende kleine oplossing. Beschrijf concreet hoe het werkt en welke koppelingen en aannames eerst gevalideerd moeten worden.",["Oplossing","Werkwijze","Afhankelijkheden"]],
-  ["Delivery","Bedenk praktische acceptatietests en noem risico’s. Beschrijf alleen geplande tests. Zeg nooit dat iets is gebouwd, getest of aangesloten.",["Acceptatietests","Risico’s"]],
+  ["Engineering","Ontwerp één passende kleine oplossing die nog niet gebouwd is. Schrijf in de toekomende tijd. Beschrijf concreet wat we gaan bouwen en welke aannames eerst gevalideerd moeten worden.",["Oplossing","Werkwijze","Afhankelijkheden"]],
+  ["Delivery","Beschrijf een geplande meting met input, steekproef, te meten uitkomst en verwachte grens. Gebruik alle getallen en tijden uit het bevestigde klantdoel exact. Verzin geen grens; scheid geplande test van bewijs. Zeg nooit dat iets gebouwd, getest of aangesloten is.",["Acceptatietests","Risico’s"]],
   ["Head of Solutions","Vat het voorstel voor de oprichter samen. Geef een aanbevolen eerstvolgende stap en welke beslissing nodig is. Claim geen uitgevoerde handelingen.",["Advies","Jouw beslissing"]],
 ] as const;
 

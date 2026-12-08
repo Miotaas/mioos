@@ -15,6 +15,7 @@ export function SolutionsWorkbench(){
   const [pilot,setPilot]=useState(false),[enabled,setEnabled]=useState(false);
   const [cases,setCases]=useState<DiscoveryCase[]>([]),[selected,setSelected]=useState<DiscoveryCase|null>(null);
   const [notes,setNotes]=useState<Notes>(emptyNotes),[confirmed,setConfirmed]=useState(false),[dirty,setDirty]=useState(false);
+  const [testMethod,setTestMethod]=useState(""),[testEvidence,setTestEvidence]=useState("");
   const [scope,setScope]=useState(""),[approved,setApproved]=useState(false);
   const [busy,setBusy]=useState<"save"|"propose"|"approve-build"|null>(null),[error,setError]=useState(""),[status,setStatus]=useState("");
   useEffect(()=>{
@@ -28,16 +29,17 @@ export function SolutionsWorkbench(){
   },[]);
   function select(item:DiscoveryCase|null){
     setSelected(item);setNotes(item?.notes??emptyNotes);setConfirmed(item?.confirmed??false);
+    setTestMethod(item?.proposal?.acceptancePlan?.draftMethod??"");setTestEvidence("");
     setScope("");setApproved(false);setDirty(false);setError("");setStatus("");
   }
   async function submit(action:"save"|"propose"|"approve-build"){
     if(busy)return;
     if(action==="propose"&&(!enabled||!selected?.confirmed||dirty))return;
-    if(action==="approve-build"&&(!selected?.proposal||dirty||!approved||scope.trim().length<15))return;
+    if(action==="approve-build"&&(!selected?.proposal||dirty||!approved||scope.trim().length<15||testMethod.trim().length<30||testEvidence.trim().length<15))return;
     setError("");setStatus("");setBusy(action);
     try{
       const data=action==="save"?{action,id:selected?.id,revision:selected?.revision,notes,confirmed}
-        :{action,id:selected?.id,revision:selected?.revision,...(action==="approve-build"?{scope,approved}:{})};
+        :{action,id:selected?.id,revision:selected?.revision,...(action==="approve-build"?{scope,approved,testPlanReviewed:approved,testMethod,testEvidence}:{})};
       const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(data)});
       const payload=await response.json();
       if(!response.ok){setError(payload.error??"Deze stap is niet afgerond.");return;}
@@ -82,8 +84,8 @@ export function SolutionsWorkbench(){
       <p className="text-sm text-text-secondary">{stage.owner} · {stage.label}</p></div>
       <button type="button" className={button} disabled={dirty||busy!==null} onClick={closeCase}>Sluit case</button>
     </div>
-    {selected?.confirmed&&!proposal&&<div className="mt-3">
-      {enabled?<button type="button" disabled={dirty||busy!==null} className={primary} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":"Maak intern voorstel"}</button>
+    {selected?.confirmed&&!proposal?.acceptancePlan&&!selected.order&&<div className="mt-3">
+      {enabled?<button type="button" disabled={dirty||busy!==null} className={primary} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":proposal?"Werk acceptatietestplan bij":"Maak intern voorstel"}</button>
       :<p className="text-sm text-text-secondary">Voor dit voorstel is een lokaal AI-model nodig.</p>}
     </div>}
     <details key={selected?.id??"new"} open={!selected?.confirmed||dirty?true:undefined} className="mt-3 rounded-md border border-studio-line p-3">
@@ -114,6 +116,9 @@ export function SolutionsWorkbench(){
     {status&&<p role="status" className="mt-3 text-sm">{status}</p>}
     {proposal&&<div className="mt-4 space-y-3">
       <h3 className="font-serif text-xl">Intern voorstel</h3>
+      {proposal.acceptancePlan&&<p className="rounded-md border border-studio-line bg-surface p-3 text-sm">
+        <strong>Letterlijk bevestigd door de klant:</strong> {proposal.acceptancePlan.criterion}
+      </p>}
       <p className="text-sm text-text-secondary">Nog niet gebouwd of getest. Er is niets naar de klant verstuurd.</p>
       <div className="grid gap-3 lg:grid-cols-2">
         {[proposal.stages.at(-1),...proposal.stages.slice(0,-1)].map(stage=>stage&&<div key={stage.title} className="rounded-md border border-studio-line bg-surface p-3 break-words">
@@ -132,16 +137,25 @@ export function SolutionsWorkbench(){
         <p><strong>Afbakening:</strong> {selected.order.scope}</p>
         <p><strong>Succes voor deze klant:</strong> {selected.order.success}</p>
         <p><strong>Geplande acceptatietests:</strong> {selected.order.acceptanceTests}</p>
+        {selected.order.acceptanceReview&&<p><strong>Vereist testbewijs:</strong> {selected.order.acceptanceReview.evidence}</p>}
         <p className="mt-1 text-text-secondary">De opdracht staat bij deze case. Er is nog geen uitvoering gestart.</p>
-      </div>:<form className="space-y-2 rounded-md border border-studio-line bg-surface p-3" onSubmit={event=>{event.preventDefault();void submit("approve-build");}}>
+      </div>:proposal.acceptancePlan?<form className="space-y-2 rounded-md border border-studio-line bg-surface p-3" onSubmit={event=>{event.preventDefault();void submit("approve-build");}}>
         <h4 className="font-serif text-lg">Klaarzetten voor Engineering</h4>
         <p className="text-sm text-text-secondary">Kies wat het eerste prototype wél en niet moet doen. De opdracht gebruikt deze versie van de klantcase en start geen uitvoering.</p>
         <label className="block text-sm font-semibold">Afbakening
           <textarea rows={2} maxLength={1000} value={scope} onChange={event=>{setScope(event.target.value);setApproved(false);}} className="mt-1 block w-full rounded-md border border-studio-line bg-surface px-2 py-2 text-sm"/>
         </label>
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={approved} onChange={event=>setApproved(event.target.checked)}/>Ik keur deze opdracht goed voor de testomgeving.</label>
-        <button className={primary} disabled={busy!==null||!approved||scope.trim().length<15}>Bouwopdracht klaarzetten</button>
-      </form>}
+        <label className="block text-sm font-semibold">Hoe meet Delivery het bevestigde klantdoel?
+          <textarea rows={3} maxLength={1200} value={testMethod} onChange={event=>{setTestMethod(event.target.value);setApproved(false);}}
+            className="mt-1 block w-full rounded-md border border-studio-line bg-surface px-2 py-2 text-sm"/>
+        </label>
+        <label className="block text-sm font-semibold">Welk testbewijs verwacht je?
+          <textarea rows={2} maxLength={700} value={testEvidence} onChange={event=>{setTestEvidence(event.target.value);setApproved(false);}}
+            className="mt-1 block w-full rounded-md border border-studio-line bg-surface px-2 py-2 text-sm"/>
+        </label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={approved} onChange={event=>setApproved(event.target.checked)}/>Ik heb de meetmethode met het klantdoel vergeleken en keur deze opdracht voor de testomgeving goed.</label>
+        <button className={primary} disabled={busy!==null||!approved||scope.trim().length<15||testMethod.trim().length<30||testEvidence.trim().length<15}>Bouwopdracht klaarzetten</button>
+      </form>:<p className="text-sm text-text-secondary">Werk eerst het acceptatietestplan bij.</p>}
     </div>}
     </>}
     </div>

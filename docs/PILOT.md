@@ -92,3 +92,9 @@ per caseversie; dubbele goedkeuring start geen tweede opdracht. Gewijzigde
 klantnotities maken het voorstel en de bouwopdracht ongeldig. De status
 `Wacht op Engineering` staat bij de case: er start geen werker, er wordt geen
 code uitgevoerd, geen zakelijke taak uitgezet en niets verstuurd of uitgerold.
+
+Het klantdoel in het acceptatietestplan komt letterlijk uit de bevestigde
+klantcase, niet uit de modeltekst. De modeltekst is alleen een eerste versie
+van de meetmethode. Vóór de bouwopdracht legt een beoordelaar de gecontroleerde
+meetmethode en het vereiste testbewijs vast. Zonder die beoordeling of met een
+verouderd doel wordt de aanvraag geblokkeerd. Ook dit is nog geen testbewijs.
