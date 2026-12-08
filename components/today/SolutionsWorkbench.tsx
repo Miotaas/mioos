@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {discoveryFields,emptyNotes,readyForReview,type DiscoveryCase,type Notes} from "@/lib/divisions/solutions-discovery";
 
+import {SolutionsPrototype} from "./SolutionsPrototype";
 import {SolutionsDelivery} from "./SolutionsDelivery";
 import {SolutionsEstimate} from "./SolutionsEstimate";
 import {caseStage,companyQueue,departments} from "@/lib/divisions/solutions-pipeline";
@@ -157,6 +158,10 @@ export function SolutionsWorkbench(){
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={approved} onChange={event=>setApproved(event.target.checked)}/>Ik heb de meetmethode met het klantdoel vergeleken en keur deze opdracht voor de testomgeving goed.</label>
         <button className={primary} disabled={busy!==null||!approved||scope.trim().length<15||testMethod.trim().length<30||testEvidence.trim().length<15}>Bouwopdracht klaarzetten</button>
       </form>:<p className="text-sm text-text-secondary">Werk eerst het acceptatietestplan bij.</p>}
+      {selected?.order&&<SolutionsPrototype key={selected.id+":"+selected.revision} item={selected} disabled={busy!==null} onSaved={item=>{
+        setCases(previous=>previous.map(other=>other.id===item.id&&other.revision===item.revision?{...other,sandboxPrototype:item.sandboxPrototype}:other));
+        setSelected(current=>current?.id===item.id&&current.revision===item.revision?{...current,sandboxPrototype:item.sandboxPrototype}:current);
+      }}/>}
       {selected?.order&&<SolutionsDelivery key={selected.id+":"+selected.revision+":"+(selected.deliveryAttempts?.at(-1)?.id??"")+":"+(selected.deliveryAttempts?.at(-1)?.result?.outcome??"")}
         item={selected} disabled={busy!==null} onSaved={item=>{
           setCases(previous=>previous.map(other=>other.id===item.id&&other.revision===item.revision?{...other,deliveryAttempts:item.deliveryAttempts}:other));

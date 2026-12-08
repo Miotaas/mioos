@@ -1,5 +1,6 @@
 import {expect,it} from "vitest";
 import {caseStage,companyQueue,departments} from "@/lib/divisions/solutions-pipeline";
+import {buildLeadTimePrototype} from "@/lib/divisions/solutions-prototype";
 import {emptyNotes,type DiscoveryCase} from "@/lib/divisions/solutions-discovery";
 
 const draft:DiscoveryCase={id:"draft",notes:{...emptyNotes,label:"Draft"},updatedAt:"2026-12-07T10:00:00Z",revision:1,confirmed:false,proposal:null};
@@ -27,4 +28,11 @@ it("returns a failed test to Engineering and does not treat an internal pass as 
   expect(caseStage({...item,deliveryAttempts:[{...artifact,result:{...result,outcome:"fail"}}]})).toBe("rework");
   const passed=caseStage({...item,deliveryAttempts:[{...artifact,result:{...result,outcome:"pass"}}]});
   expect(departments[passed].next).toContain("Geen klantakkoord of livegang.");
+});
+
+it("labels a sandbox build as internal, not independently tested",()=>{
+  const sandboxPrototype=buildLeadTimePrototype({maxMinutes:480,sampleSize:20,minOnTime:19},"Testdoel","test-ref",draft.updatedAt);
+  const stage=caseStage({...order,sandboxPrototype});
+  expect(stage).toBe("sandbox");
+  expect(departments[stage].next).toContain("Delivery-test staat nog open");
 });
