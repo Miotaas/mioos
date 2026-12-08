@@ -1,6 +1,6 @@
 import {expect,it,vi} from "vitest";
 import {prisma} from "@/lib/db";
-import {LABS,labPrefix,type LabDivision} from "@/lib/divisions/division-lab";
+import {LABS,labPrefix,checkLabPlan,type LabDivision} from "@/lib/divisions/division-lab";
 import {planLabLocally,tickDivisionLab} from "@/lib/divisions/division-lab-worker";
 
 const media="mio-media",commerce="mio-commerce",capital="mio-capital";
@@ -29,7 +29,7 @@ it("runs isolated, scoped jobs without contacting or trading for each division",
       for(const other of Object.values(names).filter(x=>x!==names[division]))expect(body.messages[1].content).not.toContain(other);
       if(division===capital)expect(body.messages[0].content).toContain("nooit echte orders");
       if(division===commerce)return new Response("",{status:503});
-      return Response.json({message:{content:JSON.stringify(Object.fromEntries(LABS[division].fields.map(f=>[f,"Een intern testplan."])))}});
+      return Response.json({message:{content:JSON.stringify(Object.fromEntries(LABS[division].fields.map((f,i)=>[f,i===2?"Stop als minder dan 10 metingen beschikbaar zijn.":i===1?"Vergelijk twee afgebakende varianten in de proef.":"Onderzoek het beschreven signaal in de eigen divisie."])))}});
     });
     vi.stubGlobal("fetch",fetcher);
     await Promise.all([tickDivisionLab(prisma,division,item=>planLabLocally(item,"probe")),tickDivisionLab(prisma,division,item=>planLabLocally(item,"probe"))]);
@@ -42,4 +42,13 @@ it("runs isolated, scoped jobs without contacting or trading for each division",
   expect(await prisma.systemConfig.count({where:{key:{startsWith:labPrefix(media)}}})).toBe(1);
   expect(await prisma.emailDraft.count()).toBe(0);
   expect(await prisma.runtimeQueue.count()).toBe(0);
+});
+
+
+it("rejects vague, duplicated and nonmeasurable lab outputs",()=>{
+  expect(checkLabPlan(media,{Invalshoek:"Een intern testplan.",Contentproef:"Een intern testplan.",Meetpunt:"Een intern testplan."})).not.toBeNull();
+  const valid={Invalshoek:"Onderzoek de vraag naar korte uitlegvideo’s.",Contentproef:"Vergelijk twee verschillende videoformats.",Meetpunt:"Stop als minder dan 10 kijkers terugkeren."};
+  expect(checkLabPlan(media,valid)).toBeNull();
+  expect(checkLabPlan(media,{...valid,Meetpunt:"Meet of de bezoekers tevreden terugkomen."})).not.toBeNull();
+  expect(checkLabPlan(media,{...valid,Contentproef:valid.Invalshoek})).not.toBeNull();
 });

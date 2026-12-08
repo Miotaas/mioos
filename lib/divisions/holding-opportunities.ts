@@ -53,7 +53,7 @@ export function labOpportunity(job:LabJob):Opportunity{
   const phase=job.status==="ready"?"plan_ready":job.status==="blocked"?"blocked":"research";
   return {key:job.division+":"+job.id,reference:job.id,division:job.division,label:job.source,revision:null,updatedAt:job.changedAt,
     phase,owner:job.division==="mio-media"?"Media":job.division==="mio-commerce"?"Commerce":"Capital Lab",
-    next:phase==="plan_ready"?labNext[job.division]:phase==="blocked"?"Bekijk het vastgelopen onderzoek.":"Werk het fictieve signaal uit tot een interne proef.",
+    next:phase==="plan_ready"?labNext[job.division]:phase==="blocked"?(job.qualityIssue??"Bekijk het vastgelopen onderzoek."):"Werk het fictieve signaal uit tot een interne proef.",
     needsFounder:false,source:{reference:job.source,observation:job.signal,scope:"internal-pilot"},
     proposedApproach:job.result?.[labField[job.division]]??null,reportedResult:null,indicativePriceCents:null,receivedPaymentCents:null};
 }
