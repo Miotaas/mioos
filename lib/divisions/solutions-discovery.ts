@@ -14,7 +14,7 @@ export const discoveryFields=[
 ] as const;
 export type Notes=Record<(typeof discoveryFields)[number][0],string>;
 export type AcceptancePlan={criterion:string;draftMethod:string};
-export type Proposal={finishedAt:string;stages:Stage[];acceptancePlan?:AcceptancePlan};
+export type Proposal={finishedAt:string;stages:Stage[];mandateVersion?:number;acceptancePlan?:AcceptancePlan};
 export type AcceptanceReview={criterion:string;method:string;evidence:string;reviewedAt:string};
 export type EngineeringOrder={
   caseId:string;revision:number;approvedAt:string;owner:"Solutions · Engineering";

@@ -44,3 +44,20 @@ en telt nooit mee als omzet, klantakkoord, factuur of ontvangen betaling.
 Eerst moet één klant aantoonbare waarde zien en akkoord gaan met scope en
 prijs. Pas daarna sluiten we gecontroleerd offerte, facturatie en betaalstatus
 aan. Betaling of terugkerende omzet wordt pas gemeld wanneer daarvoor bewijs is.
+
+## Context voor zelfstandig werk
+
+Elke divisie heeft een versiegebonden opdracht: doel, startsignaal,
+zelfstandig werk, vereiste uitkomst, succesmeting en grenzen. Deze staan
+onder Bedrijf → Divisieopdracht. De uitvoerrechten worden apart afgedwongen;
+een tekstuele opdracht geeft een werker geen nieuwe toegang.
+
+Een werkpakket bevat alleen context van zijn eigen divisie en taak. Voor
+Solutions zijn dat het bevestigde probleem, de klantwaarneming, de impact
+en het letterlijke succescriterium. De pilootwerkers krijgen daarnaast de
+vaste Solutions-opdracht. Een verkenner levert twee oplossingsroutes en een afweging. Engineering
+werkt de gekozen route uit voordat Delivery het testplan opstelt.
+Twee identieke routes of een ontbrekende afweging leveren geen voorstel op.
+De pilot verkent vanuit de aangeleverde gegevens; hij raadpleegt geen
+externe bronnen. De drie andere divisieopdrachten zijn zichtbaar, maar hun
+werkers zijn nog niet op deze contextlaag aangesloten.

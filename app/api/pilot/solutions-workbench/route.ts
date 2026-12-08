@@ -1,6 +1,6 @@
 import {randomUUID} from "node:crypto";
 import {prisma} from "@/lib/db";
-import {planSolutions} from "@/lib/divisions/solutions-workbench";
+import {planSolutions,solutionsMandate} from "@/lib/divisions/solutions-workbench";
 import {type DiscoveryCase,buildAcceptancePlan,discoveryStory,getNotes,idPattern,makeEngineeringOrder,readyForReview,reviewAcceptance} from "@/lib/divisions/solutions-discovery";
 
 import {buildLeadTimePrototype,readLeadTimeSpec} from "@/lib/divisions/solutions-prototype";
@@ -158,7 +158,7 @@ export async function POST(request:Request){
         if(typeof data.message?.content!=="string"||data.message.content.length>10000)throw new Error("Invalid local response");
         return data.message.content;
       });
-      const next={...saved,proposal:{finishedAt:new Date().toISOString(),stages,acceptancePlan:buildAcceptancePlan(saved.notes,stages)}};
+      const next={...saved,proposal:{finishedAt:new Date().toISOString(),stages,mandateVersion:solutionsMandate.version,acceptancePlan:buildAcceptancePlan(saved.notes,stages)}};
       const updated=await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(next)}});
       if(!updated.count)return json({error:"De case is intussen gewijzigd. Bevestig de nieuwe versie."},409);
       return json({case:next},201);
