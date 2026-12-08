@@ -18,3 +18,13 @@ it("puts decisions first without mutating case order",()=>{
   expect(companyQueue(existing).map(i=>i.id)).toEqual(["review","draft","design","order"]);
   expect(existing[0]).toBe(order);
 });
+
+it("returns a failed test to Engineering and does not treat an internal pass as a customer release",()=>{
+  const artifact={id:"test-1",artifactRef:"commit-1",handedOffAt:draft.updatedAt};
+  const item:DiscoveryCase={...order,deliveryAttempts:[{...artifact,result:null}]};
+  expect(caseStage(item)).toBe("delivery");
+  const result={observation:"Measured",evidenceRef:"report",recordedAt:draft.updatedAt};
+  expect(caseStage({...item,deliveryAttempts:[{...artifact,result:{...result,outcome:"fail"}}]})).toBe("rework");
+  const passed=caseStage({...item,deliveryAttempts:[{...artifact,result:{...result,outcome:"pass"}}]});
+  expect(departments[passed].next).toContain("Geen klantakkoord of livegang.");
+});

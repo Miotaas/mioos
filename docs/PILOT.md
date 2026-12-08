@@ -98,3 +98,11 @@ klantcase, niet uit de modeltekst. De modeltekst is alleen een eerste versie
 van de meetmethode. Vóór de bouwopdracht legt een beoordelaar de gecontroleerde
 meetmethode en het vereiste testbewijs vast. Zonder die beoordeling of met een
 verouderd doel wordt de aanvraag geblokkeerd. Ook dit is nog geen testbewijs.
+
+Engineering kan een versie- of commitreferentie naar Delivery overdragen.
+Een genoteerd testresultaat hoort bij één testversie en bevat een waarneming,
+een bewijsreferentie en een bevestiging dat de test is uitgevoerd. Mislukt
+betekent terug naar Engineering; een nieuwe poging houdt het oude resultaat
+zichtbaar binnen dezelfde klantcaseversie. Een melding dat de test slaagt
+is geen geverifieerd testbewijs, klantakkoord of uitrol. De pilot voert geen
+code uit en opent of downloadt geen referenties.
