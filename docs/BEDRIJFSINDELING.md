@@ -72,3 +72,9 @@ bevestigde Solutions-case met een geldig voorstel zonder goedgekeurde
 bouwopdracht telt als besluit voor de oprichter. Een concept uit een
 andere divisie is niet vanzelf een opdracht om te publiceren, te kopen of
 te handelen. Prijsraming is nooit ontvangen betaling of geboekte omzet.
+
+### Eerste openbare bron voor Solutions
+
+De privépilot kan met `MIOOS_PILOT_TED=true` bij start en vervolgens maximaal eens per zes uur de officiële [EU TED-zoek-API](https://docs.ted.europa.eu/api/latest/search.html) lezen. Standaard uit, inclusief de offline smoke-test. Dit is marktonderzoek voor Solutions, geen inschrijving of apart bemiddelingsproduct. De scan leest maximaal acht recente, open publicaties in twee softwarecategorieën; hij bewaart per resultaat alleen publicatienummer, titel en datum, niet de contactvelden of documenten. De laatste geslaagde scan vervangt het vorige overzicht; een fout wist het niet. Na 36 uur zonder succes toont Start geen oude signalen meer.
+
+Op Start zie je de bronstatus en het aantal openbare signalen. In **Overige dossiers** opent elk signaal de officiële publicatie. Een gevonden publicatie is geen gekwalificeerde prospect, opdracht of omzet. Deze worker voert brontekst niet uit, stuurt niets naar een model, start geen outreach en dient geen bieding in. De volgende stap is inhoudelijke kwalificatie met onderbouwde selectiecriteria.

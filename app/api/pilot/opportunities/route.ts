@@ -1,8 +1,10 @@
 import {prisma} from "@/lib/db";
 import {casePrefix} from "@/lib/divisions/solutions-research";
 import {LABS,labPrefix,type LabDivision,type LabJob} from "@/lib/divisions/division-lab";
-import {founderOrder,labOpportunity,solutionsOpportunity} from "@/lib/divisions/holding-opportunities";
+import {founderOrder,labOpportunity,marketOpportunity,solutionsOpportunity} from "@/lib/divisions/holding-opportunities";
 import type {DiscoveryCase} from "@/lib/divisions/solutions-discovery";
+
+import {marketSnapshotKey,marketSourceEnabled,visibleMarketSignals,type MarketSnapshot} from "@/lib/divisions/solutions-market-signals";
 
 export const dynamic="force-dynamic";
 export async function GET(){
@@ -20,7 +22,11 @@ export async function GET(){
       const job=JSON.parse(row.value) as LabJob;
       return Object.prototype.hasOwnProperty.call(LABS,job.division)&&row.key===labPrefix(job.division)+job.id?[labOpportunity(job)]:[];
     });
-    const items=founderOrder([...cases,...jobs]);
-    return Response.json({items,decisions:items.filter(i=>i.needsFounder).length,blocked:items.filter(i=>i.phase==="blocked").length},{headers});
+    const marketEnabled=marketSourceEnabled();
+    const row=marketEnabled?await prisma.systemConfig.findUnique({where:{key:marketSnapshotKey}}):null;
+    const market=row?JSON.parse(row.value) as MarketSnapshot:null;
+    const signals=visibleMarketSignals(market,Date.now()).map(marketOpportunity);
+    const items=founderOrder([...cases,...jobs,...signals]);
+    return Response.json({items,market:marketEnabled?{status:market?.status??"pending",lastSuccessAt:market?.lastSuccessAt??null,count:signals.length}:null,decisions:items.filter(i=>i.needsFounder).length,blocked:items.filter(i=>i.phase==="blocked").length},{headers});
   }catch{return Response.json({error:"Kansendossiers tijdelijk niet beschikbaar."},{status:503,headers});}
 }

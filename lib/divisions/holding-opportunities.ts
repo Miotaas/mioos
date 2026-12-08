@@ -1,12 +1,14 @@
 import type {DiscoveryCase} from "./solutions-discovery";
 import type {LabDivision,LabJob} from "./division-lab";
 
+import {tedNoticeUrl,type MarketSignal} from "./solutions-market-signals";
+
 type Division=LabDivision|"mio-solutions";
 export type Opportunity={
   key:string;reference:string;division:Division;label:string;revision:number|null;updatedAt:string;
   phase:"discovery"|"research"|"blocked"|"founder_decision"|"build"|"delivery"|"test_reported"|"plan_ready";
   next:string;owner:string;needsFounder:boolean;
-  source:{reference:string;observation:string;scope:"internal-pilot"};
+  source:{reference:string;observation:string;scope:"internal-pilot"|"public-market";url?:string};
   proposedApproach:string|null;reportedResult:string|null;
   indicativePriceCents:number|null;receivedPaymentCents:null;
 };
@@ -51,6 +53,15 @@ export function labOpportunity(job:LabJob):Opportunity{
     next:phase==="plan_ready"?labNext[job.division]:phase==="blocked"?"Bekijk het vastgelopen onderzoek.":"Werk het fictieve signaal uit tot een interne proef.",
     needsFounder:false,source:{reference:job.source,observation:job.signal,scope:"internal-pilot"},
     proposedApproach:job.result?.[labField[job.division]]??null,reportedResult:null,indicativePriceCents:null,receivedPaymentCents:null};
+}
+
+export function marketOpportunity(signal:MarketSignal):Opportunity{
+  const url=tedNoticeUrl(signal.id);
+  return {key:"mio-solutions:ted:"+signal.id,reference:signal.id,division:"mio-solutions",label:signal.title,
+    revision:null,updatedAt:signal.published,phase:"discovery",owner:"Sales & Discovery",
+    next:"Verifieer de onderliggende vraag en of die bij Solutions past. Nog geen gekwalificeerde lead.",
+    needsFounder:false,source:{reference:"EU TED "+signal.id,observation:"Openbare inkoopvraag gepubliceerd op "+signal.published+". Geen bevestigd klantgesprek of koopintentie richting MioOS.",scope:"public-market",...(url?{url}:{})},
+    proposedApproach:null,reportedResult:null,indicativePriceCents:null,receivedPaymentCents:null};
 }
 
 export function founderOrder(items:readonly Opportunity[]){

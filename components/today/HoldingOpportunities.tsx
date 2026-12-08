@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import type {Opportunity} from "@/lib/divisions/holding-opportunities";
 
-type Snapshot={items:Opportunity[];decisions:number;blocked:number};
+type Snapshot={items:Opportunity[];decisions:number;blocked:number;market?:{status:"ok"|"unavailable"|"pending";lastSuccessAt:string|null;count:number}|null};
 const labels:Record<Opportunity["division"],string>={"mio-solutions":"Solutions","mio-media":"Media","mio-commerce":"Commerce","mio-capital":"Capital Lab"};
 const euro=(amount:number)=>new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(amount/100);
 
@@ -31,13 +31,13 @@ export function HoldingOpportunities(){
     <details className="mt-1">
       <summary className="cursor-pointer">Kansendossier</summary>
       <dl className="mt-1 space-y-1">
-        <div><dt className="font-semibold">Interne bron</dt><dd>{item.source.reference||"Nog niet vastgelegd."}</dd></div>
+        <div><dt className="font-semibold">{item.source.scope==="public-market"?"Openbare bron":"Interne bron"}</dt><dd>{item.source.url?<a className="font-semibold text-accent-cyan" href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.reference}</a>:item.source.reference||"Nog niet vastgelegd."}</dd></div>
         <div><dt className="font-semibold">Waarneming</dt><dd>{item.source.observation||"Nog geen waarneming."}</dd></div>
         {item.proposedApproach&&<div><dt className="font-semibold">Voorgestelde aanpak</dt><dd>{item.proposedApproach}</dd></div>}
         {item.reportedResult&&<div><dt className="font-semibold">Gemeld testresultaat</dt><dd>{item.reportedResult}</dd></div>}
         {item.indicativePriceCents!==null&&<div><dt className="font-semibold">Interne prijsraming (geen omzet)</dt><dd>{euro(item.indicativePriceCents)}</dd></div>}
       </dl>
-      {item.division==="mio-solutions"&&<a href={"#solutions-case-"+item.reference} className="mt-1 inline-block font-semibold text-accent-cyan">Naar deze klantcase</a>}
+      {item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&<a href={"#solutions-case-"+item.reference} className="mt-1 inline-block font-semibold text-accent-cyan">Naar deze klantcase</a>}
     </details>
   </li>);
   return <section aria-labelledby="holding-opportunities-heading" className="mt-4 rounded-lg border border-studio-line bg-surface-1 p-4 text-sm">
@@ -45,6 +45,8 @@ export function HoldingOpportunities(){
     <p className="text-text-secondary">Interne pilot. Deze dossiers zijn geen bevestigde verkopen.</p>
     {stale?<p role="status" className="text-accent-amber">Kansendossiers tijdelijk niet beschikbaar.</p>:snapshot&&<>
       <p className="mt-2 font-semibold">{snapshot.decisions} {snapshot.decisions===1?"besluit":"besluiten"} voor jou · {snapshot.blocked} {snapshot.blocked===1?"blokkade":"blokkades"}</p>
+      {snapshot.market&&<p className="text-text-secondary">{snapshot.market.count} openbare Solutions-signalen · {snapshot.market.status==="pending"?"eerste broncontrole loopt":snapshot.market.status==="unavailable"?"broncheck mislukt; alleen eventueel bewaarde signalen":"EU TED gelezen"}
+        {snapshot.market.lastSuccessAt&&<> · laatst gelukt: <time dateTime={snapshot.market.lastSuccessAt}>{new Date(snapshot.market.lastSuccessAt).toLocaleString("nl-NL")}</time></>}</p>}
       <ul className="mt-2 space-y-2">{show(snapshot.items.filter(i=>i.needsFounder||i.phase==="blocked"))}</ul>
       {snapshot.items.some(i=>!i.needsFounder&&i.phase!=="blocked")&&<details className="mt-2">
         <summary className="cursor-pointer">Overige dossiers</summary>
