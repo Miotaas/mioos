@@ -40,6 +40,9 @@ describe("customer-led pilot API",()=>{
       const body=JSON.parse(String(init?.body));
       expect(body.model).toBe("test-model");
       expect(body.tools).toBeUndefined();
+      expect(body.format.type).toBe("object");
+      expect(body.format.additionalProperties).toBe(false);
+      if(i<responses.length)expect(body.format.required).toEqual(Object.keys(responses[i]));
       expect(body.messages[1].content).toContain("Minder dan één gemiste reservering");
       expect(body.messages[1].content).not.toContain("Interne casecode-A");
       return i<4?Response.json({message:{content:JSON.stringify(responses[i++])}}):new Response("",{status:503});
