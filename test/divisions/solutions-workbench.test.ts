@@ -97,6 +97,22 @@ describe("customer-led pilot API",()=>{
     const {prisma}=await import("@/lib/db");
     expect(await prisma.runtimeQueue.count()).toBe(0);
     expect(await prisma.emailDraft.count()).toBe(0);
+    const delivery={id:verified.id,revision:verified.revision};
+    const result={...delivery,action:"record-test",outcome:"pass",testPerformed:true,
+      observation:"Gemeten in de complete set met de voorgeschreven invoer.",evidenceRef:"testrapport-01"};
+    expect((await send({...result,attemptId:"does-not-exist"})).status).toBe(409);
+    const handoff1=await send({...delivery,action:"submit-build",artifactRef:"interne-build-01"});
+    expect(handoff1.status).toBe(201);
+    const attempt1=(await handoff1.json()).case.deliveryAttempts[0];
+    expect((await send({...result,attemptId:attempt1.id,evidenceRef:""})).status).toBe(422);
+    expect((await send({...result,attemptId:attempt1.id,outcome:"fail"})).status).toBe(201);
+    const handoff2=await send({...delivery,action:"submit-build",artifactRef:"interne-build-02"});
+    const attempt2=(await handoff2.json()).case.deliveryAttempts[1];
+    expect((await send({...result,attemptId:attempt1.id})).status).toBe(409);
+    const passed=await send({...result,attemptId:attempt2.id,evidenceRef:"testrapport-02"});
+    expect(passed.status).toBe(201);
+    expect((await passed.json()).case.deliveryAttempts.map((attempt:{result:{outcome:string}})=>attempt.result.outcome)).toEqual(["fail","pass"]);
+    expect((await send({...delivery,action:"submit-build",artifactRef:"interne-build-03"})).status).toBe(409);
     const other=(await (await send({action:"save",notes:{...notes,label:"Case B"},confirmed:false})).json()).case;
     expect(other.id).not.toBe(draft.id);
     expect(other.proposal).toBeNull();
@@ -104,6 +120,7 @@ describe("customer-led pilot API",()=>{
     expect(edited.proposal).toBeNull();
     expect(edited.order).toBeNull();
     expect(edited.estimate).toBeNull();
+    expect(edited.deliveryAttempts).toBeUndefined();
     expect((await send(quote)).status).toBe(409);
     expect((await send(release)).status).toBe(409);
     expect((await send({action:"propose",id:edited.id,revision:edited.revision})).status).toBe(409);

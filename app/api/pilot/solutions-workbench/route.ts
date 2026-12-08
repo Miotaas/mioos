@@ -3,6 +3,7 @@ import {prisma} from "@/lib/db";
 import {planSolutions} from "@/lib/divisions/solutions-workbench";
 import {type DiscoveryCase,buildAcceptancePlan,discoveryStory,getNotes,idPattern,makeEngineeringOrder,readyForReview,reviewAcceptance} from "@/lib/divisions/solutions-discovery";
 
+import {recordDelivery} from "@/lib/divisions/solutions-delivery";
 import {estimateCase} from "@/lib/divisions/solutions-economics";
 
 export const dynamic="force-dynamic";
@@ -44,7 +45,7 @@ export async function POST(request:Request){
     if(!input||typeof input!=="object"||Array.isArray(input))throw new Error();
   }catch{return json({error:"Ongeldige klantcase."},400);}
   const {action,id,revision}=input;
-  if(action!=="save"&&action!=="propose"&&action!=="approve-build"&&action!=="estimate")return json({error:"Ongeldige stap."},400);
+  if(action!=="save"&&action!=="propose"&&action!=="approve-build"&&action!=="estimate"&&action!=="submit-build"&&action!=="record-test")return json({error:"Ongeldige stap."},400);
   if(id!==undefined&&(typeof id!=="string"||!idPattern.test(id)||!validRevision(revision)))
     return json({error:"Ongeldige caseversie."},400);
   if(id===undefined&&(action!=="save"||revision!==undefined))return json({error:"Sla eerst de klantcase op."},400);
@@ -78,6 +79,13 @@ export async function POST(request:Request){
     }
 
     if(!row||!saved?.confirmed||!readyForReview(saved.notes))return json({error:"Bevestig eerst de klantvraag en het succescriterium."},409);
+    if(action==="submit-build"||action==="record-test"){
+      const result=recordDelivery(saved,input,new Date().toISOString(),randomUUID());
+      if("error" in result)return json({error:result.error},result.status);
+      if(result.status===201&&!(await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(result.case)}})).count)
+        return json({error:"De case is intussen gewijzigd. Vernieuw de pagina."},409);
+      return json({case:result.case},result.status);
+    }
     if(action==="estimate"){
       if(!saved.proposal)return json({error:"Maak eerst een intern voorstel voor deze klantcase."},409);
       const estimate=estimateCase(input.priceCents,input.costCents,new Date().toISOString());
