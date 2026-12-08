@@ -137,3 +137,19 @@ met risicocontrole. Dat zijn plannen, geen externe uitvoeringen. Elke divisie
 werkt met alleen haar eigen input en opdracht; mislukt onderzoek blijft
 geblokkeerd en de andere divisies kunnen verder. Maximaal twintig records en
 één wachtende of lopende opdracht per divisie in deze proefdatabase.
+
+## Op je eigen pc vóór samenvoegen
+
+Gebruik een aparte kopie van de conceptrelease, geen productiedatabase en
+geen echte API-sleutels. Draai eerst de productiebuild en `npm run pilot:smoke`.
+Start de proef lokaal met een eigen datamap en fictieve notities. Open
+Bedrijf → Technische pilotstatus. Verwacht zonder model vier duidelijke
+meldingen dat het model niet is ingesteld. Met het lokale model en de
+divisies aan moet hun status een recent werkersignaal tonen.
+
+Controleer één fictief signaal per divisie, inclusief een bevestigde
+Solutions-case. Controleer wachtrij, resultaat en minstens één blokkade.
+Het controlepaneel toont alleen lokale aggregaten en geen klantnotities.
+Een werkersignaal is geen bewijs dat een extern kanaal, klantuitrol of
+verdienmodel werkt. Herstart de pilot en controleer dat een oud werkersignaal
+niet telt als bewijs voor de nieuwe start.

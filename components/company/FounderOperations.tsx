@@ -5,6 +5,7 @@ import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, ClipboardList, Lay
 import { useAppStore } from "@/store/appStore";
 import type { FounderQueueState } from "@/lib/founder-dashboard/types";
 import { DivisionLab } from "./DivisionLab";
+import { PilotStatus } from "./PilotStatus";
 import { isLabDivision } from "@/lib/divisions/division-lab";
 import { getMandate } from "@/lib/divisions/mandates";
 import { useFounderSnapshot } from "./useFounderSnapshot";
@@ -142,6 +143,7 @@ export function FounderOperations() {
             </dl>
           </section>
 
+          <PilotStatus/>
           <section aria-labelledby="founder-divisions-heading" className={panelClass}>
             <h2 id="founder-divisions-heading" className="flex items-center gap-2.5 font-serif text-xl text-text-primary">
               <Layers3 aria-hidden="true" className="text-accent-cyan" size={18} /> Divisies

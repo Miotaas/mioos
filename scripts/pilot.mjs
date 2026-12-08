@@ -97,6 +97,11 @@ async function verify(url,env,since) {
   const view=await result.json();
   assert.equal(view.stopState,"paused");
   assert.equal((await response(url+"/api/pilot/solutions-workbench")).status,401);
+  const readiness=url+"/api/pilot/readiness";
+  assert.equal((await response(readiness)).status,401);
+  const local=(await (await response(readiness,{headers})).json()).divisions;
+  assert.equal(local.length,4);
+  if(smoke)assert.ok(local.every(item=>item.state==="model_missing"));
   const lab=url+"/api/pilot/division-lab?division=mio-media";
   assert.equal((await response(lab)).status,401);
   assert.equal((await response(lab,{method:"POST",headers})).status,403);
@@ -157,7 +162,7 @@ async function verify(url,env,since) {
 }
 async function start(env,port,localModel,autoresearch,labs) {
   const nodes=[child(["--import","tsx","runtime/runtime-worker.ts"],env),child(["node_modules/next/dist/bin/next","start","--hostname",socketHost,"--port",String(port)],localModel?{...env,MIOOS_PILOT_LOCAL_MODEL:localModel,MIOOS_PILOT_AUTORESEARCH:String(autoresearch),MIOOS_PILOT_LAB_DIVISIONS:labs}:env)];
-  if(localModel&&(autoresearch||labs))nodes.push(child(["--import","tsx","scripts/pilot-solutions-worker.ts"],{PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_LOCAL_MODEL:localModel,MIOOS_PILOT_AUTORESEARCH:String(autoresearch),MIOOS_PILOT_LAB_DIVISIONS:labs}));
+  if(localModel&&(autoresearch||labs))nodes.push(child(["--import","tsx","scripts/pilot-solutions-worker.ts"],{PATH:env.PATH,HOME:env.HOME,NODE_ENV:env.NODE_ENV,DATABASE_URL:env.DATABASE_URL,MIOOS_PILOT:"true",MIOOS_PILOT_LOCAL_MODEL:localModel,MIOOS_PILOT_AUTORESEARCH:String(autoresearch),MIOOS_PILOT_LAB_DIVISIONS:labs,MIOOS_PILOT_BOOT_ID:env.MIOOS_PILOT_BOOT_ID}));
   return nodes;
 }
 async function main() {
@@ -171,7 +176,7 @@ async function main() {
   if(!username||!password||password.length<16||!secret||secret.length<32) throw new Error("Set MIOOS_USERNAME, MIOOS_PASSWORD (16+ characters), and SESSION_SECRET (32+ characters) outside the checkout.");
   const data=smoke?(temp=mkdtempSync(join(tmpdir(),"mioos-pilot-"))):(process.env.MIOOS_PILOT_DATA_DIR??join(homedir(),".local","share","mioos-pilot"));
   const database=prepare(data);
-  const env={PATH:process.env.PATH??"",HOME:homedir(),NODE_ENV:"production",NEXT_TELEMETRY_DISABLED:"1",DATABASE_URL:`file:${database}`,MIOOS_PILOT:"true", MIOOS_PILOT_FIXTURE:String(smoke),MIOOS_USERNAME:username,MIOOS_PASSWORD:password,SESSION_SECRET:secret,RUNTIME_INTERVAL_MS:smoke?"1000":"60000"};
+  const env={PATH:process.env.PATH??"",HOME:homedir(),NODE_ENV:"production",NEXT_TELEMETRY_DISABLED:"1",DATABASE_URL:`file:${database}`,MIOOS_PILOT:"true", MIOOS_PILOT_BOOT_ID:randomBytes(16).toString("hex"), MIOOS_PILOT_FIXTURE:String(smoke),MIOOS_USERNAME:username,MIOOS_PASSWORD:password,SESSION_SECRET:secret,RUNTIME_INTERVAL_MS:smoke?"1000":"60000"};
   // Opt in to a local model for the web process only. No provider keys are forwarded.
   const localModel=process.env.MIOOS_PILOT_LOCAL_MODEL;
   if(!smoke&&localModel){
