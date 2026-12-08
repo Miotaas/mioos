@@ -1,11 +1,12 @@
 import type { PrismaClient } from "@prisma/client";
-import { prisma } from "./db";
+// Load the worker client only for the worker entry points; injected queue tests own their client.
 import { isAutonomyPaused } from "../lib/governance/emergency-stop";
 import { assignmentScope, checkQueueDispatch, QUEUE_SCOPE_ERRORS, type Scope } from "../lib/divisions/queue-scope";
 
 export async function enqueueItem(opts:{
   teamId:string; assignmentId?:string|null; title:string; description?:string|null; priority?:string; source?:string;
 }):Promise<string> {
+  const { prisma } = await import("./db");
   const item=await prisma.runtimeQueue.create({data:{
     teamId:opts.teamId,assignmentId:opts.assignmentId??null,title:opts.title,description:opts.description??null,
     priority:opts.priority??"medium",source:opts.source??"runtime",status:"queued",
@@ -49,6 +50,7 @@ export async function drainDivisionQueue(db:PrismaClient, execute:Execute, limit
 }
 
 export async function processQueue() {
+  const { prisma } = await import("./db");
   const {executeDivisionQueueAssignment}=await import("../lib/divisions/execute-queued");
   return drainDivisionQueue(prisma,executeDivisionQueueAssignment,Number(process.env.RUNTIME_MAX_QUEUE_PER_TICK??"2"));
 }
