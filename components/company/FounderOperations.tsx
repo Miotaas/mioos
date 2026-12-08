@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { Activity, AlertTriangle, ArrowUpRight, CheckCircle2, ClipboardList, Layers3, RefreshCw, Search, Shield } from "lucide-react";
 import { useAppStore } from "@/store/appStore";
 import type { FounderQueueState } from "@/lib/founder-dashboard/types";
+import { DivisionLab } from "./DivisionLab";
+import { isLabDivision } from "@/lib/divisions/division-lab";
 import { getMandate } from "@/lib/divisions/mandates";
 import { useFounderSnapshot } from "./useFounderSnapshot";
 
@@ -167,6 +169,8 @@ export function FounderOperations() {
               })}
             </div>
           </section>
+
+          {isLabDivision(division)&&<DivisionLab key={division} division={division}/>}
 
           <section aria-labelledby="founder-queue-heading" className={panelClass}>
             <h2 tabIndex={-1} id="founder-queue-heading" className="flex scroll-m-4 items-center gap-2.5 font-serif text-xl text-text-primary">

@@ -125,3 +125,15 @@ staat de case op geblokkeerd in plaats van eindeloos te worden herhaald.
 Een ouder dan twee minuten afgebroken uitvoering wordt eveneens geblokkeerd.
 Start toont wachtrij, onderzoek en blokkade. Deze opt-in zet geen live runner,
 contacten, betalingsfuncties of andere divisies aan.
+
+### Media, Commerce en Capital Lab
+
+Zet alleen de gewenste lokale wachtrijen aan, bijvoorbeeld met
+`MIOOS_PILOT_LAB_DIVISIONS=mio-media,mio-commerce,mio-capital` en een lokaal model.
+Open de divisie onder Bedrijf; een fictief bronsignaal wordt opgeslagen in de
+eigen wachtrij en start de proef automatisch. Media maakt een contentproef,
+Commerce een vraagvalidatieproef en Capital Lab uitsluitend een simulatieplan
+met risicocontrole. Dat zijn plannen, geen externe uitvoeringen. Elke divisie
+werkt met alleen haar eigen input en opdracht; mislukt onderzoek blijft
+geblokkeerd en de andere divisies kunnen verder. Maximaal twintig records en
+één wachtende of lopende opdracht per divisie in deze proefdatabase.
