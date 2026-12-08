@@ -8,7 +8,7 @@ import { AIPanel } from "@/components/layout/AIPanel";
 import { CommandView } from "@/components/command/CommandView";
 import { RevenueView } from "@/components/revenue/RevenueView";
 import { OpportunitiesView } from "@/components/opportunities/OpportunitiesView";
-import { WorkforceView } from "@/components/workforce/WorkforceView";
+import { DivisionCockpit } from "@/components/workforce/DivisionCockpit";
 import { DecisionsView } from "@/components/decisions/DecisionsView";
 import { LifeView } from "@/components/life/LifeView";
 import { SettingsView } from "@/components/settings/SettingsView";
@@ -56,7 +56,7 @@ export default function Home() {
           {activeView === "today"     && <ErrorBoundary label="Start"><FounderHome /></ErrorBoundary>}
           {activeView === "decide"    && <ErrorBoundary label="Decide"><DecisionsView /></ErrorBoundary>}
           {activeView === "projects"  && <ErrorBoundary label="Projects"><ProjectsView /></ErrorBoundary>}
-          {activeView === "workforce" && <ErrorBoundary label="Workforce"><WorkforceView /></ErrorBoundary>}
+          {activeView === "workforce" && <ErrorBoundary label="Workforce"><DivisionCockpit /></ErrorBoundary>}
           {activeView === "life"      && <ErrorBoundary label="Life"><LifeView /></ErrorBoundary>}
           {activeView === "settings"  && <ErrorBoundary label="Settings"><SettingsView /></ErrorBoundary>}
 
