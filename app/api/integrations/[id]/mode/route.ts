@@ -30,7 +30,7 @@ export async function PATCH(
   }
 
   // Safety gate: autonomous_limited is blocked for high-risk connectors
-  const highRiskSlugs = ["meta-ads", "google-ads", "smtp", "broker-api", "exchange-api"];
+  const highRiskSlugs = ["meta-ads", "google-ads", "smtp", "stripe", "broker-api", "exchange-api"];
   if (mode === "autonomous_limited" && highRiskSlugs.includes(slug)) {
     return NextResponse.json(
       { error: "Autonomous limited mode is not allowed for this connector. Use approval_required." },

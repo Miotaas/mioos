@@ -25,7 +25,7 @@ afterEach(async () => {
   await prisma.executionHistory.deleteMany();
   await prisma.actionResult.deleteMany();
   await prisma.emailDraft.deleteMany();
-  await prisma.connectorConfig.deleteMany({where: {slug: "smtp"}});
+  await prisma.connectorConfig.deleteMany({where: {slug: {in: ["smtp", "stripe"]}}});
   await prisma.approval.deleteMany();
   await prisma.revenueEntry.deleteMany();
   await prisma.prospect.deleteMany();
@@ -115,6 +115,7 @@ it("does not send the second approved draft after the first send activates the s
 });
 
 it("stops between Stripe steps, preserves an audit hold, and does not auto-retry on resume", async () => {
+  await prisma.connectorConfig.create({data: {slug: "stripe", mode: "approval_required"}});
   const base = "https://api.stripe.com/v1";
   vi.stubEnv("STRIPE_SECRET_KEY", "test-placeholder");
   await prisma.workforceTeam.create({data: {name: "Sales Fixture", slug: "sales", departmentType: "sales"}});
@@ -142,6 +143,7 @@ it("stops between Stripe steps, preserves an audit hold, and does not auto-retry
 });
 
 it("does not swallow a stop before Stripe subscription invoice finalization", async () => {
+  await prisma.connectorConfig.create({data: {slug: "stripe", mode: "approval_required"}});
   const base = "https://api.stripe.com/v1";
   vi.stubEnv("STRIPE_SECRET_KEY", "test-placeholder");
   await prisma.workforceTeam.create({data: {name: "Sales Fixture", slug: "sales", departmentType: "sales"}});
