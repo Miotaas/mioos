@@ -56,7 +56,30 @@ The smoke test uses a throwaway database. It checks login, a secure session cook
  
 ## Rollback and upgrade
  
-Stop the service before backing up the pilot directory (including SQLite sidecar files if present); protect it like the login config. Keep the last reviewed build and a matching DB backup. If an upgrade requires a schema change, verify it in a copy before upgrading the pilot. The launcher will not auto-migrate a DB on restart. Never remove a launch lock while its server or worker is still running.
+For the private Linux pilot, use Python 3.8+ (standard library only). Store
+snapshots outside the checkout, in an owner-only directory on a local
+filesystem. Run the commands as the pilot service account or a designated
+backup operator with access to the data. Treat backups as sensitive.
+
+```sh
+python3 scripts/pilot-backup.py backup /var/lib/mioos-pilot /private-backups/pilot-2026-12-09.db
+python3 scripts/pilot-backup.py stage-restore /private-backups/pilot-2026-12-09.db /var/lib/mioos-pilot-rehearsal
+```
+
+Backup uses SQLite's snapshot API, so committed WAL changes are included;
+do not copy a running pilot's raw `pilot.db` alone. Both commands validate
+integrity and the active emergency stop, and refuse to overwrite existing
+data. Staging does not stop or start any service. It creates a separate
+directory with the pilot marker and database, not the environment or secrets.
+Start the matching reviewed build against that staged directory on a separate
+loopback port, without live integrations, and verify login, the worker and
+saved dossiers before considering a switch.
+
+Keep the last reviewed build and a matching DB snapshot. Stop the service and
+take a final snapshot before switching the service to another data directory;
+keep the original directory for rollback. If an upgrade requires a schema
+change, verify it in a copy first. The launcher will not auto-migrate a DB on
+restart. Never remove a launch lock while its server or worker is still running.
 
 ### Klantcases: eerst discovery, dan ontwerp
 

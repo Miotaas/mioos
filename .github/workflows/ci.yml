@@ -32,6 +32,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Test
         run: npm test
+      - name: Verify SQLite pilot backup and restore
+        run: python3 scripts/test-pilot-backup.py
       - name: Rehearse the division-scoped Solutions workflow
         run: npm run rehearsal:solutions
       - name: Build (smoke test)
