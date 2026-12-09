@@ -40,3 +40,33 @@ jobs:
         run: npm run build
       - name: Test private pilot routes through HTTP
         run: npm run pilot:smoke
+
+  windows-pilot:
+    name: Windows pilot
+    runs-on: windows-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    env:
+      DATABASE_URL: "file:./ci-windows.db"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Generate the SQLite client
+        run: npx prisma generate
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Test
+        run: npm test
+      - name: Build the pilot
+        run: npm run build
+      - name: Verify the private pilot and restart
+        run: npm run pilot:smoke

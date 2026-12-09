@@ -15,6 +15,13 @@ npm run pilot:smoke
  
 The smoke test uses a throwaway database. It checks login, a secure session cookie, private dashboard access, four divisions, real worker heartbeat, watch-queue retention and write refusal. It restarts both processes against the same DB and checks again. Separately, `npm run rehearsal:solutions` runs the fictional Solutions workflow. The live pilot is **not** populated with fake tasks. From **Start → Solutions-proefronde** the owner can explicitly run the fixed fictitious case once per pilot database. It records five internal steps and one review; subsequent clicks retrieve that result. No live queue task is executed.
  
+CI also runs the test suite, build and restart rehearsal on Windows. The
+hosted Windows run is an early check, not a substitute for testing the same
+candidate commit on the actual pilot PC. Use a separate checkout and a scratch
+database; do not overwrite the running local installation or merge before
+that PC check. The smoke command creates its own fixtures and never sends
+mail or calls a payment provider.
+
 ## Install on your private server
  
 1. Check out the reviewed release commit into a dedicated folder such as `/opt/mioos-pilot`. Run the build steps above as the dedicated non-root service account or arrange files to be readable by it.
