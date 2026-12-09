@@ -17,8 +17,8 @@ export async function POST(
   if (def.envKeys.length === 0) {
     await prisma.connectorConfig.upsert({
       where:  { slug },
-      update: { status: "connected", lastTestedAt: new Date(), lastError: null },
-      create: { slug, status: "connected", mode: def.defaultMode, lastTestedAt: new Date() },
+      update: { status: "local_only", lastTestedAt: new Date(), lastError: null },
+      create: { slug, status: "local_only", mode: def.defaultMode, lastTestedAt: new Date() },
     });
     return NextResponse.json({ ok: true, message: "No external connection required. Always available." });
   }
@@ -36,17 +36,14 @@ export async function POST(
     );
   }
 
-  // For placeholder connectors, env vars being present is sufficient to report "ready"
-  if (def.isPlaceholder) {
+  // Credential presence is not proof of provider access.
+  if (def.isPlaceholder || !["shopify", "stripe"].includes(slug)) {
     await prisma.connectorConfig.upsert({
-      where:  { slug },
-      update: { status: "connected", lastTestedAt: new Date(), lastError: null },
-      create: { slug, status: "connected", mode: def.defaultMode, lastTestedAt: new Date() },
+      where: { slug },
+      update: { status: "configured", maskedHint: null, lastTestedAt: null, lastError: null },
+      create: { slug, status: "configured", mode: def.defaultMode },
     });
-    return NextResponse.json({
-      ok:      true,
-      message: "Environment variables are set. Live connection test not yet implemented for this connector.",
-    });
+    return NextResponse.json({ ok: false, message: "Configuration present; provider connectivity has not been verified." });
   }
 
   // Real connectivity tests for implemented connectors
@@ -56,10 +53,14 @@ export async function POST(
     switch (slug) {
       case "shopify": {
         const domain = process.env.SHOPIFY_STORE_DOMAIN!;
+        if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(domain)) {
+          throw new Error("Shopify domain must be a myshopify.com store hostname.");
+        }
         const token  = process.env.SHOPIFY_ACCESS_TOKEN!;
         const res = await businessFetch(`https://${domain}/admin/api/2024-01/shop.json`, {
           headers: { "X-Shopify-Access-Token": token },
           signal:  AbortSignal.timeout(5000),
+          redirect: "error",
         });
         if (!res.ok) throw new Error(`Shopify API returned ${res.status}`);
         testResult = "Shopify store connected.";
@@ -69,29 +70,26 @@ export async function POST(
         const res = await businessFetch("https://api.stripe.com/v1/balance", {
           headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` },
           signal:  AbortSignal.timeout(5000),
+          redirect: "error",
         });
         if (!res.ok) throw new Error(`Stripe API returned ${res.status}`);
         testResult = "Stripe account accessible.";
         break;
       }
       default:
-        // Implemented but no live test yet — env vars are confirmed present
-        testResult = "Environment variables verified. Live endpoint test not yet implemented.";
+        throw new Error("No provider probe implemented.");
     }
-
-    const first = process.env[def.envKeys[0]] ?? "";
-    const maskedHint = first.length >= 4 ? `••••${first.slice(-4)}` : null;
 
     await prisma.connectorConfig.upsert({
       where:  { slug },
-      update: { status: "connected", maskedHint, lastTestedAt: new Date(), lastError: null },
-      create: { slug, status: "connected", mode: def.defaultMode, maskedHint, lastTestedAt: new Date() },
+      update: { status: "verified_read", maskedHint: null, lastTestedAt: new Date(), lastError: null },
+      create: { slug, status: "verified_read", mode: def.defaultMode, maskedHint: null, lastTestedAt: new Date() },
     });
 
     return NextResponse.json({ ok: true, message: testResult });
   } catch (err) {
-    if (err instanceof EmergencyStopError) return NextResponse.json({ error: err.message }, { status: 423 });
-    const message = err instanceof Error ? err.message : String(err);
+    if (err instanceof EmergencyStopError) return NextResponse.json({ ok: false, message: err.message }, { status: 423 });
+    const message = "Provider read test failed. Check configuration and network access.";
     await prisma.connectorConfig.upsert({
       where:  { slug },
       update: { status: "error", lastError: message, lastTestedAt: new Date() },

@@ -8,7 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   CATEGORY_ORDER, CATEGORY_LABELS, MODE_LABELS, MODE_DESCRIPTIONS,
-  ConnectorCategory, ConnectorMode,
+  ConnectorCategory, ConnectorMode, ConnectorStatus,
 } from "@/lib/integrations/connector-catalog";
 
 interface ConnectorState {
@@ -21,7 +21,7 @@ interface ConnectorState {
   safetyNote:    string;
   isPlaceholder: boolean;
   envKeys:       string[];
-  status:        "not_connected" | "connected" | "error";
+  status:        ConnectorStatus;
   mode:          ConnectorMode;
   maskedHint:    string | null;
   lastTestedAt:  string | null;
@@ -34,12 +34,15 @@ const MODE_OPTIONS: ConnectorMode[] = [
 ];
 
 function StatusBadge({ status }: { status: ConnectorState["status"] }) {
-  if (status === "connected") {
+  if (status === "verified_read") {
     return (
       <span className="flex items-center gap-1 text-[11px] font-medium text-accent-green">
-        <CheckCircle2 className="w-3 h-3" /> Connected
+        <CheckCircle2 className="w-3 h-3" /> Read access tested
       </span>
     );
+  }
+  if (status === "configured" || status === "local_only") {
+    return <span className="text-[11px] font-medium text-text-muted">{status === "configured" ? "Configured · not verified" : "Local only"}</span>;
   }
   if (status === "error") {
     return (
@@ -129,7 +132,7 @@ function ConnectorCard({
       "bg-surface-2 border rounded-xl p-4 space-y-3 transition-colors",
       connector.isPlaceholder
         ? "border-studio-line opacity-60"
-        : connector.status === "connected"
+        : connector.status === "verified_read"
           ? "border-studio-line"
           : connector.status === "error"
             ? "border-accent-red/20"

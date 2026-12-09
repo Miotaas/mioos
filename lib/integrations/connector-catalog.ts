@@ -9,7 +9,15 @@
 export type AuthType = "api_key" | "oauth" | "smtp" | "none";
 export type ConnectorCategory = "ecommerce" | "automation_sales" | "youtube" | "crypto_stock";
 export type ConnectorMode = "disabled" | "draft_only" | "approval_required" | "autonomous_limited";
-export type ConnectorStatus = "not_connected" | "connected" | "error";
+export type ConnectorStatus = "not_connected" | "configured" | "verified_read" | "local_only" | "error";
+
+/** Old "connected" records could be written by a mere environment check. */
+export function connectorStatus(stored: string | undefined, missingKeys: string[]): ConnectorStatus {
+  if (missingKeys.length > 0) return stored === "error" ? "error" : "not_connected";
+  if (stored === "connected") return "configured";
+  if (stored === "configured" || stored === "verified_read" || stored === "local_only" || stored === "error") return stored;
+  return "not_connected";
+}
 
 export interface ConnectorDef {
   slug: string;
