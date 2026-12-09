@@ -7,6 +7,7 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db";
+import { PATCH } from "@/app/api/drafts/[id]/route";
 import { processOutboundEmail } from "@/lib/actions/executor";
 import { setEmailProviderForTesting } from "@/lib/providers";
 import { FakeEmailProvider } from "../fakes/fake-email-provider";
@@ -86,6 +87,35 @@ describe("processOutboundEmail — approval gate", () => {
       expect(await prisma.actionResult.count({ where: { approvalId: approval.id } })).toBe(0);
     },
   );
+
+  it("does not send an email linked to an unrelated approval", async () => {
+    const { approval } = await seedOutreach("approved", "wrong-type@example.test");
+    await prisma.approval.update({ where: { id: approval.id }, data: { decisionType: "approve_invoice" } });
+    expect((await processOutboundEmail()).sent).toBe(0);
+    expect(email.sends).toHaveLength(0);
+  });
+
+  it("holds an ambiguous provider failure and refuses to requeue it", async () => {
+    const { draft } = await seedOutreach("approved", "ambiguous@example.test");
+    let attempts = 0;
+    setEmailProviderForTesting({
+      id: "ambiguous-fixture",
+      isConfigured: () => true,
+      send: async () => { attempts++; throw new Error("Connection lost after send"); },
+    });
+    expect((await processOutboundEmail()).failed).toBe(1);
+    expect((await processOutboundEmail()).sent).toBe(0);
+    const response = await PATCH(new Request("https://example.test", { method: "PATCH", body: JSON.stringify({ draftType: "email", status: "draft" }) }) as never, { params: Promise.resolve({ id: draft.id }) });
+    expect(response.status).toBe(409);
+    expect(attempts).toBe(1);
+  });
+
+  it("does not allow altering approved draft content", async () => {
+    const { draft } = await seedOutreach("approved", "approved-edit@example.test");
+    const result = await PATCH(new Request("https://example.test", { method: "PATCH", body: JSON.stringify({ draftType: "email", content: "Changed after approval" }) }) as never, { params: Promise.resolve({ id: draft.id }) });
+    expect(result.status).toBe(409);
+    expect((await prisma.emailDraft.findUniqueOrThrow({ where: { id: draft.id } })).body).toBe(draft.body);
+  });
 
   it("sends only the approved draft when approved and unapproved drafts are mixed", async () => {
     await seedOutreach("pending", "pending-mix@example.test");

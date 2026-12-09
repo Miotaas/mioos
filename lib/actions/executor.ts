@@ -58,9 +58,9 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
   );
   const approvals = await prisma.approval.findMany({
     where: { id: { in: approvalIds } },
-    select: { id: true, status: true },
+    select: { id: true, status: true, decisionType: true },
   });
-  const approvedIds = new Set(approvals.filter((a) => a.status === "approved").map((a) => a.id));
+  const approvedIds = new Set(approvals.filter((a) => a.status === "approved" && a.decisionType === "approve_outreach").map((a) => a.id));
 
   for (const draft of candidates) {
     const approvalId = draft.sourceApprovalId as string;
@@ -75,7 +75,7 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
 
     // Send-once lock: atomically claim the draft. Only one worker wins.
     const claim = await prisma.emailDraft.updateMany({
-      where: { id: draft.id, status: { in: ["draft", "ready"] } },
+      where: { id: draft.id, updatedAt: draft.updatedAt, status: { in: ["draft", "ready"] } },
       data: { status: "sending" },
     });
     if (claim.count !== 1) { summary.skipped++; continue; }
@@ -101,6 +101,13 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
         throw new Error("Email provider not configured — cannot send approved outreach");
       }
 
+      const currentApproval = await prisma.approval.findUnique({ where: { id: approvalId } });
+      if (currentApproval?.status !== "approved" || currentApproval.decisionType !== "approve_outreach") {
+        await prisma.emailDraft.update({ where: { id: draft.id }, data: { status: draft.status } });
+        await prisma.executionHistory.update({ where: { id: exec.id }, data: { status: "stopped", error: "Outreach approval no longer valid", executedAt: new Date() } });
+        summary.skipped++;
+        continue;
+      }
       await assertNotStopped();
       const { messageId } = await emailProvider.send({
         to: draft.recipientEmail as string,
@@ -164,7 +171,7 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
         update: {
           actionType: "email.send",
           status: "failed",
-          title: "Outreach send failed",
+          title: "Outreach requires delivery reconciliation",
           targetType: "email_draft",
           targetId: draft.id,
           error: message,
@@ -173,7 +180,7 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
           approvalId,
           actionType: "email.send",
           status: "failed",
-          title: "Outreach send failed",
+          title: "Outreach requires delivery reconciliation",
           targetType: "email_draft",
           targetId: draft.id,
           error: message,
