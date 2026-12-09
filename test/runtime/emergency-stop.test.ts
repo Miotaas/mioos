@@ -25,6 +25,7 @@ afterEach(async () => {
   await prisma.executionHistory.deleteMany();
   await prisma.actionResult.deleteMany();
   await prisma.emailDraft.deleteMany();
+  await prisma.connectorConfig.deleteMany({where: {slug: "smtp"}});
   await prisma.approval.deleteMany();
   await prisma.revenueEntry.deleteMany();
   await prisma.prospect.deleteMany();
@@ -73,6 +74,7 @@ it("keeps only reply checks and dedicated founder alerts on a paused runtime tic
     ["POST", legacy, () => new Response(null, {status: 200})],
     ["POST", dedicated, () => new Response(null, {status: 200})],
   ]);
+  await prisma.connectorConfig.create({data: {slug: "smtp", mode: "approval_required"}});
   const pending = await newDraft(1);
   await newDraft(2, "sent");
   await prisma.approval.create({data: {title: "Safety fixture", riskLevel: "critical", status: "pending"}});
@@ -103,6 +105,7 @@ it("does not send the second approved draft after the first send activates the s
     return result;
   });
   setEmailProviderForTesting(fakeEmail);
+  await prisma.connectorConfig.create({data: {slug: "smtp", mode: "approval_required"}});
   const first = await newDraft(1);
   const second = await newDraft(2);
   expect(await processOutboundEmail()).toMatchObject({sent: 1, failed: 0});

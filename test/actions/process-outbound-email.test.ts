@@ -41,6 +41,7 @@ async function resetTables() {
   await prisma.executionHistory.deleteMany();
   await prisma.emailDraft.deleteMany();
   await prisma.approval.deleteMany();
+  await prisma.connectorConfig.upsert({ where: {slug: "smtp"}, create: {slug: "smtp", mode: "approval_required"}, update: {mode: "approval_required"} });
 }
 
 describe("processOutboundEmail — approval gate", () => {
@@ -50,6 +51,42 @@ describe("processOutboundEmail — approval gate", () => {
     await resetTables();
     email = new FakeEmailProvider();
     setEmailProviderForTesting(email);
+  });
+
+  it.each([null, "disabled", "draft_only", "autonomous_limited", "unknown"])(
+    "keeps approved mail pending when SMTP mode is %s",
+    async mode => {
+      const { draft } = await seedOutreach("approved", "mode@example.test");
+      if (mode === null) await prisma.connectorConfig.delete({ where: { slug: "smtp" } });
+      else await prisma.connectorConfig.update({ where: { slug: "smtp" }, data: { mode } });
+
+      expect(await processOutboundEmail()).toMatchObject({ sent: 0, failed: 0 });
+      expect(email.sends).toHaveLength(0);
+      expect(await prisma.executionHistory.count()).toBe(0);
+      expect(await prisma.emailDraft.findUniqueOrThrow({ where: { id: draft.id } })).toMatchObject({ status: "draft" });
+
+      await prisma.connectorConfig.upsert({ where: { slug: "smtp" }, create: { slug: "smtp", mode: "approval_required" }, update: { mode: "approval_required" } });
+      expect((await processOutboundEmail()).sent).toBe(1);
+    }
+  );
+
+  it("leaves the next approved draft pending when SMTP is disabled mid-batch", async () => {
+    const first = await seedOutreach("approved", "first@example.test");
+    const second = await seedOutreach("approved", "second@example.test");
+    await prisma.emailDraft.update({ where: { id: first.draft.id }, data: { createdAt: new Date(0) } });
+    setEmailProviderForTesting({
+      id: "fixture",
+      isConfigured: () => true,
+      send: async msg => {
+        const result = await email.send(msg);
+        await prisma.connectorConfig.update({ where: { slug: "smtp" }, data: { mode: "disabled" } });
+        return result;
+      },
+    });
+
+    expect(await processOutboundEmail()).toMatchObject({ sent: 1, failed: 0 });
+    expect(email.sends.map(msg => msg.to)).toEqual(["first@example.test"]);
+    expect(await prisma.emailDraft.findUniqueOrThrow({ where: { id: second.draft.id } })).toMatchObject({ status: "draft" });
   });
 
   it("sends a draft whose approval is approved", async () => {

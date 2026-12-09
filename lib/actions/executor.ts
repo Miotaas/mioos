@@ -12,12 +12,13 @@
  * Safety invariants:
  *   - Nothing sends unless its Approval.status === "approved".
  *   - A draft is claimed atomically (draft|ready -> sending); only the claimer sends.
- *   - SMTP misconfiguration fails loudly and is recorded — never a silent success.
+ *   - Disabled or unconfigured SMTP leaves approved drafts waiting.
  */
 import type { EmailDraft } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { isValidEmail } from "@/lib/actions/email-send";
 import { getEmailProvider } from "@/lib/providers";
+import { allowsApprovedSmtp, assertApprovedSmtpMode, SmtpModeBlockedError } from "@/lib/integrations/smtp-mode";
 import { assertNotStopped, EmergencyStopError, isAutonomyPaused } from "@/lib/governance/emergency-stop";
 
 const requestedBatchSize = Number(process.env.OUTBOUND_EMAIL_BATCH ?? "10");
@@ -43,6 +44,9 @@ function bodyToText(body: string | null | undefined): string {
 
 export async function processOutboundEmail(): Promise<OutboundSummary> {
   const summary: OutboundSummary = { scanned: 0, sent: 0, failed: 0, skipped: 0 };
+  if (await isAutonomyPaused() || !(await allowsApprovedSmtp())) return summary;
+  const emailProvider = getEmailProvider();
+  if (!emailProvider.isConfigured()) return summary;
 
   // Apply approval eligibility before limiting the batch. Pending drafts
   // otherwise fill every batch and silently starve approved work behind them.
@@ -65,7 +69,7 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
     // Gate 2 — recipient must be a valid address (executor-only recipient sourcing).
     if (!isValidEmail(draft.recipientEmail)) { summary.skipped++; continue; }
 
-    if (await isAutonomyPaused()) break;
+    if (await isAutonomyPaused() || !(await allowsApprovedSmtp())) break;
 
     // Send-once lock: atomically claim the draft. Only one worker wins.
     const claim = await prisma.emailDraft.updateMany({
@@ -90,11 +94,6 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
     });
 
     try {
-      const emailProvider = getEmailProvider();
-      if (!emailProvider.isConfigured()) {
-        throw new Error("Email provider not configured — cannot send approved outreach");
-      }
-
       const currentApproval = await prisma.approval.findUnique({ where: { id: approvalId } });
       if (currentApproval?.status !== "approved" || currentApproval.decisionType !== "approve_outreach") {
         await prisma.emailDraft.update({ where: { id: draft.id }, data: { status: draft.status } });
@@ -102,6 +101,7 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
         summary.skipped++;
         continue;
       }
+      await assertApprovedSmtpMode();
       await assertNotStopped();
       const { messageId } = await emailProvider.send({
         to: draft.recipientEmail as string,
@@ -145,7 +145,7 @@ export async function processOutboundEmail(): Promise<OutboundSummary> {
 
       summary.sent++;
     } catch (err) {
-      if (err instanceof EmergencyStopError) {
+      if (err instanceof EmergencyStopError || err instanceof SmtpModeBlockedError) {
         await prisma.emailDraft.update({ where: { id: draft.id }, data: { status: draft.status } });
         await prisma.executionHistory.update({
           where: { id: exec.id }, data: { status: "stopped", error: err.message, executedAt: new Date() },
