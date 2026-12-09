@@ -168,6 +168,10 @@ async function verify(url,env,since) {
       const draft=await change({action:"save",notes,confirmed:false});
       assert.equal(draft.status,201);
       const stored=(await draft.json()).case;
+      const reviewUrl=workbench+"?"+new URLSearchParams({reviewId:stored.id,revision:String(stored.revision)});
+      assert.equal((await response(reviewUrl)).status,401);
+      assert.equal((await response(reviewUrl,{headers})).status,409);
+
       const dossier=await (await response(opportunities,{headers})).json();
       assert.equal(dossier.decisions,0);
       assert.equal(dossier.items.find(item=>item.reference===stored.id).source.observation,notes.evidence);

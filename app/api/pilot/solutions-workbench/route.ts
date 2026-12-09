@@ -5,6 +5,7 @@ import {type DiscoveryCase,getNotes,idPattern,makeEngineeringOrder,readyForRevie
 
 import {buildLeadTimePrototype,readLeadTimeSpec} from "@/lib/divisions/solutions-prototype";
 import {recordDelivery} from "@/lib/divisions/solutions-delivery";
+import {currentPilotReview} from "@/lib/divisions/holding-opportunities";
 import {estimateCase} from "@/lib/divisions/solutions-economics";
 
 export const dynamic="force-dynamic";
@@ -12,11 +13,22 @@ export const runtime="nodejs";
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
 const pilot=()=>process.env.MIOOS_PILOT==="true";
 let running=false;
-const validRevision=(value:unknown)=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=1;
+const validRevision=(value:unknown):value is number=>typeof value==="number"&&Number.isSafeInteger(value)&&value>=1;
 
-export async function GET(){
+export async function GET(request?:Request){
   if(!pilot()) return json({error:"Niet beschikbaar."},404);
   try{
+    const query=request?new URL(request.url).searchParams:null;
+    if(query&&(query.has("reviewId")||query.has("revision"))){
+      const id=query.get("reviewId"),rawRevision=query.get("revision");
+      const revision=rawRevision&&/^[1-9]\d*$/.test(rawRevision)?Number(rawRevision):null;
+      if(!id||!idPattern.test(id)||!validRevision(revision))
+        return json({error:"Ongeldige caseversie."},400);
+      const row=await prisma.systemConfig.findUnique({where:{key:prefix+id}});
+      const item=row?currentPilotReview([JSON.parse(row.value) as DiscoveryCase],{id,revision}):null;
+      if(!item)return json({error:"Dit besluit is intussen gewijzigd of niet meer open. Vernieuw het overzicht."},409);
+      return json({case:item,enabled:!!model(),autoResearch:autoResearchEnabled()});
+    }
     const rows=await prisma.systemConfig.findMany({where:{key:{startsWith:prefix}},orderBy:{updatedAt:"desc"},take:50});
     return json({enabled:!!model(),autoResearch:autoResearchEnabled(),cases:rows.map(row=>JSON.parse(row.value) as DiscoveryCase)});
   }catch{return json({error:"De klantcases konden niet worden geladen."},503);}

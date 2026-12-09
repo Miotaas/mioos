@@ -51,3 +51,29 @@ it("opens only the exact current Solutions decision and never a public signal or
   expect(currentPilotReview([{...ready,revision:2}],target!)).toBeNull();
   expect(currentPilotReview([confirmed],target!)).toBeNull();
 });
+
+it("reads the exact decision beyond the recent-case list and refuses a superseded revision",async()=>{
+  vi.stubEnv("MIOOS_PILOT","true");
+  const id="20000000-0000-0000-0000-000000000001";
+  const item={...ready,id};
+  const key=casePrefix+id;
+  await prisma.systemConfig.createMany({data:[
+    {key,value:JSON.stringify(item),updatedAt:new Date("2026-12-01")},
+    ...Array.from({length:51},(_,index)=>{
+      const draft={...confirmed,id:"new-draft-"+index,confirmed:false};
+      return {key:casePrefix+draft.id,value:JSON.stringify(draft),updatedAt:new Date("2026-12-08")};
+    }),
+  ]});
+  const {GET}=await import("@/app/api/pilot/solutions-workbench/route");
+  const list=await (await GET()).json();
+  expect(list.cases).toHaveLength(50);
+  expect(list.cases.some((entry:DiscoveryCase)=>entry.id===id)).toBe(false);
+  const review=(revision:string)=>GET(new Request("http://localhost/api/pilot/solutions-workbench?reviewId="+id+"&revision="+revision));
+  const result=await review("1");
+  expect(result.status).toBe(200);
+  expect(await result.json()).toMatchObject({case:{id,revision:1,notes:{label:ready.notes.label}}});
+  expect((await review("01")).status).toBe(400);
+  await prisma.systemConfig.update({where:{key},data:{value:JSON.stringify({...confirmed,id,revision:2})}});
+  expect((await review("1")).status).toBe(409);
+  expect((await review("2")).status).toBe(409);
+});

@@ -67,12 +67,19 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
   useEffect(()=>{
     if(!reviewTarget)return;
     const controller=new AbortController();
+    const target=reviewTarget;
     async function open(){
       try{
-        const res=await fetch(url,{cache:"no-store",signal:controller.signal});
+        const params=new URLSearchParams({reviewId:target.id,revision:String(target.revision)});
+        const res=await fetch(url+"?"+params,{cache:"no-store",signal:controller.signal});
+        if(controller.signal.aborted)return;
+        if(res.status===409){openReviewedCase([],target);return;}
         if(!res.ok)throw new Error();
-        const data=await res.json() as {cases:DiscoveryCase[]};
-        if(!controller.signal.aborted){setPilot(true);openReviewedCase(data.cases,reviewTarget!);}
+        const data=await res.json() as {case:DiscoveryCase;enabled:boolean;autoResearch:boolean};
+        if(!controller.signal.aborted){
+          setPilot(true);setEnabled(data.enabled);setAutoResearch(data.autoResearch);
+          openReviewedCase([data.case],target);
+        }
       }catch{if(!controller.signal.aborted)setTargetNotice("Dit besluit kon niet worden geladen. Probeer het opnieuw.");}
     }
     void open();
