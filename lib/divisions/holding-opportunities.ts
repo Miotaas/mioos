@@ -70,6 +70,17 @@ export function marketOpportunity(signal:MarketSignal,review?:MarketReview):Oppo
     proposedApproach:null,reportedResult:null,indicativePriceCents:null,receivedPaymentCents:null};
 }
 
+export type PilotReviewTarget={id:string;revision:number};
+export function pilotReviewTarget(item:Opportunity):PilotReviewTarget|null{
+  return item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&
+    item.phase==="founder_decision"&&item.needsFounder&&item.revision!==null
+    ?{id:item.reference,revision:item.revision}:null;
+}
+export function currentPilotReview(cases:readonly DiscoveryCase[],target:PilotReviewTarget){
+  const item=cases.find(row=>row.id===target.id&&row.revision===target.revision);
+  return item&&solutionsOpportunity(item).needsFounder?item:null;
+}
+
 export function founderOrder(items:readonly Opportunity[]){
   const rank=(item:Opportunity)=>item.needsFounder?0:item.phase==="blocked"?1:item.marketReview?.verdict==="investigate"?2:item.marketReview?.verdict==="dismiss"?4:3;
   return [...items].sort((a,b)=>rank(a)-rank(b)||b.updatedAt.localeCompare(a.updatedAt));

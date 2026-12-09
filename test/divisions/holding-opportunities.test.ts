@@ -1,7 +1,7 @@
 import {expect,it,vi} from "vitest";
 import {prisma} from "@/lib/db";
 import {emptyNotes,type DiscoveryCase} from "@/lib/divisions/solutions-discovery";
-import {founderOrder,labOpportunity,solutionsOpportunity} from "@/lib/divisions/holding-opportunities";
+import {currentPilotReview,founderOrder,labOpportunity,marketOpportunity,pilotReviewTarget,solutionsOpportunity} from "@/lib/divisions/holding-opportunities";
 import {labPrefix,type LabJob} from "@/lib/divisions/division-lab";
 import {casePrefix} from "@/lib/divisions/solutions-research";
 
@@ -38,4 +38,16 @@ it("reads only valid dossier references from the private pilot",async()=>{
   const data=await response.json();
   expect(data.decisions).toBe(1);
   expect(data.items.map((item:{division:string})=>item.division)).toEqual(["mio-solutions","mio-media"]);
+});
+
+it("opens only the exact current Solutions decision and never a public signal or lab plan",()=>{
+  const plan=solutionsOpportunity(ready);
+  const target=pilotReviewTarget(plan);
+  expect(target).toEqual({id:ready.id,revision:1});
+  expect(pilotReviewTarget(solutionsOpportunity(confirmed))).toBeNull();
+  expect(pilotReviewTarget(labOpportunity(media))).toBeNull();
+  expect(pilotReviewTarget(marketOpportunity({id:"123456-2026",title:"Openbare vraag",published:updatedAt}))).toBeNull();
+  expect(currentPilotReview([ready],target!)).toEqual(ready);
+  expect(currentPilotReview([{...ready,revision:2}],target!)).toBeNull();
+  expect(currentPilotReview([confirmed],target!)).toBeNull();
 });

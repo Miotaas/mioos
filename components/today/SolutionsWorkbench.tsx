@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useEffectEvent,useRef,useState} from "react";
+import {currentPilotReview,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
 import {discoveryFields,emptyNotes,readyForReview,type DiscoveryCase,type Notes} from "@/lib/divisions/solutions-discovery";
 
 import {SolutionsPrototype} from "./SolutionsPrototype";
@@ -12,7 +13,10 @@ const headers={"content-type":"application/json","X-MioOS-Pilot-Action":"solutio
 const button="min-h-10 rounded-md border border-studio-line px-3 text-sm font-semibold disabled:opacity-70";
 const primary=button+" border-transparent bg-accent-cyan text-white";
 
-export function SolutionsWorkbench({reload=0}:{reload?:number}={}){
+export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{reload?:number;reviewTarget?:PilotReviewTarget|null;onChanged?:()=>void;onClose?:()=>void}={}){
+  const detail=useRef<HTMLDivElement>(null),notice=useRef<HTMLDivElement>(null);
+  const [focusReview,setFocusReview]=useState(0);
+  const [targetNotice,setTargetNotice]=useState("");
   const [open,setOpen]=useState(false);
   const [pilot,setPilot]=useState(false),[enabled,setEnabled]=useState(false),[autoResearch,setAutoResearch]=useState(false);
   const [cases,setCases]=useState<DiscoveryCase[]>([]),[selected,setSelected]=useState<DiscoveryCase|null>(null);
@@ -46,6 +50,42 @@ export function SolutionsWorkbench({reload=0}:{reload?:number}={}){
     setTestMethod(item?.proposal?.acceptancePlan?.draftMethod??"");setTestEvidence("");
     setScope("");setApproved(false);setDirty(false);setError("");setStatus("");
   }
+  const openReviewedCase=useEffectEvent((current:DiscoveryCase[],target:PilotReviewTarget)=>{
+    if(dirty||busy||scope||testEvidence||approved||
+      (selected&&testMethod!==(selected.proposal?.acceptancePlan?.draftMethod??""))){
+      setTargetNotice("Rond je huidige casebewerking af voordat je een ander besluit opent.");
+      return;
+    }
+    const item=currentPilotReview(current,target);
+    if(!item){
+      setTargetNotice("Dit besluit is intussen gewijzigd of niet meer open. Vernieuw het overzicht.");
+      return;
+    }
+    setTargetNotice("");select(item);setOpen(true);
+    setFocusReview(n=>n+1);
+  });
+  useEffect(()=>{
+    if(!reviewTarget)return;
+    const controller=new AbortController();
+    async function open(){
+      try{
+        const res=await fetch(url,{cache:"no-store",signal:controller.signal});
+        if(!res.ok)throw new Error();
+        const data=await res.json() as {cases:DiscoveryCase[]};
+        if(!controller.signal.aborted){setPilot(true);openReviewedCase(data.cases,reviewTarget!);}
+      }catch{if(!controller.signal.aborted)setTargetNotice("Dit besluit kon niet worden geladen. Probeer het opnieuw.");}
+    }
+    void open();
+    return ()=>controller.abort();
+  // Effect events read the current form state without restarting the request.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[reviewTarget]);
+  useEffect(()=>{
+    if(focusReview===0)return;
+    detail.current?.scrollIntoView({block:"start"});
+    detail.current?.focus({preventScroll:true});
+  },[focusReview]);
+  useEffect(()=>{if(targetNotice){notice.current?.scrollIntoView({block:"nearest"});notice.current?.focus({preventScroll:true});}},[targetNotice]);
   async function submit(action:"save"|"propose"|"approve-build"){
     if(busy)return;
     if(action==="propose"&&(!enabled||!selected?.confirmed||dirty))return;
@@ -60,22 +100,26 @@ export function SolutionsWorkbench({reload=0}:{reload?:number}={}){
       const item=payload.case as DiscoveryCase;
       setCases(previous=>[item,...previous.filter(other=>other.id!==item.id)]);
       select(item);
+      onChanged?.();
       setStatus(action==="approve-build"?"Bouwopdracht klaargezet voor Engineering.":action==="propose"?(item.proposal?"Voorstel toegevoegd aan deze case.":"Onderzoek klaargezet."):item.confirmed?(item.researchJob?"Klantvraag bevestigd. Het onderzoek start vanzelf.":"Klantvraag bevestigd."):"Gespreksnotities opgeslagen.");
     }catch{setError("Deze stap is niet afgerond. Probeer het opnieuw.");}
     finally{setBusy(null);}
   }
-  if(!pilot)return null;
+  if(!pilot&&!targetNotice)return null;
   const proposal=!dirty?selected?.proposal:null;
   const queue=companyQueue(cases);
   const reviewCount=queue.filter(item=>caseStage(item)==="review").length;
   const stage=selected?departments[caseStage(selected)]:departments.discovery;
   function openCase(item:DiscoveryCase|null){select(item);setOpen(true);}
-  function closeCase(){select(null);setOpen(false);}
+  function closeCase(){select(null);setOpen(false);onClose?.();}
   return <section aria-labelledby="solutions-workbench-title" className="mt-4 rounded-lg border border-studio-line bg-surface-1 p-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 id="solutions-workbench-title" className="font-serif text-2xl">Solutions · klantcases</h2>
       <button type="button" className={primary} disabled={dirty||busy!==null} onClick={()=>openCase(null)}>Nieuwe klantcase</button>
     </div>
+    {targetNotice&&<div ref={notice} tabIndex={-1} role="status" className="mt-2 rounded border border-studio-line p-2 text-sm text-accent-amber">
+      {targetNotice} <button type="button" className={button} onClick={()=>{setTargetNotice("");if(!open)onClose?.();}}>Sluiten</button>
+    </div>}
     <p className="mt-1 text-sm text-text-secondary">Head of Solutions bewaakt de overdracht. Iedere case heeft één eigenaar voor de volgende stap.</p>
     {queue.length>0?<div className="mt-3">
       <p className="text-sm font-semibold">{queue.length} {queue.length===1?"klantcase":"klantcases"} · {reviewCount} wacht{reviewCount===1?"":"en"} op jouw besluit</p>
@@ -91,7 +135,7 @@ export function SolutionsWorkbench({reload=0}:{reload?:number}={}){
         })}
       </ul>
     </div>:<p className="mt-3 text-sm text-text-secondary">Nog geen cases. Begin met een gesprek en leg vast wat voor de klant als succes telt.</p>}
-    <div id="solutions-case-detail" hidden={!open} className="mt-4 border-t border-studio-line pt-3">
+    <div ref={detail} tabIndex={-1} id="solutions-case-detail" hidden={!open} className="mt-4 border-t border-studio-line pt-3">
     {open&&<>
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div><h3 className="font-serif text-xl">{selected?.notes.label??"Nieuwe klantcase"}</h3>

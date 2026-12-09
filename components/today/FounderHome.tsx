@@ -8,6 +8,8 @@ import {PilotRehearsal} from "./PilotRehearsal";
 import {SolutionsScout} from "./SolutionsScout";
 import {SolutionsWorkbench} from "./SolutionsWorkbench";
 import {HoldingOpportunities} from "./HoldingOpportunities";
+import {usePilotOpportunities} from "./usePilotOpportunities";
+import {pilotReviewTarget,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
 import {TodayView} from "./TodayView";
 import type {FounderSnapshot} from "@/lib/founder-dashboard/types";
 
@@ -35,6 +37,9 @@ function SystemLine({data}:{data:FounderSnapshot}) {
 
 export function FounderHome() {
   const [caseRefresh,setCaseRefresh]=useState(0);
+  const [pilotRefresh,setPilotRefresh]=useState(0);
+  const [reviewTarget,setReviewTarget]=useState<PilotReviewTarget|null>(null);
+  const pilot=usePilotOpportunities(pilotRefresh);
   const {snapshot,loading,error,refresh}=useFounderSnapshot();
   const setActiveView=useAppStore(s=>s.setActiveView);
   const [briefing,setBriefing]=useState(false);
@@ -43,6 +48,8 @@ export function FounderHome() {
     <div className="min-h-0 flex-1"><TodayView/></div>
   </div>;
 
+  const pilotDecisions=pilot.snapshot?.items.flatMap(item=>{const target=pilotReviewTarget(item);return target?[{item,target}]:[];})??[];
+  function refreshAll(){void refresh();setPilotRefresh(n=>n+1);}
   const queue=snapshot?.queue;
   const approvals=snapshot?.approvals.items??[];
   const blocked=queue?.items.filter(task=>task.state==="blocked")??[];
@@ -61,7 +68,7 @@ export function FounderHome() {
           <div className="flex flex-wrap items-center gap-2">
             {snapshot&&<span className={`hidden text-[11px] md:inline ${muted}`}>{error?"Laatst geladen":"Bijgewerkt"} {clock.format(new Date(snapshot.generatedAt))}</span>}
             <button type="button" className={button} onClick={()=>setBriefing(true)}><NotebookText size={14} aria-hidden="true"/> Briefing</button>
-            <button type="button" className={button} disabled={loading} onClick={()=>void refresh()} aria-label="Startscherm vernieuwen" title="Vernieuwen"><RefreshCw size={14} aria-hidden="true"/></button>
+            <button type="button" className={button} disabled={loading} onClick={refreshAll} aria-label="Startscherm vernieuwen" title="Vernieuwen"><RefreshCw size={14} aria-hidden="true"/></button>
           </div>
         </div>
         <h1 className="mt-4 font-serif text-4xl leading-none tracking-tight sm:text-5xl">Het bedrijf vandaag</h1>
@@ -81,6 +88,18 @@ export function FounderHome() {
               <button type="button" className={`${pill} ${queue?.counts.blocked?clay:quiet} ${focus} hover:underline`} onClick={()=>setActiveView("company")}>{queue?.counts.blocked??0} geblokkeerd</button>
             </div>}
           </div>
+          {pilot.available!==false&&<div className={`mt-2 border-t ${border} py-2`} aria-label="Pilotbesluiten">
+            <h3 className="text-sm font-semibold">Pilotbesluiten{!pilot.stale&&pilot.snapshot?` · ${pilotDecisions.length}`:""}</h3>
+            {pilot.stale?<p role="status" className={`text-xs ${muted}`}>Pilotbesluiten tijdelijk niet beschikbaar.</p>:!pilot.snapshot?<p className={`text-xs ${muted}`}>Pilotbesluiten laden…</p>:
+              pilotDecisions.length>0?<><ul>
+                {pilotDecisions.slice(0,3).map(({item,target})=><li key={item.key}>
+                  <button type="button" className={`flex min-h-10 w-full items-center justify-between gap-2 rounded text-left text-sm hover:bg-[#f2f2e8] ${focus}`} onClick={()=>setReviewTarget({...target})}>
+                    <span className="min-w-0 truncate">Solutions · {item.label}</span>
+                    <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-[#315843]"/>
+                  </button>
+                </li>)}
+              </ul>{pilotDecisions.length>3&&<a href="#holding-opportunities-heading" className={link}>Alle pilotbesluiten <ArrowUpRight size={13} aria-hidden="true"/></a>}</>:null}
+          </div>}
           {visibleApprovals.length||visibleBlocked.length?<ul className="mt-2">
             {visibleApprovals.map(item=><li key={`approval:${item.id}`} className={`border-t ${border}`}>
               <button type="button" className={`flex min-h-[52px] w-full items-center justify-between gap-2 rounded py-2 text-left hover:bg-[#f2f2e8] ${focus}`} onClick={()=>setActiveView("decide")}>
@@ -94,7 +113,7 @@ export function FounderHome() {
                 <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-[#315843]"/>
               </button>
             </li>)}
-          </ul>:<p className={`mt-3 border-t ${border} pt-3 text-sm ${muted}`}>{snapshot?"Geen open akkoorden of blokkades.":unavailable}</p>}
+          </ul>:<p className={`mt-3 border-t ${border} pt-3 text-sm ${muted}`}>{snapshot?"Geen operationele akkoorden of blokkades.":unavailable}</p>}
         </section>
 
         <section className={`min-w-0 rounded-lg border ${border} bg-surface-2 px-3 py-3 sm:px-4`} aria-labelledby="home-queue">
@@ -129,8 +148,8 @@ export function FounderHome() {
         </ul>:<p className={`text-xs ${muted}`}>Divisiestatus nog niet beschikbaar.</p>}
       </section>
       <SolutionsScout onHandoff={()=>setCaseRefresh(n=>n+1)}/>
-      <SolutionsWorkbench reload={caseRefresh}/>
-      <HoldingOpportunities/>
+      <SolutionsWorkbench reload={caseRefresh} reviewTarget={reviewTarget} onChanged={()=>setPilotRefresh(n=>n+1)}/>
+      <HoldingOpportunities snapshot={pilot.available===false?null:pilot.snapshot} stale={pilot.stale} onReview={setReviewTarget}/>
       <PilotRehearsal onFinished={()=>void refresh()}/>
       {partial&&<p className={`mt-3 flex items-center gap-1.5 text-[11px] ${muted}`}><AlertTriangle size={13} aria-hidden="true"/> Wachtrijstanden gaan over {queue?.items.length} geladen taken van in totaal {queue?.total}.</p>}
     </div>

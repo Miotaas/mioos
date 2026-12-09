@@ -1,32 +1,15 @@
 "use client";
-import {useEffect,useState} from "react";
-import type {Opportunity} from "@/lib/divisions/holding-opportunities";
+import type {Snapshot} from "./usePilotOpportunities";
+import {pilotReviewTarget,type Opportunity,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
 
-type Snapshot={items:Opportunity[];decisions:number;blocked:number;market?:{status:"ok"|"unavailable"|"pending";lastSuccessAt:string|null;count:number;qualifying:boolean;reviewed:number;research:number}|null};
+
 const labels:Record<Opportunity["division"],string>={"mio-solutions":"Solutions","mio-media":"Media","mio-commerce":"Commerce","mio-capital":"Capital Lab"};
 const qualificationLabel={investigate:"Verder onderzoeken",hold:"Nog onvoldoende informatie",dismiss:"Geen vervolg"};
 const euro=(amount:number)=>new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(amount/100);
 
-export function HoldingOpportunities(){
-  const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[stale,setStale]=useState(false);
-  useEffect(()=>{
-    const abort=new AbortController();
-    let timer:ReturnType<typeof setTimeout>;
-    async function refresh(){
-      try{
-        const r=await fetch("/api/pilot/opportunities",{cache:"no-store",signal:abort.signal});
-        if(r.status===404||abort.signal.aborted)return;
-        if(!r.ok)throw new Error();
-        const data=await r.json();
-        if(!abort.signal.aborted){setSnapshot(data);setStale(false);}
-      }catch{if(!abort.signal.aborted)setStale(true);}
-      if(!abort.signal.aborted)timer=setTimeout(()=>void refresh(),8000);
-    }
-    void refresh();
-    return ()=>{abort.abort();clearTimeout(timer);};
-  },[]);
+export function HoldingOpportunities({snapshot,stale,onReview}:{snapshot:Snapshot|null;stale:boolean;onReview:(target:PilotReviewTarget)=>void}){
   if(!snapshot&&!stale)return null;
-  const show=(items:Opportunity[])=>items.map(item=><li key={item.key} className="rounded border border-studio-line bg-surface px-3 py-2">
+  const show=(items:Opportunity[])=>items.map(item=>{const target=pilotReviewTarget(item);return <li key={item.key} className="rounded border border-studio-line bg-surface px-3 py-2">
     <p className="font-semibold">{labels[item.division]} · {item.label}</p>
     {item.marketReview&&<p className="font-semibold">{qualificationLabel[item.marketReview.verdict]} · {item.marketReview.method==="local-model"?"AI-inschatting":"Broncontrole"}</p>}
     <p className="text-text-secondary">{item.owner} · {item.next}</p>
@@ -44,9 +27,9 @@ export function HoldingOpportunities(){
         {item.reportedResult&&<div><dt className="font-semibold">Gemeld testresultaat</dt><dd>{item.reportedResult}</dd></div>}
         {item.indicativePriceCents!==null&&<div><dt className="font-semibold">Interne prijsraming (geen omzet)</dt><dd>{euro(item.indicativePriceCents)}</dd></div>}
       </dl>
-      {item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&<a href={"#solutions-case-"+item.reference} className="mt-1 inline-block font-semibold text-accent-cyan">Naar deze klantcase</a>}
+      {target?<button type="button" className="mt-1 font-semibold text-accent-cyan hover:underline" onClick={()=>onReview({...target})}>Open dit pilotbesluit</button>:item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&<a href={"#solutions-case-"+item.reference} className="mt-1 inline-block font-semibold text-accent-cyan">Naar deze klantcase</a>}
     </details>
-  </li>);
+  </li>;});
   return <section aria-labelledby="holding-opportunities-heading" className="mt-4 rounded-lg border border-studio-line bg-surface-1 p-4 text-sm">
     <h2 id="holding-opportunities-heading" className="font-serif text-2xl">Kansen in de holding</h2>
     <p className="text-text-secondary">Interne pilot. Deze dossiers zijn geen bevestigde verkopen.</p>

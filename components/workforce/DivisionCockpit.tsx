@@ -1,10 +1,11 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {ArrowRight,RefreshCw,Search} from "lucide-react";
 import {DIVISIONS,type DivisionSlug} from "@/lib/divisions/organization";
 import {MANDATES} from "@/lib/divisions/mandates";
 import {cockpitRows,type CockpitRow} from "@/lib/divisions/division-cockpit";
-import type {Opportunity} from "@/lib/divisions/holding-opportunities";
+import {pilotReviewTarget,type Opportunity,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
+import {SolutionsWorkbench} from "@/components/today/SolutionsWorkbench";
 import type {Scout} from "@/lib/divisions/solutions-scout";
 import {WorkforceView} from "./WorkforceView";
 type Tab="Overzicht"|"Kansen"|"Projecten"|"Team"|"Resultaten";
@@ -23,6 +24,8 @@ export function DivisionCockpit(){
   const [search,setSearch]=useState("");
   const [page,setPage]=useState(0);
   const [status,setStatus]=useState("");
+  const [review,setReview]=useState<PilotReviewTarget|null>(null);
+  const reviewOrigin=useRef<HTMLButtonElement|null>(null);
   useEffect(()=>{
     const controller=new AbortController();
     async function load(){
@@ -44,6 +47,16 @@ export function DivisionCockpit(){
   },[refresh]);
   if(legacy)return <WorkforceView/>;
   const rows=data?cockpitRows(division,data.items,data.scouts):[];
+  const reviewTargets=new Map((data?.items??[]).flatMap(item=>{
+    const target=pilotReviewTarget(item);
+    return target?[[item.key,target] as const]:[];
+  }));
+  function renderTitle(row:CockpitRow){
+    const target=reviewTargets.get(row.id);
+    return target?<button type="button" className="text-left font-semibold text-[#315843] hover:underline"
+      onClick={event=>{reviewOrigin.current=event.currentTarget;setReview({...target});}}>{row.title} <ArrowRight size={12} className="inline" aria-hidden="true"/></button>
+      :<p className="font-medium">{row.title}</p>;
+  }
   const counts=(kind:CockpitRow["kind"])=>data?rows.filter(r=>r.kind===kind).length:null;
   const choose=(t:Tab)=>{setTab(t);setPage(0);setSearch("");setStatus("");};
   const cards=[{label:"Kansen & verkenningen",value:counts("opportunity"),tab:"Kansen" as Tab},{label:"Lopende bouw & test",value:counts("project"),tab:"Projecten" as Tab},{label:"Gerapporteerde resultaten",value:counts("result"),tab:"Resultaten" as Tab},{label:"Besluiten nodig",value:data?rows.filter(r=>r.decision).length:null,tab:"Kansen" as Tab}];
@@ -60,9 +73,12 @@ export function DivisionCockpit(){
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{cards.map((c,i)=><button key={c.label} className={panel+" text-left hover:border-[#759580]"} onClick={()=>{choose(c.tab);if(i===3)setStatus("Besluit nodig");}}><p className="text-xs text-text-secondary">{c.label}</p><p className="my-2 text-3xl font-semibold tabular-nums">{c.value??"–"}</p><span className="text-xs text-[#315843]">Bekijk lijst <ArrowRight size={12} className="inline"/></span></button>)}</div>
     <p className="mt-2 text-xs text-text-secondary">Beschikbare pilotdossiers (max. 50 Solutions-cases, 30 verkenningen en 20 labdossiers per divisie); openbare signalen zijn geen klanten. Gerealiseerde omzet: niet gemeten.</p>
     <nav aria-label="Divisieonderdelen" className="my-5 flex flex-wrap gap-2 border-b border-studio-line pb-3">{tabs.map(t=><button key={t} className={button+(t===tab?" bg-[#e3ebdd] font-semibold text-[#315843]":"")} onClick={()=>choose(t)} aria-current={t===tab?"page":undefined}>{t}</button>)}</nav>
-    {(tab==="Overzicht"||tab==="Team")&&<div className="mb-4 grid gap-3 lg:grid-cols-2"><section className={panel}><h3 className="mb-3 font-semibold">Afdelingen</h3>{DIVISIONS[division].roles.map(r=><div key={r.key} className="border-b border-studio-line py-2 text-sm last:border-0">{r.label}</div>)}</section><section className={panel}><h3 className="mb-3 font-semibold">{tab==="Team"?"Opdracht & grenzen":"Besluiten en uitzonderingen"}</h3>{tab==="Team"?<><p className="text-sm">{MANDATES[division].independentWork}</p><p className="mt-3 text-xs text-text-secondary">{MANDATES[division].boundary}</p></>:!data?<p className="text-sm text-text-secondary">Niet beschikbaar</p>:rows.filter(r=>r.decision||r.status==="Geblokkeerd").length===0?<p className="text-sm text-text-secondary">Geen besluiten of blokkades in de geladen dossiers.</p>:rows.filter(r=>r.decision||r.status==="Geblokkeerd").slice(0,4).map(r=><div className="border-b border-studio-line py-2 text-sm" key={r.id}>{r.title}<p className="text-xs text-text-secondary">{r.next}</p></div>)}</section></div>}
+    {(tab==="Overzicht"||tab==="Team")&&<div className="mb-4 grid gap-3 lg:grid-cols-2"><section className={panel}><h3 className="mb-3 font-semibold">Afdelingen</h3>{DIVISIONS[division].roles.map(r=><div key={r.key} className="border-b border-studio-line py-2 text-sm last:border-0">{r.label}</div>)}</section><section className={panel}><h3 className="mb-3 font-semibold">{tab==="Team"?"Opdracht & grenzen":"Besluiten en uitzonderingen"}</h3>{tab==="Team"?<><p className="text-sm">{MANDATES[division].independentWork}</p><p className="mt-3 text-xs text-text-secondary">{MANDATES[division].boundary}</p></>:!data?<p className="text-sm text-text-secondary">Niet beschikbaar</p>:rows.filter(r=>r.decision||r.status==="Geblokkeerd").length===0?<p className="text-sm text-text-secondary">Geen besluiten of blokkades in de geladen dossiers.</p>:rows.filter(r=>r.decision||r.status==="Geblokkeerd").slice(0,4).map(r=><div className="border-b border-studio-line py-2 text-sm" key={r.id}>{renderTitle(r)}<p className="text-xs text-text-secondary">{r.next}</p></div>)}</section></div>}
     {tab!=="Team"&&<section className={panel}><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{tab==="Overzicht"?"Actueel werk":tab}</h3>{tab==="Overzicht"?<button className={button} onClick={()=>choose("Kansen")}>Alle kansen</button>:<div className="flex flex-wrap gap-2"><label className="flex items-center gap-2 rounded-lg border border-studio-line px-2"><Search size={16}/><input aria-label="Zoeken" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder="Zoek dossier" className="bg-transparent py-2 text-sm"/></label><select aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}} className={button}><option value="">Alle statussen</option>{Array.from(new Set([...scoped.map(r=>r.status),...(status?[status]:[])])).map(s=><option key={s}>{s}</option>)}</select></div>}</div>
-    {!data?<p className="py-6 text-sm text-text-secondary">{loading?"Gegevens laden…":"Geen gegevens beschikbaar."}</p>:display.length===0?<p className="py-6 text-sm text-text-secondary">Geen dossiers in deze weergave.</p>:<div className="divide-y divide-studio-line">{display.map(r=><article key={r.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto]"><div><p className="font-medium">{r.title}</p><p className="text-xs text-text-secondary">{r.owner} · {r.next}</p></div><span className="self-start rounded-md bg-[#e3ebdd] px-2 py-1 text-xs text-[#315843]">{r.status}</span></article>)}</div>}
+    {!data?<p className="py-6 text-sm text-text-secondary">{loading?"Gegevens laden…":"Geen gegevens beschikbaar."}</p>:display.length===0?<p className="py-6 text-sm text-text-secondary">Geen dossiers in deze weergave.</p>:<div className="divide-y divide-studio-line">{display.map(r=><article key={r.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_auto]"><div>{renderTitle(r)}<p className="text-xs text-text-secondary">{r.owner} · {r.next}</p></div><span className="self-start rounded-md bg-[#e3ebdd] px-2 py-1 text-xs text-[#315843]">{r.status}</span></article>)}</div>}
     {tab!=="Overzicht"&&data&&<div className="mt-3 flex items-center justify-between"><span className="text-xs text-text-secondary">{filtered.length} dossiers · pagina {currentPage+1} van {maxPage+1}</span><div className="flex gap-2"><button className={button} disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Vorige</button><button className={button} disabled={currentPage===maxPage} onClick={()=>setPage(currentPage+1)}>Volgende</button></div></div>}</section>}
+    {review&&<SolutionsWorkbench reviewTarget={review} onChanged={()=>setRefresh(x=>x+1)} onClose={()=>{
+      setReview(null);requestAnimationFrame(()=>reviewOrigin.current?.focus());
+    }}/>}
   </div></div>;
 }
