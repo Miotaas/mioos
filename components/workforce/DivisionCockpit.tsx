@@ -16,7 +16,7 @@ const muted="text-text-secondary";
 export function DivisionCockpit(){
   const [division,setDivision]=useState<DivisionSlug>("mio-solutions");
   const [tab,setTab]=useState<Tab>("Overzicht");
-  const [data,setData]=useState<{items:Opportunity[];scouts:Scout[]}|null>(null);
+  const [data,setData]=useState<{items:Opportunity[];scouts:Scout[];decisions:number}|null>(null);
   const [legacy,setLegacy]=useState(false);
   const [error,setError]=useState(false);
   const [loading,setLoading]=useState(true);
@@ -38,8 +38,8 @@ export function DivisionCockpit(){
         const scout=await fetch("/api/pilot/solutions-scout",opts);
         if(!scout.ok)throw Error();
         const [a,b]=await Promise.all([res.json(),scout.json()]);
-        if(!Array.isArray(a.items)||!Array.isArray(b.items))throw Error();
-        if(!controller.signal.aborted)setData({items:a.items,scouts:b.items});
+        if(!Array.isArray(a.items)||!Array.isArray(b.items)||!Number.isSafeInteger(a.decisions))throw Error();
+        if(!controller.signal.aborted)setData({items:a.items,scouts:b.items,decisions:a.decisions});
       }catch{if(!controller.signal.aborted)setError(true);}
       finally{if(!controller.signal.aborted)setLoading(false);}
     }
@@ -59,7 +59,7 @@ export function DivisionCockpit(){
   }
   const counts=(kind:CockpitRow["kind"])=>data?rows.filter(r=>r.kind===kind).length:null;
   const choose=(t:Tab)=>{setTab(t);setPage(0);setSearch("");setStatus("");};
-  const cards=[{label:"Kansen & verkenningen",value:counts("opportunity"),tab:"Kansen" as Tab},{label:"Lopende bouw & test",value:counts("project"),tab:"Projecten" as Tab},{label:"Gerapporteerde resultaten",value:counts("result"),tab:"Resultaten" as Tab},{label:"Besluiten nodig",value:data?rows.filter(r=>r.decision).length:null,tab:"Kansen" as Tab}];
+  const cards=[{label:"Kansen & verkenningen",value:counts("opportunity"),tab:"Kansen" as Tab},{label:"Lopende bouw & test",value:counts("project"),tab:"Projecten" as Tab},{label:"Gerapporteerde resultaten",value:counts("result"),tab:"Resultaten" as Tab},{label:"Besluiten nodig",value:data?(division==="mio-solutions"?data.decisions:rows.filter(r=>r.decision).length):null,tab:"Kansen" as Tab}];
   const scoped=rows.filter(r=>tab==="Kansen"?r.kind==="opportunity":tab==="Projecten"?r.kind==="project":tab==="Resultaten"?r.kind==="result":true);
   const filtered=scoped.filter(r=>(!status||r.status===status)&&[r.title,r.owner,r.next].join(" ").toLowerCase().includes(search.toLowerCase()));
   const maxPage=Math.max(0,Math.ceil(filtered.length/10)-1);
@@ -71,7 +71,7 @@ export function DivisionCockpit(){
     <div className="my-5"><h2 className="text-xl font-semibold">{DIVISIONS[division].label}</h2><p className={muted+" mt-1 text-sm"}>{MANDATES[division].mission}</p><p className="mt-2 text-xs text-text-secondary">Interne pilot · geen live bedrijfsacties op dit scherm.</p></div>
     {error&&<p role="alert" className="mb-3 rounded-lg bg-[#f7e5df] p-3 text-[#913f32]">De gegevens konden niet worden vernieuwd. {data?"Laatst geladen gegevens zichtbaar.":"Nog geen betrouwbare cijfers."}</p>}
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{cards.map((c,i)=><button key={c.label} className={panel+" text-left hover:border-[#759580]"} onClick={()=>{choose(c.tab);if(i===3)setStatus("Besluit nodig");}}><p className="text-xs text-text-secondary">{c.label}</p><p className="my-2 text-3xl font-semibold tabular-nums">{c.value??"–"}</p><span className="text-xs text-[#315843]">Bekijk lijst <ArrowRight size={12} className="inline"/></span></button>)}</div>
-    <p className="mt-2 text-xs text-text-secondary">Beschikbare pilotdossiers (max. 50 Solutions-cases, 30 verkenningen en 20 labdossiers per divisie); openbare signalen zijn geen klanten. Gerealiseerde omzet: niet gemeten.</p>
+    <p className="mt-2 text-xs text-text-secondary">Beschikbare pilotdossiers (50 recente Solutions-cases plus maximaal 50 oudere open besluiten, 30 verkenningen en 20 labdossiers per divisie); openbare signalen zijn geen klanten. Gerealiseerde omzet: niet gemeten.</p>
     <nav aria-label="Divisieonderdelen" className="my-5 flex flex-wrap gap-2 border-b border-studio-line pb-3">{tabs.map(t=><button key={t} className={button+(t===tab?" bg-[#e3ebdd] font-semibold text-[#315843]":"")} onClick={()=>choose(t)} aria-current={t===tab?"page":undefined}>{t}</button>)}</nav>
     {(tab==="Overzicht"||tab==="Team")&&<div className="mb-4 grid gap-3 lg:grid-cols-2"><section className={panel}><h3 className="mb-3 font-semibold">Afdelingen</h3>{DIVISIONS[division].roles.map(r=><div key={r.key} className="border-b border-studio-line py-2 text-sm last:border-0">{r.label}</div>)}</section><section className={panel}><h3 className="mb-3 font-semibold">{tab==="Team"?"Opdracht & grenzen":"Besluiten en uitzonderingen"}</h3>{tab==="Team"?<><p className="text-sm">{MANDATES[division].independentWork}</p><p className="mt-3 text-xs text-text-secondary">{MANDATES[division].boundary}</p></>:!data?<p className="text-sm text-text-secondary">Niet beschikbaar</p>:rows.filter(r=>r.decision||r.status==="Geblokkeerd").length===0?<p className="text-sm text-text-secondary">Geen besluiten of blokkades in de geladen dossiers.</p>:rows.filter(r=>r.decision||r.status==="Geblokkeerd").slice(0,4).map(r=><div className="border-b border-studio-line py-2 text-sm" key={r.id}>{renderTitle(r)}<p className="text-xs text-text-secondary">{r.next}</p></div>)}</section></div>}
     {tab!=="Team"&&<section className={panel}><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">{tab==="Overzicht"?"Actueel werk":tab}</h3>{tab==="Overzicht"?<button className={button} onClick={()=>choose("Kansen")}>Alle kansen</button>:<div className="flex flex-wrap gap-2"><label className="flex items-center gap-2 rounded-lg border border-studio-line px-2"><Search size={16}/><input aria-label="Zoeken" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} placeholder="Zoek dossier" className="bg-transparent py-2 text-sm"/></label><select aria-label="Status" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}} className={button}><option value="">Alle statussen</option>{Array.from(new Set([...scoped.map(r=>r.status),...(status?[status]:[])])).map(s=><option key={s}>{s}</option>)}</select></div>}</div>

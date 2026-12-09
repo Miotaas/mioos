@@ -89,7 +89,7 @@ export function FounderHome() {
             </div>}
           </div>
           {pilot.available!==false&&<div className={`mt-2 border-t ${border} py-2`} aria-label="Pilotbesluiten">
-            <h3 className="text-sm font-semibold">Pilotbesluiten{!pilot.stale&&pilot.snapshot?` · ${pilotDecisions.length}`:""}</h3>
+            <h3 className="text-sm font-semibold">Pilotbesluiten{!pilot.stale&&pilot.snapshot?` · ${pilot.snapshot.decisions}`:""}</h3>
             {pilot.stale?<p role="status" className={`text-xs ${muted}`}>Pilotbesluiten tijdelijk niet beschikbaar.</p>:!pilot.snapshot?<p className={`text-xs ${muted}`}>Pilotbesluiten laden…</p>:
               pilotDecisions.length>0?<><ul>
                 {pilotDecisions.slice(0,3).map(({item,target})=><li key={item.key}>
@@ -98,7 +98,7 @@ export function FounderHome() {
                     <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-[#315843]"/>
                   </button>
                 </li>)}
-              </ul>{pilotDecisions.length>3&&<a href="#holding-opportunities-heading" className={link}>Alle pilotbesluiten <ArrowUpRight size={13} aria-hidden="true"/></a>}</>:null}
+              </ul>{pilotDecisions.length>3&&<a href="#holding-opportunities-heading" className={link}>Meer pilotbesluiten <ArrowUpRight size={13} aria-hidden="true"/></a>}</>:null}
           </div>}
           {visibleApprovals.length||visibleBlocked.length?<ul className="mt-2">
             {visibleApprovals.map(item=><li key={`approval:${item.id}`} className={`border-t ${border}`}>

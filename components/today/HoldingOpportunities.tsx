@@ -35,6 +35,8 @@ export function HoldingOpportunities({snapshot,stale,onReview}:{snapshot:Snapsho
     <p className="text-text-secondary">Interne pilot. Deze dossiers zijn geen bevestigde verkopen.</p>
     {stale?<p role="status" className="text-accent-amber">Kansendossiers tijdelijk niet beschikbaar.</p>:snapshot&&<>
       <p className="mt-2 font-semibold">{snapshot.decisions} {snapshot.decisions===1?"besluit":"besluiten"} voor jou · {snapshot.blocked} {snapshot.blocked===1?"blokkade":"blokkades"}</p>
+      {snapshot.decisions>snapshot.items.filter(item=>item.needsFounder).length&&
+        <p className="text-text-secondary">De lijst toont een deel van de open besluiten. Rond getoonde besluiten af om de overige te zien.</p>}
       {snapshot.market&&<p className="text-text-secondary">{snapshot.market.count} openbare Solutions-signalen · {snapshot.market.status==="pending"?"eerste broncontrole loopt":snapshot.market.status==="unavailable"?"broncheck mislukt; alleen eventueel bewaarde signalen":"EU TED gelezen"}
         {snapshot.market.qualifying&&<> · {snapshot.market.reviewed}/{snapshot.market.count} beoordeeld · {snapshot.market.research} voor verder onderzoek</>}
         {snapshot.market.lastSuccessAt&&<> · laatst gelukt: <time dateTime={snapshot.market.lastSuccessAt}>{new Date(snapshot.market.lastSuccessAt).toLocaleString("nl-NL")}</time></>}</p>}

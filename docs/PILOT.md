@@ -94,8 +94,12 @@ Op Start kun je zonder AI-model een interne case aanmaken met een casecode,
 gespreksbron, bevestigd probleem, een concreet voorbeeld, impact en een
 succescriterium. Gebruik geanonimiseerde notities; geen klantnamen,
 contactgegevens of inloggegevens. Blokkerende vragen houden de case in discovery.
-Een medewerker bevestigt pas na terugkoppeling van de klant. De pilot bewaart
-maximaal 50 cases in de private SQLite-database.
+Een medewerker bevestigt pas na terugkoppeling van de klant. De werkbank toont
+de 50 recentste cases uit de private SQLite-database. Open pilotbesluiten
+worden ook buiten die lijst geteld. Start en Teams tonen zo nodig maximaal
+50 extra oudere besluiten, met voorrang voor de dossiers die het langst wachten.
+Een geopend besluit vraagt de exacte caseversie op; een intussen gewijzigd
+besluit wordt niet getoond als goedkeuringsformulier.
 
 De werkers mogen alleen uitwerken vanuit een opgeslagen, bevestigde versie.
 Een wijziging aan de notities vereist herbevestiging in de interface en maakt

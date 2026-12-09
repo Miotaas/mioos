@@ -54,17 +54,21 @@ it("opens only the exact current Solutions decision and never a public signal or
 
 it("reads the exact decision beyond the recent-case list and refuses a superseded revision",async()=>{
   vi.stubEnv("MIOOS_PILOT","true");
-  const id="20000000-0000-0000-0000-000000000001";
+  const id="ffffffff-0000-0000-0000-000000000001";
   const item={...ready,id};
   const key=casePrefix+id;
   await prisma.systemConfig.createMany({data:[
     {key,value:JSON.stringify(item),updatedAt:new Date("2026-12-01")},
-    ...Array.from({length:51},(_,index)=>{
-      const draft={...confirmed,id:"new-draft-"+index,confirmed:false};
+    ...Array.from({length:101},(_,index)=>{
+      const draft={...confirmed,id:"case-draft-"+String(index).padStart(3,"0"),confirmed:false};
       return {key:casePrefix+draft.id,value:JSON.stringify(draft),updatedAt:new Date("2026-12-08")};
     }),
   ]});
   const {GET}=await import("@/app/api/pilot/solutions-workbench/route");
+  const {GET:opportunities}=await import("@/app/api/pilot/opportunities/route");
+  const inbox=await (await opportunities()).json();
+  expect(inbox.items.filter((entry:{reference:string})=>entry.reference===id)).toHaveLength(1);
+  expect(inbox.items.find((entry:{reference:string})=>entry.reference===id)).toMatchObject({needsFounder:true,revision:1});
   const list=await (await GET()).json();
   expect(list.cases).toHaveLength(50);
   expect(list.cases.some((entry:DiscoveryCase)=>entry.id===id)).toBe(false);
@@ -76,4 +80,28 @@ it("reads the exact decision beyond the recent-case list and refuses a supersede
   await prisma.systemConfig.update({where:{key},data:{value:JSON.stringify({...confirmed,id,revision:2})}});
   expect((await review("1")).status).toBe(409);
   expect((await review("2")).status).toBe(409);
+});
+
+it("keeps a bounded older-review list and reports the total separately",async()=>{
+  vi.stubEnv("MIOOS_PILOT","true");
+  await prisma.systemConfig.deleteMany({where:{key:{startsWith:casePrefix}}});
+  const entries=Array.from({length:55},(_,index)=>{
+    const id="older-"+String(index).padStart(3,"0");
+    const updatedAt=new Date(Date.UTC(2026,10,1+index)).toISOString();
+    return {key:casePrefix+id,value:JSON.stringify({...ready,id,updatedAt}),updatedAt};
+  });
+  const drafts=Array.from({length:51},(_,index)=>{
+    const id="fresh-"+index;
+    return {key:casePrefix+id,value:JSON.stringify({...confirmed,id,confirmed:false}),updatedAt:new Date("2026-12-30")};
+  });
+  await prisma.systemConfig.createMany({data:[...entries,...drafts]});
+  const {GET}=await import("@/app/api/pilot/opportunities/route");
+  const response=await GET();
+  expect(response.status).toBe(200);
+  const data=await response.json();
+  expect(data.decisions).toBe(55);
+  const shown=data.items.filter((item:{needsFounder:boolean})=>item.needsFounder);
+  expect(shown).toHaveLength(50);
+  expect(shown.some((item:{reference:string})=>item.reference==="older-000")).toBe(true);
+  expect(shown.some((item:{reference:string})=>item.reference==="older-054")).toBe(false);
 });
