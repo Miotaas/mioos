@@ -80,7 +80,7 @@ describe("processOutboundEmail — approval gate", () => {
       const summary = await processOutboundEmail();
 
       expect(summary.sent).toBe(0);
-      expect(summary.skipped).toBe(1);
+      expect(summary.scanned).toBe(0);
       expect(email.sends).toHaveLength(0);
       expect((await prisma.emailDraft.findUniqueOrThrow({ where: { id: draft.id } })).status).toBe("draft");
       expect(await prisma.executionHistory.count({ where: { approvalId: approval.id } })).toBe(0);
@@ -115,6 +115,17 @@ describe("processOutboundEmail — approval gate", () => {
     const result = await PATCH(new Request("https://example.test", { method: "PATCH", body: JSON.stringify({ draftType: "email", content: "Changed after approval" }) }) as never, { params: Promise.resolve({ id: draft.id }) });
     expect(result.status).toBe(409);
     expect((await prisma.emailDraft.findUniqueOrThrow({ where: { id: draft.id } })).body).toBe(draft.body);
+  });
+
+  it("drains approved mail behind more pending drafts than fit in a batch", async () => {
+    for (let i = 0; i < 101; i++) {
+      await seedOutreach("pending", `waiting-${i}@example.test`);
+    }
+    await seedOutreach("approved", "eligible@example.test");
+
+    expect(await processOutboundEmail()).toEqual({ scanned: 1, sent: 1, skipped: 0, failed: 0 });
+    expect(email.sends.map((s) => s.to)).toEqual(["eligible@example.test"]);
+    expect(await prisma.emailDraft.count({ where: { status: "draft" } })).toBe(101);
   });
 
   it("sends only the approved draft when approved and unapproved drafts are mixed", async () => {

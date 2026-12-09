@@ -14,12 +14,16 @@
  *   - A draft is claimed atomically (draft|ready -> sending); only the claimer sends.
  *   - SMTP misconfiguration fails loudly and is recorded — never a silent success.
  */
+import type { EmailDraft } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { isValidEmail } from "@/lib/actions/email-send";
 import { getEmailProvider } from "@/lib/providers";
 import { assertNotStopped, EmergencyStopError, isAutonomyPaused } from "@/lib/governance/emergency-stop";
 
-const BATCH_SIZE = Math.max(1, Number(process.env.OUTBOUND_EMAIL_BATCH ?? "10"));
+const requestedBatchSize = Number(process.env.OUTBOUND_EMAIL_BATCH ?? "10");
+const BATCH_SIZE = Number.isSafeInteger(requestedBatchSize)
+  ? Math.min(100, Math.max(1, requestedBatchSize))
+  : 10;
 
 // Opportunity statuses at/after "selling" — don't regress them.
 const ADVANCED_OPP_STATUSES = [
@@ -40,33 +44,23 @@ function bodyToText(body: string | null | undefined): string {
 export async function processOutboundEmail(): Promise<OutboundSummary> {
   const summary: OutboundSummary = { scanned: 0, sent: 0, failed: 0, skipped: 0 };
 
-  // Candidate drafts: not yet sent, linked to an approval.
-  const candidates = await prisma.emailDraft.findMany({
-    where: {
-      status: { in: ["draft", "ready"] },
-      sourceApprovalId: { not: null },
-    },
-    orderBy: { createdAt: "asc" },
-    take: BATCH_SIZE,
-  });
+  // Apply approval eligibility before limiting the batch. Pending drafts
+  // otherwise fill every batch and silently starve approved work behind them.
+  // The models store an ID without a Prisma relation; use a parameterized join.
+  const candidates = await prisma.$queryRaw<EmailDraft[]>`
+    SELECT d.*
+    FROM email_drafts d
+    INNER JOIN approvals a ON a.id = d.sourceApprovalId
+    WHERE d.status IN ('draft', 'ready')
+      AND a.status = 'approved'
+      AND a.decisionType = 'approve_outreach'
+    ORDER BY d.createdAt ASC, d.id ASC
+    LIMIT ${BATCH_SIZE}
+  `;
   summary.scanned = candidates.length;
-  if (candidates.length === 0) return summary;
-
-  // Load linked approvals; only "approved" ones are eligible (mandatory gate).
-  const approvalIds = Array.from(
-    new Set(candidates.map((d) => d.sourceApprovalId).filter((x): x is string => Boolean(x))),
-  );
-  const approvals = await prisma.approval.findMany({
-    where: { id: { in: approvalIds } },
-    select: { id: true, status: true, decisionType: true },
-  });
-  const approvedIds = new Set(approvals.filter((a) => a.status === "approved" && a.decisionType === "approve_outreach").map((a) => a.id));
 
   for (const draft of candidates) {
     const approvalId = draft.sourceApprovalId as string;
-
-    // Gate 1 — approval is mandatory.
-    if (!approvedIds.has(approvalId)) { summary.skipped++; continue; }
 
     // Gate 2 — recipient must be a valid address (executor-only recipient sourcing).
     if (!isValidEmail(draft.recipientEmail)) { summary.skipped++; continue; }
