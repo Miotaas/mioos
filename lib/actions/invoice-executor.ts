@@ -115,12 +115,12 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
         break;
       }
       const message = err instanceof Error ? err.message : "Invoice failed";
-      await prisma.revenueEntry.update({ where: { id: payload.revenueEntryId }, data: { externalRef: null } }).catch(() => {}); // release claim
+      // Retain the claim: a provider operation may have succeeded before the error.
       await prisma.executionHistory.update({ where: { id: exec.id }, data: { status: "failed", error: message, executedAt: new Date() } });
       await prisma.actionResult.upsert({
         where: { approvalId: approval.id },
-        update: { actionType: "invoice.create", status: "failed", title: "Invoice failed", error: message },
-        create: { approvalId: approval.id, actionType: "invoice.create", status: "failed", title: "Invoice failed", error: message },
+        update: { actionType: "invoice.create", status: "failed", title: "Invoice requires reconciliation", error: message },
+        create: { approvalId: approval.id, actionType: "invoice.create", status: "failed", title: "Invoice requires reconciliation", error: message },
       });
       s.failed++;
     }
@@ -132,8 +132,8 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
 export async function markInvoicePaid(invoiceId: string, amountCents?: number): Promise<boolean> {
   const rev = await prisma.revenueEntry.findFirst({ where: { externalRef: invoiceId } });
   if (!rev) return false;
-  await prisma.revenueEntry.update({
-    where: { id: rev.id },
+  await prisma.revenueEntry.updateMany({
+    where: { id: rev.id, paidAt: null },
     data: { status: "closed_won", revenueType: "live", paidAt: new Date(), amount: amountCents != null ? amountCents / 100 : rev.amount },
   });
   return true;

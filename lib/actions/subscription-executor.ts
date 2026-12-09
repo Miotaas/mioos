@@ -130,9 +130,9 @@ export async function processApprovedSubscriptions(): Promise<SubRunSummary> {
         break;
       }
       const message = err instanceof Error ? err.message : "Subscription failed";
-      await prisma.revenueEntry.update({ where: { id: payload.subRevenueEntryId }, data: { stripeSubscriptionId: null } }).catch(() => {}); // release claim
+      // Retain the claim: the provider may already have created a customer or subscription.
       await prisma.executionHistory.update({ where: { id: exec.id }, data: { status: "failed", error: message, executedAt: new Date() } });
-      await prisma.actionResult.upsert({ where: { approvalId: approval.id }, update: { actionType: "subscription.create", status: "failed", title: "Subscription failed", error: message }, create: { approvalId: approval.id, actionType: "subscription.create", status: "failed", title: "Subscription failed", error: message } });
+      await prisma.actionResult.upsert({ where: { approvalId: approval.id }, update: { actionType: "subscription.create", status: "failed", title: "Subscription requires reconciliation", error: message }, create: { approvalId: approval.id, actionType: "subscription.create", status: "failed", title: "Subscription requires reconciliation", error: message } });
       s.failed++;
     }
   }
@@ -182,8 +182,8 @@ export async function handleSubscriptionWebhook(event: WebhookEvent): Promise<bo
   const subId = event.subscriptionId;
   if (!subId) return false;
   if (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {
-    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "one_off" }, data: { status: "closed_won", revenueType: "live", paidAt: new Date() } });
-    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "subscription" }, data: { subscriptionStatus: "active", revenueType: "live", status: "closed_won", paidAt: new Date() } });
+    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "one_off", paidAt: null }, data: { status: "closed_won", revenueType: "live", paidAt: new Date() } });
+    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "subscription", paidAt: null }, data: { subscriptionStatus: "active", revenueType: "live", status: "closed_won", paidAt: new Date() } });
     return true;
   }
   if (event.type === "invoice.payment_failed") {

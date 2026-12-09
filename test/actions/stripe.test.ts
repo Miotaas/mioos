@@ -110,7 +110,7 @@ describe("Stripe boundary (no provider traffic)", () => {
       .toMatchObject({ revenueType: "live", status: "closed_won", amount: 125 });
   });
 
-  it.fails("item 9: retry reuses the provider customer after a partial invoice attempt", async () => {
+  it("holds an ambiguous invoice attempt for reconciliation rather than duplicating a customer", async () => {
     let customers = 0;
     let items = 0;
     fakeHttp([
@@ -123,11 +123,14 @@ describe("Stripe boundary (no provider traffic)", () => {
     await approve(inv.approvalId);
     const first = await processApprovedInvoices();
     const second = await processApprovedInvoices();
-    if (first.failed !== 1 || second.invoiced !== 1) return; // Unexpected fixture path must not satisfy it.fails.
+    expect(first.failed).toBe(1);
+    expect(second.skipped).toBe(1);
+    expect(second.invoiced).toBe(0);
+    expect((await prisma.revenueEntry.findUniqueOrThrow({ where: { id: inv.revenueEntryId } })).externalRef).toBe(`pending:${inv.approvalId}`);
     expect(customers).toBe(1);
   });
 
-  it.fails("item 9: duplicate signed event does not rewrite paidAt", async () => {
+  it("duplicate signed event does not rewrite paidAt", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const row = await prisma.revenueEntry.create({ data: { title: "Fixture", amount: 1, externalRef: "in_fixture" } });
     const event = signedInvoice();
@@ -136,7 +139,11 @@ describe("Stripe boundary (no provider traffic)", () => {
     vi.setSystemTime(new Date(Date.now() + 1000));
     const retry = await POST(event);
     const second = (await prisma.revenueEntry.findUniqueOrThrow({ where: { id: row.id } })).paidAt;
-    if (firstResponse.status !== 200 || retry.status !== 200 || !first || !second) return;
-    expect(second.toISOString()).toBe(first.toISOString());
+    expect(firstResponse.status).toBe(200);
+    expect(retry.status).toBe(200);
+    expect(first).not.toBeNull();
+    expect(second).not.toBeNull();
+    expect(second!.toISOString()).toBe(first!.toISOString());
+    vi.useRealTimers();
   });
 });
