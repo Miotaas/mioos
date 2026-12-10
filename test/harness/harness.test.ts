@@ -31,11 +31,18 @@ describe("network guard", () => {
     process.env.SMTP_PASS = "not-a-real-password";
     process.env.SMTP_FROM = "harness@example.invalid";
 
-    await expect(
-      smtpEmailProvider.send({ to: "someone@example.invalid", subject: "x", text: "x" }),
-    ).rejects.toThrow();
-    expect(blockedAttempts().some((a) => a.kind === "socket")).toBe(true);
-    clearBlockedAttempts(); // provoked on purpose; do not fail this test
+    const msg = { to: "someone@example.invalid", subject: "x", text: "x" };
+    await expect(smtpEmailProvider.send(msg)).rejects.toThrow("SMTP is not set to approval_required");
+    expect(blockedAttempts()).toEqual([]);
+
+    await prisma.connectorConfig.create({ data: { slug: "smtp", mode: "approval_required" } });
+    try {
+      await expect(smtpEmailProvider.send(msg)).rejects.toThrow();
+      expect(blockedAttempts().some((a) => a.kind === "socket")).toBe(true);
+    } finally {
+      clearBlockedAttempts(); // provoked on purpose; do not fail this test
+      await prisma.connectorConfig.delete({ where: { slug: "smtp" } });
+    }
   });
 
   it("blocks global fetch", async () => {

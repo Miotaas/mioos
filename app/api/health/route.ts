@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { prisma } from "@/lib/db";
+import { getEmergencyStopState } from "@/lib/governance/emergency-stop";
 
 export async function GET() {
   // Database connectivity
@@ -20,19 +21,12 @@ export async function GET() {
 
   // Scheduler: active in production or when explicitly enabled
   const schedulerEnabled =
-    process.env.NODE_ENV === "production" ||
-    process.env.ENABLE_SCHEDULE_RUNNER === "true";
+    process.env.MIOOS_PILOT !== "true" && (
+      process.env.NODE_ENV === "production" ||
+      process.env.ENABLE_SCHEDULE_RUNNER === "true"
+    );
 
-  // Autonomy pause status (safe — returns false if DB is down)
-  let autonomyPaused = false;
-  if (dbOk) {
-    try {
-      const cfg = await prisma.systemConfig.findUnique({ where: { key: "autonomy_paused" } });
-      autonomyPaused = cfg?.value === "true";
-    } catch {
-      autonomyPaused = false;
-    }
-  }
+  const autonomyState = dbOk ? await getEmergencyStopState() : "unverified";
 
   // Agent runtime: count active agents
   let activeAgents = 0;
@@ -53,7 +47,7 @@ export async function GET() {
     db: { ok: dbOk },
     auth: { configured: authConfigured },
     scheduler: { enabled: schedulerEnabled },
-    autonomy: { paused: autonomyPaused },
+    autonomy: { paused: autonomyState !== "running", state: autonomyState },
     agents: { active: activeAgents },
   });
 }

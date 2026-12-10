@@ -46,28 +46,28 @@ const BUSINESS_UNITS = [
     id: "ecommerce",
     name: "E-commerce Team",
     patterns: ["commerce", "digital_commerce", "fulfillment"],
-    color: "#10b981",
+    color: "#37654d",
     Icon: ShoppingBag,
   },
   {
     id: "automation-sales",
     name: "Automation Sales Team",
     patterns: ["sales", "outreach", "marketing"],
-    color: "#00D4FF",
+    color: "#315843",
     Icon: Wrench,
   },
   {
     id: "youtube",
     name: "YouTube Automation Team",
     patterns: ["content", "writing"],
-    color: "#8b5cf6",
+    color: "#475d4d",
     Icon: Video,
   },
   {
     id: "crypto-stock",
     name: "Crypto / Stock Trader Team",
     patterns: ["research", "operations"],
-    color: "#f59e0b",
+    color: "#86541f",
     Icon: TrendingUp,
   },
 ];
@@ -81,8 +81,8 @@ const TYPE_LABELS: Record<string, string> = {
 
 const TYPE_COLORS: Record<string, string> = {
   live: "text-accent-green",
-  pipeline: "text-[#00D4FF]",
-  potential: "text-amber-400",
+  pipeline: "text-[#315843]",
+  potential: "text-accent-amber",
   closed: "text-text-ghost",
 };
 
@@ -121,7 +121,7 @@ export function RevenueView() {
 
         {/* 3 horizon stats */}
         <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="bg-[#0d1424] border border-white/[0.06] rounded-2xl p-6">
+          <div className="bg-[#fdfbf5] border border-studio-line rounded-2xl p-6">
             <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-2">Actual</p>
             <p className="text-2xl font-bold text-accent-green">
               {loading ? "—" : formatEur(actual)}
@@ -129,15 +129,15 @@ export function RevenueView() {
             <p className="text-[11px] text-text-ghost mt-1">confirmed revenue</p>
           </div>
 
-          <div className="bg-[#0d1424] border border-white/[0.06] rounded-2xl p-6">
+          <div className="bg-[#fdfbf5] border border-studio-line rounded-2xl p-6">
             <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-2">Pipeline</p>
-            <p className="text-2xl font-bold text-[#00D4FF]">
+            <p className="text-2xl font-bold text-[#315843]">
               {loading ? "—" : formatEur(pipeline)}
             </p>
             <p className="text-[11px] text-text-ghost mt-1">in motion</p>
           </div>
 
-          <div className="bg-[#0d1424] border border-white/[0.06] rounded-2xl p-6">
+          <div className="bg-[#fdfbf5] border border-studio-line rounded-2xl p-6">
             <p className="text-[10px] uppercase tracking-widest text-text-ghost mb-2">Projected</p>
             <p className="text-2xl font-bold text-text-primary">
               {loading ? "—" : formatEur(projected)}
@@ -151,7 +151,7 @@ export function RevenueView() {
           <p className="text-[11px] uppercase tracking-[0.12em] text-text-ghost font-medium mb-4">
             By Business Unit
           </p>
-          <div className="bg-[#0d1424] border border-white/[0.06] rounded-2xl divide-y divide-white/[0.04]">
+          <div className="bg-[#fdfbf5] border border-studio-line rounded-2xl divide-y divide-studio-line">
             {BUSINESS_UNITS.map((unit) => {
               const { Icon } = unit;
 
@@ -182,7 +182,7 @@ export function RevenueView() {
                     </div>
                     <div>
                       <p className="text-[10px] text-text-ghost mb-0.5">Pipeline</p>
-                      <p className="text-[13px] font-semibold text-[#00D4FF]">
+                      <p className="text-[13px] font-semibold text-[#315843]">
                         {unitPipeline > 0 ? formatEur(unitPipeline) : "—"}
                       </p>
                     </div>
@@ -199,7 +199,7 @@ export function RevenueView() {
             <p className="text-[11px] uppercase tracking-[0.12em] text-text-ghost font-medium mb-4">
               Recent Entries
             </p>
-            <div className="bg-[#0d1424] border border-white/[0.06] rounded-2xl divide-y divide-white/[0.04]">
+            <div className="bg-[#fdfbf5] border border-studio-line rounded-2xl divide-y divide-studio-line">
               {data!.entries.map((entry) => (
                 <div key={entry.id} className="flex items-center gap-4 px-5 py-3.5">
                   <div className="flex-1 min-w-0">

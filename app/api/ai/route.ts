@@ -1,7 +1,10 @@
+import { businessFetch, emergencyStopRefusal, EmergencyStopError } from "@/lib/governance/emergency-stop";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
+  const refusal = await emergencyStopRefusal();
+  if (refusal) return refusal;
   try {
     const { message, nodeId, conversationId, context } = await req.json();
 
@@ -41,7 +44,7 @@ Today is ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "nume
 
     if (apiKey && process.env.ANTHROPIC_API_KEY) {
       // Use Anthropic API
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
+      const response = await businessFetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -73,6 +76,7 @@ Today is ${new Date().toLocaleDateString("en-US", { weekday: "long", year: "nume
       response: assistantResponse,
     });
   } catch (e) {
+    if (e instanceof EmergencyStopError) return NextResponse.json({ error: e.message }, { status: 423 });
     console.error(e);
     return NextResponse.json({ error: "AI request failed" }, { status: 500 });
   }

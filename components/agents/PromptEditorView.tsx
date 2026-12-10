@@ -11,7 +11,7 @@ function fmtDate(d: string): string {
   return new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-const textareaCls = "w-full text-xs font-mono bg-surface-3 border border-white/[0.08] rounded-xl px-3 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors resize-none leading-relaxed";
+const textareaCls = "w-full text-xs font-mono bg-surface-3 border border-studio-line rounded-xl px-3 py-3 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors resize-none leading-relaxed";
 
 export function PromptEditorView() {
   const { showToast } = useAppStore();
@@ -109,7 +109,7 @@ export function PromptEditorView() {
   return (
     <div className="h-full overflow-hidden flex flex-col bg-void">
       {/* Top bar */}
-      <div className="flex-shrink-0 px-6 py-4 border-b border-white/[0.06] flex items-center gap-4">
+      <div className="flex-shrink-0 px-6 py-4 border-b border-studio-line flex items-center gap-4">
         <div>
           <p className="text-[10px] font-medium text-text-ghost uppercase tracking-widest">Agent OS · Phase 1.5</p>
           <h1 className="text-base font-semibold text-text-primary flex items-center gap-2 mt-0.5">
@@ -122,7 +122,7 @@ export function PromptEditorView() {
         <div className="ml-auto flex items-center gap-3">
           {/* Agent selector */}
           <select value={selectedAgentId} onChange={(e) => setSelectedAgentId(e.target.value)}
-            className="text-xs bg-surface-2 border border-white/[0.08] rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:border-accent-cyan/50">
+            className="text-xs bg-surface-2 border border-studio-line rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:border-accent-cyan/50">
             {agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
 
@@ -145,7 +145,7 @@ export function PromptEditorView() {
           {loading && <p className="text-xs text-text-muted text-center py-8">Loading...</p>}
           {!loading && selectedAgent && (
             <>
-              <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-surface-2 border border-white/[0.06]">
+              <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-surface-2 border border-studio-line">
                 <AlertCircle className="w-3.5 h-3.5 text-text-muted flex-shrink-0 mt-0.5" />
                 <p className="text-[11px] text-text-muted leading-relaxed">
                   Saving creates a new version and updates the agent&apos;s live prompts. Restoring a version creates a new version entry for auditability — history is append-only and never deleted.
@@ -192,10 +192,10 @@ export function PromptEditorView() {
         </div>
 
         {/* Version history sidebar */}
-        <div className="w-72 flex-shrink-0 border-l border-white/[0.06] flex flex-col overflow-hidden">
+        <div className="w-72 flex-shrink-0 border-l border-studio-line flex flex-col overflow-hidden">
           <button
             onClick={() => setHistoryOpen(!historyOpen)}
-            className="flex items-center gap-2 px-4 py-3.5 border-b border-white/[0.06] text-left hover:bg-white/[0.02] transition-colors"
+            className="flex items-center gap-2 px-4 py-3.5 border-b border-studio-line text-left hover:bg-studio-tone/5 transition-colors"
           >
             <Clock className="w-3.5 h-3.5 text-accent-cyan" />
             <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-widest flex-1">Version History</span>
@@ -213,8 +213,8 @@ export function PromptEditorView() {
               const isPreviewing = previewVersion?.id === v.id;
               return (
                 <div key={v.id}
-                  className={cn("border-b border-white/[0.04] px-4 py-3 transition-all",
-                    isPreviewing ? "bg-accent-cyan/5 border-l-2 border-l-accent-cyan" : "hover:bg-white/[0.01]")}>
+                  className={cn("border-b border-studio-line px-4 py-3 transition-all",
+                    isPreviewing ? "bg-accent-cyan/5 border-l-2 border-l-accent-cyan" : "hover:bg-studio-tone/5")}>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-mono font-semibold text-text-primary">v{v.version}</span>
                     {currentVersion === v.version && versions[0].id === v.id && (
@@ -230,7 +230,7 @@ export function PromptEditorView() {
                   <div className="flex gap-1.5 mt-2">
                     <button
                       onClick={() => setPreviewVersion(isPreviewing ? null : v)}
-                      className="text-[10px] px-2 py-1 rounded bg-surface-3 border border-white/[0.08] text-text-muted hover:text-text-primary transition-all"
+                      className="text-[10px] px-2 py-1 rounded bg-surface-3 border border-studio-line text-text-muted hover:text-text-primary transition-all"
                     >
                       {isPreviewing ? "Close" : "Preview"}
                     </button>
@@ -248,7 +248,7 @@ export function PromptEditorView() {
 
                   {/* Inline preview */}
                   {isPreviewing && (
-                    <div className="mt-2 pt-2 border-t border-white/[0.06] space-y-2">
+                    <div className="mt-2 pt-2 border-t border-studio-line space-y-2">
                       {v.systemPrompt && (
                         <div>
                           <p className="text-[9px] text-text-ghost uppercase tracking-wider mb-1">System</p>

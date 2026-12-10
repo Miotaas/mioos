@@ -1,3 +1,4 @@
+import { assertNotStopped, EmergencyStopError } from "@/lib/governance/emergency-stop";
 /**
  * AI Ventures Revenue Engine (Sprint 1).
  *
@@ -59,7 +60,8 @@ Focus pain points on: outdated design, weak CTAs, missing contact forms, no lead
       painPoints: Array.isArray(j.painPoints) ? j.painPoints.map(String).slice(0, 8) : [],
       opportunities: Array.isArray(j.opportunities) ? j.opportunities.map(String).slice(0, 8) : [],
     };
-  } catch {
+  } catch (err) {
+    if (err instanceof EmergencyStopError) throw err;
     return heuristicAnalysis(p);
   }
 }
@@ -99,7 +101,10 @@ async function buildOutreach(company: string, offerName: string, a: Analysis): P
       const raw = await ai.generate(`Write concise B2B outreach for an AI services agency to ${company}. Offer: ${offerName}. Top pain points: ${a.painPoints.slice(0,3).join("; ")}. Return ONLY JSON: {"email":"...","linkedin":"...","followup":"..."}. Each: specific, no fluff, one clear CTA (15-min call). No fake stats.`);
       const m = raw.match(/\{[\s\S]*\}/);
       if (m) { const j = JSON.parse(m[0]); if (j.email) return { email: String(j.email), linkedin: String(j.linkedin ?? ""), followup: String(j.followup ?? "") }; }
-    } catch { /* fall through */ }
+    } catch (err) {
+      if (err instanceof EmergencyStopError) throw err;
+      // Fall back for ordinary provider errors.
+    }
   }
   const email = `Subject: A quick idea for ${company}\n\nHi ${company} team,\n\nI took a look at how you handle ${a.painPoints[0] ?? "your online presence"} and saw a fast win with ${offerName}. Worth a 15-minute call to show a before/after?\n\nBest,\nMio`;
   return { email, linkedin: `Hi — I help companies like ${company} with ${offerName}. Open to a quick chat?`, followup: `Following up on my note about ${offerName} for ${company} — still happy to show a quick example. 15 minutes this week?` };
@@ -114,12 +119,13 @@ function priorityScore(a: Analysis, value: { setup: number; monthly: number }): 
 export interface AnalyzeResult { prospectId: string; revenueTrack: string; recommendedOffer: string; setup: number; monthly: number; approvalId: string | null; }
 
 export async function analyzeProspect(prospectId: string): Promise<AnalyzeResult> {
+  await assertNotStopped();
   const p = await prisma.prospect.findUnique({ where: { id: prospectId } });
   if (!p) throw new Error(`Prospect ${prospectId} not found`);
 
   // Prefer REAL measured signals from the live site; fall back to AI estimate, then heuristic.
   let a: Analysis;
-  const measured = p.website ? await analyzeWebsite(p.website).catch(() => null) : null;
+  const measured = p.website ? await analyzeWebsite(p.website) : null;
   if (measured) {
     a = measured;
   } else if (isAIEnabled()) {

@@ -11,6 +11,8 @@
  */
 import { prisma } from "@/lib/db";
 import { getPaymentProvider } from "@/lib/providers";
+import { allowsApprovedStripe, StripeModeBlockedError } from "@/lib/integrations/stripe-mode";
+import { assertNotStopped, EmergencyStopError, isAutonomyPaused } from "@/lib/governance/emergency-stop";
 
 interface InvoicePayload {
   prospectId?: string;
@@ -62,14 +64,16 @@ export interface InvoiceRunSummary { scanned: number; invoiced: number; failed: 
 
 export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
   const s: InvoiceRunSummary = { scanned: 0, invoiced: 0, failed: 0, skipped: 0 };
+  const provider = getPaymentProvider();
+  if (!provider.isConfigured() || !(await allowsApprovedStripe())) return s;
   const approvals = await prisma.approval.findMany({
     where: { decisionType: "approve_invoice", status: "approved", relatedOutputId: { not: null } },
     take: 10,
   });
   s.scanned = approvals.length;
-  const provider = getPaymentProvider();
 
   for (const approval of approvals) {
+    if (await isAutonomyPaused() || !(await allowsApprovedStripe())) break;
     const output = await prisma.workforceOutput.findUnique({ where: { id: approval.relatedOutputId! } });
     if (!output?.content) { s.skipped++; continue; }
     let payload: InvoicePayload;
@@ -87,7 +91,7 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
     });
 
     try {
-      if (!provider.isConfigured()) throw new Error(`${provider.id} not configured — set STRIPE_SECRET_KEY`);
+      await assertNotStopped();
       const inv = await provider.createOneOffInvoice({
         customerEmail: payload.customerEmail, customerName: payload.customerName,
         description: payload.description, amountCents: payload.amountCents, currency: payload.currency,
@@ -103,13 +107,21 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
       if (payload.prospectId) await prisma.prospect.updateMany({ where: { id: payload.prospectId }, data: { status: "proposal_sent" } });
       s.invoiced++;
     } catch (err) {
+      if (err instanceof EmergencyStopError || err instanceof StripeModeBlockedError) {
+        // A prior Stripe step may have succeeded. Hold the claim for reconciliation.
+        await prisma.executionHistory.update({
+          where: { id: exec.id }, data: { status: "stopped", error: err.message, executedAt: new Date() },
+        });
+        s.skipped++;
+        break;
+      }
       const message = err instanceof Error ? err.message : "Invoice failed";
-      await prisma.revenueEntry.update({ where: { id: payload.revenueEntryId }, data: { externalRef: null } }).catch(() => {}); // release claim
+      // Retain the claim: a provider operation may have succeeded before the error.
       await prisma.executionHistory.update({ where: { id: exec.id }, data: { status: "failed", error: message, executedAt: new Date() } });
       await prisma.actionResult.upsert({
         where: { approvalId: approval.id },
-        update: { actionType: "invoice.create", status: "failed", title: "Invoice failed", error: message },
-        create: { approvalId: approval.id, actionType: "invoice.create", status: "failed", title: "Invoice failed", error: message },
+        update: { actionType: "invoice.create", status: "failed", title: "Invoice requires reconciliation", error: message },
+        create: { approvalId: approval.id, actionType: "invoice.create", status: "failed", title: "Invoice requires reconciliation", error: message },
       });
       s.failed++;
     }
@@ -121,8 +133,8 @@ export async function processApprovedInvoices(): Promise<InvoiceRunSummary> {
 export async function markInvoicePaid(invoiceId: string, amountCents?: number): Promise<boolean> {
   const rev = await prisma.revenueEntry.findFirst({ where: { externalRef: invoiceId } });
   if (!rev) return false;
-  await prisma.revenueEntry.update({
-    where: { id: rev.id },
+  await prisma.revenueEntry.updateMany({
+    where: { id: rev.id, paidAt: null },
     data: { status: "closed_won", revenueType: "live", paidAt: new Date(), amount: amountCents != null ? amountCents / 100 : rev.amount },
   });
   return true;

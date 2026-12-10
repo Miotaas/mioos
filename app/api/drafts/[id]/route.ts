@@ -26,7 +26,20 @@ export async function PATCH(
     switch (draftType) {
       case "email": {
         if (content !== undefined) updateData.body = content;
-        const result = await prisma.emailDraft.update({ where: { id }, data: updateData });
+        const result = await prisma.$transaction(async tx => {
+          const draft = await tx.emailDraft.findUnique({ where: { id } });
+          if (!draft || ["sending", "sent", "failed"].includes(draft.status)) return null;
+          if (draft.sourceApprovalId) {
+            const approval = await tx.approval.findUnique({ where: { id: draft.sourceApprovalId } });
+            if (approval?.status === "approved") return null;
+          }
+          const updated = await tx.emailDraft.updateMany({
+            where: { id, updatedAt: draft.updatedAt, status: draft.status },
+            data: updateData,
+          });
+          return updated.count === 1 ? tx.emailDraft.findUnique({ where: { id } }) : null;
+        });
+        if (!result) return NextResponse.json({ error: "Approved or attempted outreach cannot be edited or requeued. Reconcile or request a new approval." }, { status: 409 });
         return NextResponse.json(result);
       }
       case "campaign": {

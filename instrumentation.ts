@@ -6,6 +6,7 @@
 export async function register() {
   // Only start in the Node.js runtime (not edge), and only in production or when
   // ENABLE_SCHEDULE_RUNNER=true is explicitly set in dev.
+  if (process.env.MIOOS_PILOT === "true") return;
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (process.env.NODE_ENV !== "production" && process.env.ENABLE_SCHEDULE_RUNNER !== "true") return;
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { CONNECTOR_CATALOG } from "@/lib/integrations/connector-catalog";
+import { CONNECTOR_CATALOG, connectorStatus } from "@/lib/integrations/connector-catalog";
 
 export async function GET() {
   try {
@@ -22,9 +22,9 @@ export async function GET() {
         isPlaceholder: def.isPlaceholder,
         envKeys:       def.envKeys,
         // Runtime state from DB (safe to expose — no secrets)
-        status:        db?.status       ?? "not_connected",
+        status:        connectorStatus(db?.status, def.envKeys.filter(k => !process.env[k])),
         mode:          db?.mode         ?? def.defaultMode,
-        maskedHint:    db?.maskedHint   ?? null,
+        maskedHint:    null,
         lastTestedAt:  db?.lastTestedAt ?? null,
         lastSyncAt:    db?.lastSyncAt   ?? null,
         lastError:     db?.lastError    ?? null,

@@ -10,6 +10,8 @@
  * (SMTP_FROM falls back to SMTP_USER if omitted).
  */
 import nodemailer from "nodemailer";
+import { assertNotStopped } from "@/lib/governance/emergency-stop";
+import { assertApprovedSmtpMode } from "@/lib/integrations/smtp-mode";
 import type { Transporter } from "nodemailer";
 
 export interface SendEmailInput {
@@ -50,6 +52,7 @@ function getTransport(): Transporter {
     host: process.env.SMTP_HOST,
     port,
     secure: port === 465, // implicit TLS on 465; STARTTLS on 587/25
+    requireTLS: port !== 465,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
@@ -74,6 +77,8 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
 
   const from = (process.env.SMTP_FROM || process.env.SMTP_USER) as string;
 
+  await assertApprovedSmtpMode();
+  await assertNotStopped();
   const info = await getTransport().sendMail({
     from,
     to,

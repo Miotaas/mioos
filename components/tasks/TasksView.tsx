@@ -37,7 +37,7 @@ function safeStatusLabel(status: string | null | undefined): string {
 }
 
 function safeStatusColor(status: string | null | undefined): string {
-  return TASK_STATUS_COLORS[status as TaskStatus] ?? "#94a3b8";
+  return TASK_STATUS_COLORS[status as TaskStatus] ?? "#535f54";
 }
 
 export function TasksView() {
@@ -175,7 +175,7 @@ export function TasksView() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-studio-line">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <CheckSquare className="w-5 h-5 text-accent-blue" />
@@ -197,7 +197,7 @@ export function TasksView() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-white/[0.06] bg-surface-1 overflow-x-auto">
+      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-studio-line bg-surface-1 overflow-x-auto">
         {statusGroups.map(({ id, label, count }) => (
           <button
             key={id}
@@ -206,7 +206,7 @@ export function TasksView() {
               "flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-all",
               filter === id
                 ? "bg-accent-purple/15 text-accent-purple border border-accent-purple/25"
-                : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]"
+                : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5"
             )}
           >
             {label}
@@ -216,7 +216,7 @@ export function TasksView() {
           </button>
         ))}
 
-        <div className="h-4 w-px bg-white/[0.06] mx-1 flex-shrink-0" />
+        <div className="h-4 w-px bg-studio-tone/5 mx-1 flex-shrink-0" />
 
         {PRIORITIES.map((p) => (
           <button
@@ -226,7 +226,7 @@ export function TasksView() {
               "text-xs px-2.5 py-1.5 rounded-lg capitalize whitespace-nowrap transition-all border",
               priorityFilter === p
                 ? `priority-${p}`
-                : "text-text-ghost border-white/[0.04] hover:border-white/[0.08] hover:text-text-muted"
+                : "text-text-ghost border-studio-line hover:border-studio-line hover:text-text-muted"
             )}
           >
             {p}
@@ -272,10 +272,10 @@ export function TasksView() {
                 className={cn(
                   "group flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer",
                   task.status === "done" || task.status === "cancelled"
-                    ? "opacity-40 border-white/[0.04] bg-white/[0.01]"
+                    ? "opacity-40 border-studio-line bg-studio-tone/5"
                     : overdue
                     ? "border-accent-red/20 bg-accent-red/5 hover:border-accent-red/30"
-                    : "border-white/[0.06] bg-surface-2 hover:border-white/[0.1] hover:bg-surface-3"
+                    : "border-studio-line bg-surface-2 hover:border-studio-line hover:bg-surface-3"
                 )}
                 onClick={(e) => openEdit(task, e)}
               >
@@ -308,7 +308,7 @@ export function TasksView() {
                   </p>
                   <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                     {nodeLabel && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-text-muted border border-white/[0.06]">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-studio-tone/5 text-text-muted border border-studio-line">
                         {nodeLabel}
                       </span>
                     )}
@@ -336,7 +336,7 @@ export function TasksView() {
                 <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0">
                   <button
                     onClick={(e) => openEdit(task, e)}
-                    className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+                    className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
                   >
                     <Pencil className="w-3 h-3" />
                   </button>
@@ -364,7 +364,7 @@ export function TasksView() {
               onKeyDown={(e) => e.key === "Enter" && saveTask()}
               placeholder="What needs to be done?"
               autoFocus
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
             />
           </div>
 
@@ -375,7 +375,7 @@ export function TasksView() {
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               placeholder="Optional description..."
               rows={2}
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
             />
           </div>
 
@@ -385,7 +385,7 @@ export function TasksView() {
               <select
                 value={form.status}
                 onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as TaskStatus }))}
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
               >
                 {TASK_STATUSES.map((s) => (
                   <option key={s} value={s}>{s.replace("_", " ")}</option>
@@ -398,7 +398,7 @@ export function TasksView() {
                 type="date"
                 value={form.dueDate}
                 onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
               />
             </div>
           </div>
@@ -414,7 +414,7 @@ export function TasksView() {
                     "flex-1 text-xs py-1.5 rounded-lg border capitalize transition-all",
                     form.priority === p
                       ? `priority-${p} border-current`
-                      : "text-text-ghost border-white/[0.06] hover:border-white/[0.12]"
+                      : "text-text-ghost border-studio-line hover:border-studio-line"
                   )}
                 >
                   {p}
@@ -428,7 +428,7 @@ export function TasksView() {
             <select
               value={form.nodeId}
               onChange={(e) => setForm((f) => ({ ...f, nodeId: e.target.value }))}
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
             >
               <option value="">No project</option>
               {nodes.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}

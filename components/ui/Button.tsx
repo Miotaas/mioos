@@ -10,8 +10,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants = {
   primary: "bg-accent-purple hover:bg-accent-purple/90 text-white shadow-glow",
-  secondary: "bg-white/[0.06] hover:bg-white/[0.1] text-text-primary border border-white/[0.08]",
-  ghost: "hover:bg-white/[0.05] text-text-secondary hover:text-text-primary",
+  secondary: "bg-studio-tone/5 hover:bg-studio-tone/10 text-text-primary border border-studio-line",
+  ghost: "hover:bg-studio-tone/5 text-text-secondary hover:text-text-primary",
   danger: "bg-accent-red/15 hover:bg-accent-red/25 text-accent-red border border-accent-red/25",
 };
 

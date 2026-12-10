@@ -151,7 +151,7 @@ export function GoalsView() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-studio-line">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <Target className="w-5 h-5 text-accent-green" />
@@ -187,7 +187,7 @@ export function GoalsView() {
 
         {Object.entries(grouped).map(([status, statusGoals]) => {
           if (statusGoals.length === 0) return null;
-          const statusColor = GOAL_STATUS_COLORS[status as GoalStatus] || "#94a3b8";
+          const statusColor = GOAL_STATUS_COLORS[status as GoalStatus] || "#535f54";
           return (
             <div key={status} className="mb-6">
               <h2 className="text-xs font-semibold text-text-muted uppercase tracking-widest mb-3 flex items-center gap-2">
@@ -198,7 +198,7 @@ export function GoalsView() {
               <div className="grid grid-cols-2 gap-3">
                 {statusGoals.map((goal) => {
                   const project = getProject(goal.projectId);
-                  const color = "#10b981";
+                  const color = "#37654d";
                   const overdue = isOverdue(goal.targetDate) && goal.status === "active";
                   const deadline = goal.targetDate ? formatRelativeDeadline(goal.targetDate) : null;
 
@@ -209,7 +209,7 @@ export function GoalsView() {
                         "group p-4 rounded-xl border transition-all",
                         overdue
                           ? "border-accent-red/20 bg-accent-red/5"
-                          : "border-white/[0.06] bg-surface-2 hover:border-white/[0.1]"
+                          : "border-studio-line bg-surface-2 hover:border-studio-line"
                       )}
                     >
                       <div className="flex items-start justify-between mb-2">
@@ -224,7 +224,7 @@ export function GoalsView() {
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0">
                           <button
                             onClick={() => openEdit(goal)}
-                            className="p-1 rounded text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+                            className="p-1 rounded text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
@@ -251,7 +251,7 @@ export function GoalsView() {
                           <span className={cn(
                             "text-[10px] px-1.5 py-0.5 rounded border font-medium",
                             goal.goalType === "business"
-                              ? "bg-[#8b5cf6]/10 text-[#8b5cf6] border-[#8b5cf6]/20"
+                              ? "bg-[#475d4d]/10 text-[#475d4d] border-[#475d4d]/20"
                               : "bg-accent-purple/10 text-accent-purple border-accent-purple/20"
                           )}>
                             {goal.goalType === "business" ? "Business" : "Personal"}
@@ -283,7 +283,7 @@ export function GoalsView() {
                                 "flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded border",
                                 m.completed
                                   ? "bg-accent-green/10 text-accent-green border-accent-green/20"
-                                  : "bg-white/[0.04] text-text-muted border-white/[0.06]"
+                                  : "bg-studio-tone/5 text-text-muted border-studio-line"
                               )}
                             >
                               {m.completed
@@ -302,7 +302,7 @@ export function GoalsView() {
 
                       {/* Goal Intelligence — AI help button for active goals */}
                       {goal.status === "active" && (
-                        <div className="mt-3 pt-2 border-t border-white/[0.05]">
+                        <div className="mt-3 pt-2 border-t border-studio-line">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
@@ -336,7 +336,7 @@ export function GoalsView() {
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               placeholder="What do you want to achieve?"
               autoFocus
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
             />
           </div>
 
@@ -347,7 +347,7 @@ export function GoalsView() {
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               placeholder="Why does this matter? What does success look like?"
               rows={2}
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
             />
           </div>
 
@@ -357,7 +357,7 @@ export function GoalsView() {
               <select
                 value={form.status}
                 onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as GoalStatus }))}
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50 capitalize"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50 capitalize"
               >
                 {GOAL_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -368,7 +368,7 @@ export function GoalsView() {
                 type="date"
                 value={form.targetDate}
                 onChange={(e) => setForm((f) => ({ ...f, targetDate: e.target.value }))}
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
               />
             </div>
           </div>
@@ -398,7 +398,7 @@ export function GoalsView() {
             <select
               value={form.projectId}
               onChange={(e) => setForm((f) => ({ ...f, projectId: e.target.value }))}
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
             >
               <option value="">No project</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

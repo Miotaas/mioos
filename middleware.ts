@@ -18,6 +18,11 @@ export async function middleware(req: NextRequest) {
   const secret = getSessionSecretSafe();
 
   if (token && (await verifySessionToken(token, secret))) {
+    // Only internal Solutions trials can write; business execution stays disabled.
+    const offlineRehearsal=["/api/pilot/solutions-rehearsal","/api/pilot/solutions-workbench","/api/pilot/division-lab","/api/pilot/solutions-scout"].includes(pathname) && req.method==="POST";
+    if (process.env.MIOOS_PILOT === "true" && !offlineRehearsal && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      return NextResponse.json({ error: "Pilootmodus: zakelijke wijzigingen staan uit.", code: "PILOT_READ_ONLY" }, { status: 423 });
+    }
     return NextResponse.next();
   }
 

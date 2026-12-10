@@ -168,7 +168,7 @@ function greeting() {
 function priorityColor(p: string) {
   if (p === "urgent") return "text-accent-red border-accent-red/30 bg-accent-red/5";
   if (p === "high")   return "text-accent-amber border-accent-amber/30 bg-accent-amber/5";
-  return "text-text-muted border-white/[0.06] bg-white/[0.02]";
+  return "text-text-muted border-studio-line bg-studio-tone/5";
 }
 
 function attentionIcon(type: AttentionItem["type"]) {
@@ -183,7 +183,7 @@ function outputTypeLabel(t: string) {
 
 function statusDot(status: string) {
   if (status === "completed" || status === "approved") return "bg-accent-green";
-  if (status === "in_progress" || status === "active") return "bg-[#00D4FF]";
+  if (status === "in_progress" || status === "active") return "bg-[#315843]";
   if (status === "in_review")  return "bg-accent-amber";
   if (status === "blocked")    return "bg-accent-red";
   return "bg-text-ghost";
@@ -191,8 +191,8 @@ function statusDot(status: string) {
 
 function revTypeBadge(t: string) {
   if (t === "live")     return "text-accent-green border-accent-green/25 bg-accent-green/5";
-  if (t === "pipeline") return "text-[#00D4FF] border-[#00D4FF]/25 bg-[#00D4FF]/5";
-  return "text-text-muted border-white/[0.06] bg-white/[0.02]";
+  if (t === "pipeline") return "text-[#315843] border-[#315843]/25 bg-[#315843]/5";
+  return "text-text-muted border-studio-line bg-studio-tone/5";
 }
 
 // ── component ─────────────────────────────────────────────────────
@@ -233,7 +233,7 @@ export function BriefingView() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex-shrink-0 px-6 pt-6 pb-4 border-b border-white/[0.05]">
+      <div className="flex-shrink-0 px-6 pt-6 pb-4 border-b border-studio-line">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-[10px] text-text-ghost uppercase tracking-[0.14em] font-medium mb-1">
@@ -272,7 +272,7 @@ export function BriefingView() {
               "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium border transition-all disabled:opacity-40",
               weeklyReview
                 ? "bg-accent-violet/10 text-accent-violet border-accent-violet/20"
-                : "border-white/[0.06] text-text-ghost hover:text-text-muted"
+                : "border-studio-line text-text-ghost hover:text-text-muted"
             )}
           >
             {reviewLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <TrendingUp className="w-3 h-3" />}
@@ -292,7 +292,7 @@ export function BriefingView() {
               "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium border transition-all disabled:opacity-40",
               monthlyReview
                 ? "bg-accent-violet/10 text-accent-violet border-accent-violet/20"
-                : "border-white/[0.06] text-text-ghost hover:text-text-muted"
+                : "border-studio-line text-text-ghost hover:text-text-muted"
             )}
           >
             {reviewLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <BarChart2 className="w-3 h-3" />}
@@ -301,7 +301,7 @@ export function BriefingView() {
           <button
             onClick={load}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/[0.06] text-text-ghost hover:text-text-muted text-[12px] transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-studio-line text-text-ghost hover:text-text-muted text-[12px] transition-colors"
           >
             <RefreshCw className={cn("w-3 h-3", loading && "animate-spin")} />
             Refresh
@@ -414,12 +414,12 @@ export function BriefingView() {
                     const priorityCls =
                       rec.priority === "critical" ? "border-accent-red/25 bg-accent-red/[0.04]" :
                       rec.priority === "high"     ? "border-accent-amber/25 bg-accent-amber/[0.04]" :
-                      rec.priority === "medium"   ? "border-[#00D4FF]/20 bg-[#00D4FF]/[0.03]" :
-                      "border-white/[0.06] bg-white/[0.02]";
+                      rec.priority === "medium"   ? "border-[#315843]/20 bg-[#315843]/[0.03]" :
+                      "border-studio-line bg-studio-tone/5";
                     const dotCls =
                       rec.priority === "critical" ? "bg-accent-red" :
                       rec.priority === "high"     ? "bg-accent-amber" :
-                      rec.priority === "medium"   ? "bg-[#00D4FF]" :
+                      rec.priority === "medium"   ? "bg-[#315843]" :
                       "bg-text-ghost";
                     return (
                       <div key={rec.id} className={cn("flex items-start gap-3 px-3 py-2.5 rounded-lg border", priorityCls)}>
@@ -431,7 +431,7 @@ export function BriefingView() {
                         {rec.viewTarget && (
                           <button
                             onClick={() => setActiveView(rec.viewTarget!)}
-                            className="flex-shrink-0 text-[10px] text-text-ghost hover:text-[#00D4FF] transition-colors flex items-center gap-0.5 mt-0.5"
+                            className="flex-shrink-0 text-[10px] text-text-ghost hover:text-[#315843] transition-colors flex items-center gap-0.5 mt-0.5"
                           >
                             Open <ChevronRight className="w-3 h-3" />
                           </button>
@@ -543,7 +543,7 @@ export function BriefingView() {
                           {g.progress}%
                         </span>
                       </div>
-                      <div className="h-1 bg-white/[0.05] rounded-full overflow-hidden">
+                      <div className="h-1 bg-studio-tone/5 rounded-full overflow-hidden">
                         <div
                           className={cn(
                             "h-full rounded-full transition-all",
@@ -575,7 +575,7 @@ export function BriefingView() {
               >
                 <div className="space-y-2">
                   {data.projects.map(p => (
-                    <div key={p.id} className="flex items-start gap-3 py-2 border-b border-white/[0.04] last:border-0">
+                    <div key={p.id} className="flex items-start gap-3 py-2 border-b border-studio-line last:border-0">
                       <div className={cn("w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0", statusDot(p.status))} />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -638,7 +638,7 @@ export function BriefingView() {
                     <div key={h.id} className="flex items-center gap-3 py-1.5">
                       <div className="flex items-center gap-1.5 text-[12px] text-text-muted min-w-0 flex-1">
                         <span className="truncate text-text-secondary">{h.from}</span>
-                        <ArrowRight className="w-3 h-3 flex-shrink-0 text-[#00D4FF]" />
+                        <ArrowRight className="w-3 h-3 flex-shrink-0 text-[#315843]" />
                         <span className="truncate text-text-secondary">{h.to}</span>
                       </div>
                       <span className="text-[12px] text-text-muted truncate flex-1 text-right">{h.title}</span>
@@ -646,7 +646,7 @@ export function BriefingView() {
                         "text-[9px] px-1.5 py-0.5 rounded border font-medium uppercase tracking-wide flex-shrink-0",
                         h.priority === "high" || h.priority === "urgent"
                           ? "text-accent-amber border-accent-amber/25 bg-accent-amber/5"
-                          : "text-text-ghost border-white/[0.06] bg-transparent"
+                          : "text-text-ghost border-studio-line bg-transparent"
                       )}>
                         {h.status.replace("_", " ")}
                       </span>
@@ -780,8 +780,8 @@ function StatPill({
     amber:   "border-accent-amber/20 bg-accent-amber/5 text-accent-amber",
     red:     "border-accent-red/20 bg-accent-red/5 text-accent-red",
     green:   "border-accent-green/20 bg-accent-green/5 text-accent-green",
-    cyan:    "border-[#00D4FF]/20 bg-[#00D4FF]/5 text-[#00D4FF]",
-    default: "border-white/[0.06] bg-white/[0.02] text-text-muted",
+    cyan:    "border-[#315843]/20 bg-[#315843]/5 text-[#315843]",
+    default: "border-studio-line bg-studio-tone/5 text-text-muted",
   };
   const active = urgent ? colors[color] : colors["default"];
   return (
@@ -804,11 +804,11 @@ function RevenueBlock({
 }) {
   const c = {
     green:   "text-accent-green",
-    cyan:    "text-[#00D4FF]",
+    cyan:    "text-[#315843]",
     default: "text-text-muted",
   }[color];
   return (
-    <div className="px-3 py-2.5 rounded-lg border border-white/[0.06] bg-white/[0.02]">
+    <div className="px-3 py-2.5 rounded-lg border border-studio-line bg-studio-tone/5">
       <p className="text-[10px] text-text-ghost mb-1">{label}</p>
       <p className={cn("text-[18px] font-semibold", c)}>{value}</p>
     </div>
@@ -842,7 +842,7 @@ function Section({
               "text-[10px] px-1.5 py-0.5 rounded-full font-medium",
               urgent
                 ? "bg-accent-amber/15 text-accent-amber"
-                : "bg-white/[0.06] text-text-ghost"
+                : "bg-studio-tone/5 text-text-ghost"
             )}>
               {count}
             </span>
@@ -851,7 +851,7 @@ function Section({
         {onNavigate && navigateLabel && (
           <button
             onClick={onNavigate}
-            className="flex items-center gap-1 text-[11px] text-text-ghost hover:text-[#00D4FF] transition-colors"
+            className="flex items-center gap-1 text-[11px] text-text-ghost hover:text-[#315843] transition-colors"
           >
             {navigateLabel}
             <ChevronRight className="w-3 h-3" />

@@ -90,26 +90,26 @@ const DEFAULT_FORM: CaptureFormState = {
 // ─── Source Badge ────────────────────────────────────────────────────────────
 
 const SOURCE_COLORS: Record<CaptureSource, string> = {
-  chatgpt: "#10b981",
-  claude: "#f59e0b",
-  manual: "#6366f1",
-  whatsapp: "#22c55e",
-  email: "#3b82f6",
-  meeting: "#8b5cf6",
-  other: "#94a3b8",
+  chatgpt: "#37654d",
+  claude: "#86541f",
+  manual: "#315843",
+  whatsapp: "#37654d",
+  email: "#315843",
+  meeting: "#475d4d",
+  other: "#535f54",
 };
 
 const TYPE_COLORS: Record<CaptureType, string> = {
-  note: "#6366f1",
-  task: "#3b82f6",
-  idea: "#f59e0b",
-  decision: "#8b5cf6",
-  bug: "#ef4444",
-  roadmap: "#10b981",
-  goal: "#22c55e",
-  project_update: "#06b6d4",
-  sales_note: "#f97316",
-  technical_note: "#64748b",
+  note: "#315843",
+  task: "#315843",
+  idea: "#86541f",
+  decision: "#475d4d",
+  bug: "#983e34",
+  roadmap: "#37654d",
+  goal: "#37654d",
+  project_update: "#315843",
+  sales_note: "#8d402d",
+  technical_note: "#5a665b",
 };
 
 // ─── Main Component ──────────────────────────────────────────────────────────
@@ -372,7 +372,7 @@ export function CaptureView() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-studio-line">
         <div>
           <h1 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <Inbox className="w-5 h-5 text-accent-cyan" />
@@ -389,7 +389,7 @@ export function CaptureView() {
       </div>
 
       {/* Status filters */}
-      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-white/[0.06] bg-surface-1 overflow-x-auto">
+      <div className="flex items-center gap-2 px-6 py-2.5 border-b border-studio-line bg-surface-1 overflow-x-auto">
         {(["all", "inbox", "processed", "archived"] as const).map((s) => (
           <button
             key={s}
@@ -398,7 +398,7 @@ export function CaptureView() {
               "flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-all capitalize",
               statusFilter === s
                 ? "bg-accent-cyan/15 text-accent-cyan border border-accent-cyan/25"
-                : "text-text-muted hover:text-text-secondary hover:bg-white/[0.04]"
+                : "text-text-muted hover:text-text-secondary hover:bg-studio-tone/5"
             )}
           >
             {s === "all" ? "All" : s}
@@ -408,12 +408,12 @@ export function CaptureView() {
           </button>
         ))}
 
-        <div className="h-4 w-px bg-white/[0.06] mx-1 flex-shrink-0" />
+        <div className="h-4 w-px bg-studio-tone/5 mx-1 flex-shrink-0" />
 
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as "all" | CaptureType)}
-          className="text-xs bg-transparent border border-white/[0.06] rounded-lg px-2 py-1.5 text-text-muted focus:outline-none focus:border-white/[0.12] hover:border-white/[0.1] transition-colors"
+          className="text-xs bg-transparent border border-studio-line rounded-lg px-2 py-1.5 text-text-muted focus:outline-none focus:border-studio-line hover:border-studio-line transition-colors"
         >
           <option value="all">All types</option>
           {CAPTURE_TYPES.map(({ value, label }) => (
@@ -425,7 +425,7 @@ export function CaptureView() {
       {/* Body */}
       <div className="flex-1 flex overflow-hidden">
         {/* List */}
-        <div className={cn("flex flex-col overflow-y-auto", selectedCapture ? "w-[420px] flex-shrink-0 border-r border-white/[0.06]" : "flex-1")}>
+        <div className={cn("flex flex-col overflow-y-auto", selectedCapture ? "w-[420px] flex-shrink-0 border-r border-studio-line" : "flex-1")}>
           <div className="p-4 space-y-2">
             {loading && (
               <div className="text-center py-12 text-text-muted text-sm">Loading captures...</div>
@@ -452,8 +452,8 @@ export function CaptureView() {
             {filtered.map((capture) => {
               const tags = parseTags(capture.tags);
               const nodeLabel = getNodeLabel(capture.nodeId);
-              const srcColor = SOURCE_COLORS[capture.source] ?? "#94a3b8";
-              const typeColor = TYPE_COLORS[capture.type] ?? "#6366f1";
+              const srcColor = SOURCE_COLORS[capture.source] ?? "#535f54";
+              const typeColor = TYPE_COLORS[capture.type] ?? "#315843";
               const isSelected = selectedCapture?.id === capture.id;
 
               return (
@@ -465,8 +465,8 @@ export function CaptureView() {
                     isSelected
                       ? "border-accent-cyan/30 bg-accent-cyan/5"
                       : capture.status === "archived"
-                      ? "opacity-50 border-white/[0.04] bg-white/[0.01] hover:opacity-70"
-                      : "border-white/[0.06] bg-surface-2 hover:border-white/[0.1] hover:bg-surface-3"
+                      ? "opacity-50 border-studio-line bg-studio-tone/5 hover:opacity-70"
+                      : "border-studio-line bg-surface-2 hover:border-studio-line hover:bg-surface-3"
                   )}
                 >
                   <div className="flex items-start gap-2.5">
@@ -489,7 +489,7 @@ export function CaptureView() {
                       <p className="text-xs text-text-secondary line-clamp-2 mt-0.5">{capture.content}</p>
                       <div className="flex items-center gap-2 mt-2 flex-wrap">
                         {nodeLabel && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-text-muted border border-white/[0.06] flex items-center gap-1">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-studio-tone/5 text-text-muted border border-studio-line flex items-center gap-1">
                             <Link2 className="w-2.5 h-2.5" />
                             {nodeLabel}
                           </span>
@@ -508,7 +508,7 @@ export function CaptureView() {
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all flex-shrink-0 ml-1">
                       <button
                         onClick={(e) => { e.stopPropagation(); openEdit(capture, e); }}
-                        className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+                        className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
                       >
                         <Pencil className="w-3 h-3" />
                       </button>
@@ -529,18 +529,18 @@ export function CaptureView() {
         {/* Detail Panel */}
         {selectedCapture && (
           <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-studio-line">
               <h2 className="text-sm font-semibold text-text-primary truncate flex-1 mr-3">{selectedCapture.title}</h2>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 <button
                   onClick={() => openEdit(selectedCapture)}
-                  className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+                  className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setSelectedCapture(null)}
-                  className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+                  className="p-1.5 rounded text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -577,7 +577,7 @@ export function CaptureView() {
               {/* Content */}
               <div>
                 <p className="text-xs text-text-muted mb-2">Content</p>
-                <div className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap bg-surface-3 rounded-xl p-4 border border-white/[0.06]">
+                <div className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap bg-surface-3 rounded-xl p-4 border border-studio-line">
                   {selectedCapture.content}
                 </div>
               </div>
@@ -622,7 +622,7 @@ export function CaptureView() {
                         "text-xs px-3 py-1.5 rounded-lg border capitalize transition-all",
                         selectedCapture.status === s
                           ? "border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan"
-                          : "border-white/[0.06] text-text-muted hover:border-white/[0.12] hover:text-text-secondary"
+                          : "border-studio-line text-text-muted hover:border-studio-line hover:text-text-secondary"
                       )}
                     >
                       {s}
@@ -643,10 +643,10 @@ export function CaptureView() {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {([
-                    { id: "note", label: "Note", icon: FileText, color: "#6366f1" },
-                    { id: "task", label: "Task", icon: CheckSquare, color: "#3b82f6" },
-                    { id: "goal", label: "Goal", icon: Target, color: "#10b981" },
-                    { id: "node", label: "Node", icon: GitBranch, color: "#8b5cf6" },
+                    { id: "note", label: "Note", icon: FileText, color: "#315843" },
+                    { id: "task", label: "Task", icon: CheckSquare, color: "#315843" },
+                    { id: "goal", label: "Goal", icon: Target, color: "#37654d" },
+                    { id: "node", label: "Node", icon: GitBranch, color: "#475d4d" },
                   ] as const).map(({ id, label, icon: Icon, color }) => {
                     const isConverted = selectedCapture.convertedToType === id;
                     return (
@@ -658,14 +658,14 @@ export function CaptureView() {
                           "flex items-center gap-2 p-2.5 rounded-xl border text-xs font-medium transition-all",
                           isConverted
                             ? "border-accent-green/25 text-accent-green"
-                            : "border-white/[0.06] text-text-secondary hover:border-white/[0.14] hover:text-text-primary",
+                            : "border-studio-line text-text-secondary hover:border-studio-line hover:text-text-primary",
                           "disabled:opacity-50 disabled:cursor-not-allowed"
                         )}
-                        style={{ background: isConverted ? "rgba(16,185,129,0.06)" : `${color}08` }}
+                        style={{ background: isConverted ? "rgba(55,101,77,0.06)" : `${color}08` }}
                       >
-                        <div className="w-5 h-5 rounded flex items-center justify-center" style={{ background: isConverted ? "rgba(16,185,129,0.15)" : `${color}20` }}>
+                        <div className="w-5 h-5 rounded flex items-center justify-center" style={{ background: isConverted ? "rgba(55,101,77,0.15)" : `${color}20` }}>
                           {converting === id ? (
-                            <RefreshCw className="w-3 h-3 animate-spin" style={{ color: isConverted ? "#10b981" : color }} />
+                            <RefreshCw className="w-3 h-3 animate-spin" style={{ color: isConverted ? "#37654d" : color }} />
                           ) : isConverted ? (
                             <CheckCircle2 className="w-3 h-3 text-accent-green" />
                           ) : (
@@ -687,7 +687,7 @@ export function CaptureView() {
               <div>
                 <button
                   onClick={() => handleExtract(selectedCapture)}
-                  className="w-full flex items-center justify-between p-3 rounded-xl border border-white/[0.06] hover:border-accent-amber/30 text-text-secondary hover:text-text-primary transition-all text-sm"
+                  className="w-full flex items-center justify-between p-3 rounded-xl border border-studio-line hover:border-accent-amber/30 text-text-secondary hover:text-text-primary transition-all text-sm"
                 >
                   <span className="flex items-center gap-2">
                     <Zap className="w-4 h-4 text-accent-amber" />
@@ -724,7 +724,7 @@ export function CaptureView() {
                   "flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all",
                   item.approved
                     ? "border-accent-cyan/30 bg-accent-cyan/5"
-                    : "border-white/[0.06] hover:border-white/[0.12]"
+                    : "border-studio-line hover:border-studio-line"
                 )}
               >
                 <input
@@ -735,7 +735,7 @@ export function CaptureView() {
                       prev.map((it, idx) => idx === i ? { ...it, approved: e.target.checked } : it)
                     );
                   }}
-                  className="mt-0.5 accent-[#06b6d4]"
+                  className="mt-0.5 accent-[#315843]"
                 />
                 <span className="text-xs text-text-primary leading-relaxed">{item.text}</span>
               </label>
@@ -815,7 +815,7 @@ export function CaptureView() {
               placeholder="Paste a ChatGPT conversation, meeting note, idea, decision, or anything you want to capture..."
               rows={6}
               autoFocus
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 resize-none transition-colors"
             />
           </div>
 
@@ -825,7 +825,7 @@ export function CaptureView() {
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               placeholder="Leave empty to auto-generate from content..."
-              className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
+              className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
             />
           </div>
 
@@ -835,7 +835,7 @@ export function CaptureView() {
               <select
                 value={form.source}
                 onChange={(e) => setForm((f) => ({ ...f, source: e.target.value as CaptureSource }))}
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
               >
                 {SOURCES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
               </select>
@@ -845,7 +845,7 @@ export function CaptureView() {
               <select
                 value={form.type}
                 onChange={(e) => setForm((f) => ({ ...f, type: e.target.value as CaptureType }))}
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
               >
                 {CAPTURE_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
               </select>
@@ -863,7 +863,7 @@ export function CaptureView() {
                     "flex-1 text-xs py-1.5 rounded-lg border capitalize transition-all",
                     form.priority === p
                       ? `priority-${p} border-current`
-                      : "text-text-ghost border-white/[0.06] hover:border-white/[0.12]"
+                      : "text-text-ghost border-studio-line hover:border-studio-line"
                   )}
                 >
                   {p}
@@ -879,7 +879,7 @@ export function CaptureView() {
                 value={form.tags}
                 onChange={(e) => setForm((f) => ({ ...f, tags: e.target.value }))}
                 placeholder="ai, product, idea..."
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-4 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors"
               />
             </div>
             <div>
@@ -887,7 +887,7 @@ export function CaptureView() {
               <select
                 value={form.nodeId}
                 onChange={(e) => setForm((f) => ({ ...f, nodeId: e.target.value }))}
-                className="w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
+                className="w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary focus:outline-none focus:border-accent-purple/50"
               >
                 <option value="">No link</option>
                 {nodes.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
@@ -907,7 +907,7 @@ export function CaptureView() {
                       "flex-1 text-xs py-1.5 rounded-lg border capitalize transition-all",
                       form.status === s
                         ? "border-accent-cyan/30 bg-accent-cyan/10 text-accent-cyan"
-                        : "text-text-ghost border-white/[0.06] hover:border-white/[0.12]"
+                        : "text-text-ghost border-studio-line hover:border-studio-line"
                     )}
                   >
                     {s}

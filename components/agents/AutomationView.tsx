@@ -99,7 +99,7 @@ export function AutomationView() {
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-1.5 border-b border-white/[0.06] pb-0">
+        <div className="flex items-center gap-1.5 border-b border-studio-line pb-0">
           {tabs.map(({ id, label, icon: Icon, count }) => (
             <button
               key={id}
@@ -107,7 +107,7 @@ export function AutomationView() {
               className={cn(
                 "flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium transition-all border-b-2 -mb-[1px]",
                 tab === id
-                  ? "border-[#00D4FF] text-[#00D4FF]"
+                  ? "border-[#315843] text-[#315843]"
                   : "border-transparent text-text-muted hover:text-text-secondary"
               )}
             >
@@ -116,7 +116,7 @@ export function AutomationView() {
               {count != null && (
                 <span className={cn(
                   "px-1.5 py-0.5 rounded text-[10px] font-bold",
-                  tab === id ? "bg-[#00D4FF]/15 text-[#00D4FF]" : "bg-white/[0.06] text-text-ghost"
+                  tab === id ? "bg-[#315843]/15 text-[#315843]" : "bg-studio-tone/5 text-text-ghost"
                 )}>
                   {count}
                 </span>
@@ -158,12 +158,12 @@ function WorkflowsTab({ workflows, loading }: { workflows: Workflow[]; loading: 
       {workflows.map(wf => (
         <div
           key={wf.id}
-          className="rounded-2xl border border-white/[0.06] bg-[#0e1324] px-5 py-4 flex items-center gap-4 hover:border-white/[0.09] transition-colors"
+          className="rounded-2xl border border-studio-line bg-[#fdfbf5] px-5 py-4 flex items-center gap-4 hover:border-studio-line transition-colors"
         >
           <div className={cn(
             "w-2 h-2 rounded-full flex-shrink-0",
             wf.status === "active" ? "bg-accent-green" :
-            wf.status === "running" ? "bg-[#00D4FF] animate-pulse-slow" :
+            wf.status === "running" ? "bg-[#315843] animate-pulse-slow" :
             "bg-text-ghost"
           )} />
           <div className="flex-1 min-w-0">
@@ -204,7 +204,7 @@ function SchedulesTab({ schedules, loading }: { schedules: Schedule[]; loading: 
       {schedules.map(sc => (
         <div
           key={sc.id}
-          className="rounded-2xl border border-white/[0.06] bg-[#0e1324] px-5 py-4 flex items-center gap-4 hover:border-white/[0.09] transition-colors"
+          className="rounded-2xl border border-studio-line bg-[#fdfbf5] px-5 py-4 flex items-center gap-4 hover:border-studio-line transition-colors"
         >
           <div className={cn(
             "w-2 h-2 rounded-full flex-shrink-0",
@@ -251,10 +251,10 @@ function ToolsTab({ tools, loading }: { tools: Tool[]; loading: boolean }) {
       {tools.map(tool => (
         <div
           key={tool.id}
-          className="rounded-2xl border border-white/[0.06] bg-[#0e1324] px-4 py-3.5 flex items-center gap-3 hover:border-white/[0.09] transition-colors"
+          className="rounded-2xl border border-studio-line bg-[#fdfbf5] px-4 py-3.5 flex items-center gap-3 hover:border-studio-line transition-colors"
         >
-          <div className="w-8 h-8 rounded-xl bg-[#00D4FF]/10 flex items-center justify-center flex-shrink-0">
-            <Wrench className="w-3.5 h-3.5 text-[#00D4FF]" />
+          <div className="w-8 h-8 rounded-xl bg-[#315843]/10 flex items-center justify-center flex-shrink-0">
+            <Wrench className="w-3.5 h-3.5 text-[#315843]" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[13px] font-medium text-text-primary">{tool.name}</p>
@@ -321,15 +321,15 @@ function IntegrationsTab({
         <div
           key={int.id}
           className={cn(
-            "rounded-2xl border bg-[#0e1324] px-5 py-4 flex items-center gap-4 transition-colors",
+            "rounded-2xl border bg-[#fdfbf5] px-5 py-4 flex items-center gap-4 transition-colors",
             int.connected
               ? "border-accent-green/20 bg-accent-green/[0.02]"
-              : "border-white/[0.06] hover:border-white/[0.09]"
+              : "border-studio-line hover:border-studio-line"
           )}
         >
           <div className={cn(
             "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0",
-            int.connected ? "bg-accent-green/10" : "bg-white/[0.04]"
+            int.connected ? "bg-accent-green/10" : "bg-studio-tone/5"
           )}>
             <Plug className={cn("w-4 h-4", int.connected ? "text-accent-green" : "text-text-ghost")} />
           </div>
@@ -337,7 +337,7 @@ function IntegrationsTab({
             <div className="flex items-center gap-2">
               <p className="text-[13px] font-medium text-text-primary">{int.name}</p>
               {"comingSoon" in int && int.comingSoon && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-white/[0.06] text-text-ghost">
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-studio-tone/5 text-text-ghost">
                   Soon
                 </span>
               )}
@@ -356,7 +356,7 @@ function IntegrationsTab({
             ) : (
               <button
                 onClick={onSettings}
-                className="px-3 py-1.5 rounded-xl border border-white/[0.08] text-[12px] text-text-muted hover:text-text-secondary hover:border-white/[0.12] transition-all"
+                className="px-3 py-1.5 rounded-xl border border-studio-line text-[12px] text-text-muted hover:text-text-secondary hover:border-studio-line transition-all"
               >
                 Configure
               </button>
@@ -373,10 +373,10 @@ function StatusBadge({ status }: { status: string }) {
     <span className={cn(
       "px-2 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wide",
       status === "active"   ? "bg-accent-green/10 text-accent-green" :
-      status === "running"  ? "bg-[#00D4FF]/10 text-[#00D4FF]" :
+      status === "running"  ? "bg-[#315843]/10 text-[#315843]" :
       status === "paused"   ? "bg-accent-amber/10 text-accent-amber" :
       status === "error"    ? "bg-accent-red/10 text-accent-red" :
-      "bg-white/[0.06] text-text-ghost"
+      "bg-studio-tone/5 text-text-ghost"
     )}>
       {status}
     </span>
@@ -385,7 +385,7 @@ function StatusBadge({ status }: { status: string }) {
 
 function EmptyState({ icon, title, sub }: { icon: React.ReactNode; title: string; sub: string }) {
   return (
-    <div className="rounded-2xl border border-white/[0.06] bg-[#0e1324] py-14 text-center">
+    <div className="rounded-2xl border border-studio-line bg-[#fdfbf5] py-14 text-center">
       <div className="flex justify-center mb-3 opacity-20">{icon}</div>
       <p className="text-[13px] font-medium text-text-muted">{title}</p>
       <p className="text-[11px] text-text-ghost mt-1">{sub}</p>
@@ -397,7 +397,7 @@ function LoadingState() {
   return (
     <div className="space-y-2">
       {[1, 2, 3].map(i => (
-        <div key={i} className="rounded-2xl border border-white/[0.06] bg-[#0e1324] px-5 py-4 h-16 animate-pulse" />
+        <div key={i} className="rounded-2xl border border-studio-line bg-[#fdfbf5] px-5 py-4 h-16 animate-pulse" />
       ))}
     </div>
   );

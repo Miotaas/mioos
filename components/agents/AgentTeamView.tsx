@@ -34,10 +34,10 @@ const STATUS_COLORS: Record<string, string> = {
   running:   "bg-accent-violet/10 text-accent-violet",
   completed: "bg-accent-green/10 text-accent-green",
   failed:    "bg-accent-red/10 text-accent-red",
-  cancelled: "bg-white/[0.06] text-text-ghost",
+  cancelled: "bg-studio-tone/5 text-text-ghost",
   unread:    "bg-accent-cyan/10 text-accent-cyan",
-  read:      "bg-white/[0.04] text-text-ghost",
-  archived:  "bg-white/[0.03] text-text-ghost",
+  read:      "bg-studio-tone/5 text-text-ghost",
+  archived:  "bg-studio-tone/5 text-text-ghost",
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -53,7 +53,7 @@ const ROLE_COLORS: Record<WorkspaceMemberRole, string> = {
   validator:  "bg-accent-violet/10 text-accent-violet",
   planner:    "bg-accent-green/10 text-accent-green",
   reviewer:   "bg-accent-purple/10 text-accent-purple",
-  observer:   "bg-white/[0.06] text-text-ghost",
+  observer:   "bg-studio-tone/5 text-text-ghost",
 };
 
 const AUTHORITY_LABELS: Record<string, string> = {
@@ -70,7 +70,7 @@ function StatChip({ icon, label, value, alert }: {
   icon: React.ReactNode; label: string; value: number; alert?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-white/[0.06]">
+    <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-surface-2 border border-studio-line">
       <span className={cn("opacity-60", alert && value > 0 ? "opacity-100 text-accent-amber" : "")}>{icon}</span>
       <div>
         <p className={cn("text-lg font-bold font-mono leading-none", alert && value > 0 ? "text-accent-amber" : "text-text-primary")}>
@@ -87,7 +87,7 @@ function SectionHeader({ label, count, color }: { label: string; count?: number;
     <div className="flex items-center gap-2 mb-3">
       <h3 className="text-xs font-semibold text-text-secondary uppercase tracking-widest">{label}</h3>
       {count !== undefined && (
-        <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded", color ?? "bg-white/[0.06] text-text-ghost")}>
+        <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded", color ?? "bg-studio-tone/5 text-text-ghost")}>
           {count}
         </span>
       )}
@@ -97,7 +97,7 @@ function SectionHeader({ label, count, color }: { label: string; count?: number;
 
 function EmptyCard({ text }: { text: string }) {
   return (
-    <div className="flex items-center justify-center py-8 rounded-xl border border-dashed border-white/[0.06]">
+    <div className="flex items-center justify-center py-8 rounded-xl border border-dashed border-studio-line">
       <p className="text-xs text-text-ghost">{text}</p>
     </div>
   );
@@ -193,7 +193,7 @@ export function AgentTeamView() {
             )}
             <button
               onClick={loadAll}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/[0.06] text-text-secondary text-xs font-medium hover:bg-white/[0.06] transition-all"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-studio-tone/5 border border-studio-line text-text-secondary text-xs font-medium hover:bg-studio-tone/5 transition-all"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Refresh
@@ -232,7 +232,7 @@ export function AgentTeamView() {
                     const expanded = expandedWorkspace === ws.id;
                     const activities = (ws.activities ?? []).slice(0, 5);
                     return (
-                      <div key={ws.id} className="rounded-xl border border-white/[0.06] bg-surface-1 overflow-hidden">
+                      <div key={ws.id} className="rounded-xl border border-studio-line bg-surface-1 overflow-hidden">
                         <div className="p-4">
                           <div className="flex items-start justify-between mb-2">
                             <div className="flex items-center gap-2 min-w-0">
@@ -255,8 +255,8 @@ export function AgentTeamView() {
                               {(ws.members ?? []).map(m => {
                                 const agent = agentMap.get(m.agentId);
                                 return (
-                                  <div key={m.id} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-2 border border-white/[0.04]">
-                                    <span className={cn("text-[8px] font-bold px-1 py-0.5 rounded", ROLE_COLORS[m.role as WorkspaceMemberRole] ?? "bg-white/[0.06] text-text-ghost")}>
+                                  <div key={m.id} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-2 border border-studio-line">
+                                    <span className={cn("text-[8px] font-bold px-1 py-0.5 rounded", ROLE_COLORS[m.role as WorkspaceMemberRole] ?? "bg-studio-tone/5 text-text-ghost")}>
                                       {m.role.slice(0, 3).toUpperCase()}
                                     </span>
                                     <span className="text-[10px] text-text-secondary">{agent?.name ?? m.agentId.slice(0, 8)}</span>
@@ -280,7 +280,7 @@ export function AgentTeamView() {
 
                         {/* Activity feed */}
                         {expanded && activities.length > 0 && (
-                          <div className="border-t border-white/[0.04] px-4 pb-4 pt-3 space-y-2">
+                          <div className="border-t border-studio-line px-4 pb-4 pt-3 space-y-2">
                             {activities.map(act => (
                               <div key={act.id} className="flex items-start gap-2">
                                 <div className="w-1.5 h-1.5 rounded-full bg-accent-cyan/40 mt-1.5 flex-shrink-0" />
@@ -314,14 +314,14 @@ export function AgentTeamView() {
                     const from = agentMap.get(d.assignedByAgentId);
                     const to = agentMap.get(d.assignedToAgentId);
                     return (
-                      <div key={d.id} className="rounded-xl border border-white/[0.06] bg-surface-1 p-4">
+                      <div key={d.id} className="rounded-xl border border-studio-line bg-surface-1 p-4">
                         <div className="flex items-start justify-between gap-3 mb-2">
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="text-[10px] text-text-muted flex-shrink-0">{from?.name ?? "Unknown"}</span>
                             <ArrowRight className="w-3 h-3 text-text-ghost flex-shrink-0" />
                             <span className="text-[10px] font-medium text-text-secondary flex-shrink-0">{to?.name ?? "Unknown"}</span>
                           </div>
-                          <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded flex-shrink-0", STATUS_COLORS[d.status] ?? "bg-white/[0.06] text-text-ghost")}>
+                          <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded flex-shrink-0", STATUS_COLORS[d.status] ?? "bg-studio-tone/5 text-text-ghost")}>
                             {d.status}
                           </span>
                         </div>
@@ -366,7 +366,7 @@ export function AgentTeamView() {
                         "rounded-xl border p-3 transition-colors",
                         msg.status === "unread"
                           ? "border-accent-cyan/20 bg-accent-cyan/[0.03]"
-                          : "border-white/[0.05] bg-surface-1"
+                          : "border-studio-line bg-surface-1"
                       )}>
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-1.5 min-w-0">
@@ -401,7 +401,7 @@ export function AgentTeamView() {
               ) : (
                 <div className="space-y-2">
                   {agents.map(agent => (
-                    <div key={agent.id} className="rounded-xl border border-white/[0.06] bg-surface-1 p-3">
+                    <div key={agent.id} className="rounded-xl border border-studio-line bg-surface-1 p-3">
                       <div className="flex items-center justify-between mb-1">
                         <p className="text-xs font-semibold text-text-primary truncate">{agent.name}</p>
                         <div className="flex items-center gap-1 flex-shrink-0 ml-2">
@@ -476,7 +476,7 @@ export function AgentTeamView() {
                 const from = agentMap.get(d.assignedByAgentId);
                 const to = agentMap.get(d.assignedToAgentId);
                 return (
-                  <div key={d.id} className="flex items-start gap-3 p-3 rounded-xl border border-white/[0.05] bg-surface-1">
+                  <div key={d.id} className="flex items-start gap-3 p-3 rounded-xl border border-studio-line bg-surface-1">
                     <CheckCircle2 className="w-4 h-4 text-accent-green mt-0.5 flex-shrink-0" />
                     <div className="min-w-0">
                       <p className="text-[10px] text-text-muted mb-0.5">
@@ -509,11 +509,11 @@ export function AgentTeamView() {
               {scorecards.map(sc => {
                 const agent = agentMap.get(sc.agentId);
                 const overallColor =
-                  sc.overallScore >= 7 ? "#10b981"
-                  : sc.overallScore >= 4 ? "#f59e0b"
-                  : "#ef4444";
+                  sc.overallScore >= 7 ? "#37654d"
+                  : sc.overallScore >= 4 ? "#86541f"
+                  : "#983e34";
                 return (
-                  <div key={sc.id} className="rounded-xl border border-white/[0.06] bg-surface-1 p-4">
+                  <div key={sc.id} className="rounded-xl border border-studio-line bg-surface-1 p-4">
                     <div className="flex items-center justify-between mb-3">
                       <p className="text-xs font-semibold text-text-primary truncate">
                         {agent?.name ?? sc.agentId.slice(0, 10) + "…"}
@@ -529,15 +529,15 @@ export function AgentTeamView() {
                     <div className="space-y-2">
                       {(
                         [
-                          { label: "Reliability", value: sc.reliabilityScore, color: "#6366f1" },
-                          { label: "Execution",   value: sc.executionScore,   color: "#06b6d4" },
-                          { label: "Quality",     value: sc.qualityScore,     color: "#10b981" },
-                          { label: "Usefulness",  value: sc.usefulnessScore,  color: "#f59e0b" },
+                          { label: "Reliability", value: sc.reliabilityScore, color: "#315843" },
+                          { label: "Execution",   value: sc.executionScore,   color: "#315843" },
+                          { label: "Quality",     value: sc.qualityScore,     color: "#37654d" },
+                          { label: "Usefulness",  value: sc.usefulnessScore,  color: "#86541f" },
                         ] as const
                       ).map(dim => (
                         <div key={dim.label} className="flex items-center gap-2">
                           <span className="text-[9px] text-text-ghost w-16 flex-shrink-0">{dim.label}</span>
-                          <div className="flex-1 h-1 rounded-full bg-white/[0.05]">
+                          <div className="flex-1 h-1 rounded-full bg-studio-tone/5">
                             <div
                               className="h-full rounded-full transition-all"
                               style={{ width: `${(dim.value / 10) * 100}%`, backgroundColor: dim.color }}
@@ -580,7 +580,7 @@ export function AgentTeamView() {
                   : req.priority === "medium" ? "text-accent-cyan"
                   : "text-text-ghost";
                 return (
-                  <div key={req.id} className="rounded-xl border border-white/[0.06] bg-surface-1 p-4">
+                  <div key={req.id} className="rounded-xl border border-studio-line bg-surface-1 p-4">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <p className="text-xs font-semibold text-text-primary leading-snug line-clamp-2 flex-1">
                         {req.title}
@@ -621,7 +621,7 @@ export function AgentTeamView() {
 
         {/* Empty state — no team activity yet */}
         {agents.length > 0 && workspaces.length === 0 && delegations.length === 0 && messages.length === 0 && (
-          <div className="rounded-xl border border-dashed border-white/[0.08] p-10 text-center">
+          <div className="rounded-xl border border-dashed border-studio-line p-10 text-center">
             <Users className="w-8 h-8 text-text-ghost mx-auto mb-3 opacity-40" />
             <p className="text-sm font-medium text-text-secondary mb-1">Team is configured but idle</p>
             <p className="text-xs text-text-muted">Run agents to generate delegations, messages, and workspace activity.</p>
@@ -629,7 +629,7 @@ export function AgentTeamView() {
         )}
 
         {agents.length === 0 && (
-          <div className="rounded-xl border border-dashed border-white/[0.08] p-10 text-center">
+          <div className="rounded-xl border border-dashed border-studio-line p-10 text-center">
             <AlertCircle className="w-8 h-8 text-text-ghost mx-auto mb-3 opacity-40" />
             <p className="text-sm font-medium text-text-secondary mb-1">No agents configured</p>
             <p className="text-xs text-text-muted mb-3">Create agents in the Agent Registry, then seed the Executive Agent to start.</p>

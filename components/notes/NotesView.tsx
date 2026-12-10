@@ -177,8 +177,8 @@ export function NotesView() {
   return (
     <div className="h-full flex overflow-hidden">
       {/* List */}
-      <div className="w-72 flex-shrink-0 border-r border-white/[0.06] flex flex-col">
-        <div className="p-4 border-b border-white/[0.06]">
+      <div className="w-72 flex-shrink-0 border-r border-studio-line flex flex-col">
+        <div className="p-4 border-b border-studio-line">
           <div className="flex items-center justify-between mb-3">
             <h1 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <FileText className="w-4 h-4 text-accent-amber" />
@@ -198,7 +198,7 @@ export function NotesView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search notes..."
-              className="w-full text-xs bg-surface-3 border border-white/[0.06] rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
+              className="w-full text-xs bg-surface-3 border border-studio-line rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
             />
           </div>
         </div>
@@ -231,7 +231,7 @@ export function NotesView() {
                     "w-full text-left p-3 rounded-lg border transition-all pr-8",
                     selected?.id === note.id
                       ? "border-accent-purple/30 bg-accent-purple/10"
-                      : "border-white/[0.04] hover:border-white/[0.08] hover:bg-white/[0.02]"
+                      : "border-studio-line hover:border-studio-line hover:bg-studio-tone/5"
                   )}
                 >
                   <p className="text-xs font-medium text-text-primary truncate">{note.title || "Untitled"}</p>
@@ -261,7 +261,7 @@ export function NotesView() {
               <h2 className="text-lg font-bold text-text-primary">New Note</h2>
               <button
                 onClick={() => setCreating(false)}
-                className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-white/[0.06] transition-all"
+                className="p-1.5 rounded-lg text-text-muted hover:text-text-primary hover:bg-studio-tone/5 transition-all"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -272,7 +272,7 @@ export function NotesView() {
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Note title..."
                 autoFocus
-                className="w-full text-xl font-bold bg-transparent border-b border-white/[0.08] pb-2 text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-accent-purple/40 transition-colors"
+                className="w-full text-xl font-bold bg-transparent border-b border-studio-line pb-2 text-text-primary placeholder:text-text-ghost focus:outline-none focus:border-accent-purple/40 transition-colors"
               />
               <textarea
                 value={newContent}
@@ -281,17 +281,17 @@ export function NotesView() {
                 rows={12}
                 className="w-full text-sm bg-transparent text-text-secondary placeholder:text-text-ghost focus:outline-none resize-none leading-relaxed"
               />
-              <div className="flex gap-3 pt-2 border-t border-white/[0.06]">
+              <div className="flex gap-3 pt-2 border-t border-studio-line">
                 <input
                   value={newTags}
                   onChange={(e) => setNewTags(e.target.value)}
                   placeholder="Tags (comma-separated)"
-                  className="flex-1 text-xs bg-surface-3 border border-white/[0.06] rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
+                  className="flex-1 text-xs bg-surface-3 border border-studio-line rounded-lg px-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40"
                 />
                 <select
                   value={newNodeId}
                   onChange={(e) => setNewNodeId(e.target.value)}
-                  className="text-xs bg-surface-3 border border-white/[0.06] rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:border-accent-purple/40"
+                  className="text-xs bg-surface-3 border border-studio-line rounded-lg px-3 py-2 text-text-primary focus:outline-none focus:border-accent-purple/40"
                 >
                   <option value="">No project</option>
                   {nodes.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
@@ -343,7 +343,7 @@ export function NotesView() {
             <input
               value={editTitle}
               onChange={(e) => handleEditChange("title", e.target.value)}
-              className="text-xl font-bold bg-transparent border-b border-white/[0.06] pb-2 mb-4 text-text-primary focus:outline-none focus:border-accent-purple/40 transition-colors w-full"
+              className="text-xl font-bold bg-transparent border-b border-studio-line pb-2 mb-4 text-text-primary focus:outline-none focus:border-accent-purple/40 transition-colors w-full"
               placeholder="Untitled"
             />
             <textarea
@@ -352,7 +352,7 @@ export function NotesView() {
               className="flex-1 text-sm bg-transparent text-text-secondary focus:outline-none resize-none leading-relaxed w-full min-h-[300px]"
               placeholder="Start writing..."
             />
-            <div className="mt-4 pt-4 border-t border-white/[0.06]">
+            <div className="mt-4 pt-4 border-t border-studio-line">
               <input
                 value={editTags}
                 onChange={(e) => handleEditChange("tags", e.target.value)}

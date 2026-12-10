@@ -1,3 +1,5 @@
+import { assertApprovedStripeMode, StripeModeBlockedError } from "@/lib/integrations/stripe-mode";
+import { businessFetch, EmergencyStopError } from "@/lib/governance/emergency-stop";
 /**
  * Stripe payment provider — implements PaymentProvider via Stripe REST (no SDK).
  * Supports one-off invoices AND subscriptions (setup fee + monthly).
@@ -27,7 +29,8 @@ async function stripe<T = Record<string, unknown>>(
   const key = secretKey();
   if (!key) throw new Error("STRIPE_SECRET_KEY not configured");
   const method = opts?.method ?? "POST";
-  const res = await fetch(`${API}${path}`, {
+  if (method !== "GET") await assertApprovedStripeMode();
+  const res = await businessFetch(`${API}${path}`, {
     method,
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
     body: opts?.params && method !== "GET" ? form(opts.params) : undefined,
@@ -81,7 +84,10 @@ export const stripePaymentProvider: PaymentProvider = {
     // Finalize + send the first invoice so it goes out immediately.
     let invoiceId = sub.latest_invoice;
     if (invoiceId) {
-      try { const fin = await stripe<{ id: string }>(`/invoices/${invoiceId}/finalize`); invoiceId = fin.id; } catch { /* may already be finalized */ }
+      try { const fin = await stripe<{ id: string }>(`/invoices/${invoiceId}/finalize`); invoiceId = fin.id; } catch (err) {
+        if (err instanceof EmergencyStopError || err instanceof StripeModeBlockedError) throw err;
+        // The provider may already have finalized the invoice.
+      }
     }
     return { subscriptionId: sub.id, invoiceId, status: sub.status, provider: "stripe" };
   },

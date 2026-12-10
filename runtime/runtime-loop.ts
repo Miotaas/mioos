@@ -2,6 +2,7 @@ import { prisma } from "./db";
 import { recordHeartbeat, incrementLoopCount } from "./runtime-health";
 import { processQueue } from "./runtime-queue";
 import { runAlertChecks } from "../lib/alerting/alert-manager";
+import { isAutonomyPaused } from "../lib/governance/emergency-stop";
 import { processApprovalTriage } from "../lib/governance/approval-triage";
 
 // How often (in hours) the executive monitor runs — default 4
@@ -173,9 +174,9 @@ async function runApprovalTriage(): Promise<void> {
 
 // ── Alert Checks ──────────────────────────────────────────────────────
 
-async function runAlerts(): Promise<void> {
+async function runAlerts(safetyOnly = false): Promise<void> {
   try {
-    await runAlertChecks();
+    await runAlertChecks(safetyOnly);
   } catch (err) {
     console.error("[alerts] Alert check failed:", err);
   }
@@ -427,6 +428,17 @@ async function runOutboundInvoices(): Promise<void> {
 
 export async function runRuntimeLoop(): Promise<void> {
   const start = Date.now();
+
+  if (await isAutonomyPaused()) {
+    await recordHeartbeat().catch(err => console.error("[loop] Paused heartbeat failed:", err));
+    await incrementLoopCount().catch(err => console.error("[loop] Paused count failed:", err));
+    // The pilot emits a real heartbeat but does not touch external channels.
+    if (process.env.MIOOS_PILOT !== "true") {
+      await runReplyDetection();
+      await runAlerts(true);
+    }
+    return;
+  }
 
   try {
     await recordHeartbeat();

@@ -23,17 +23,17 @@ interface Product {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  idea: { label: "Idea", color: "#94a3b8", icon: Lightbulb },
-  building: { label: "Building", color: "#f59e0b", icon: Clock },
-  "demo-ready": { label: "Demo Ready", color: "#3b82f6", icon: Zap },
-  "pilot-ready": { label: "Pilot Ready", color: "#8b5cf6", icon: Rocket },
-  live: { label: "Live", color: "#10b981", icon: CheckCircle2 },
+  idea: { label: "Idea", color: "#535f54", icon: Lightbulb },
+  building: { label: "Building", color: "#86541f", icon: Clock },
+  "demo-ready": { label: "Demo Ready", color: "#315843", icon: Zap },
+  "pilot-ready": { label: "Pilot Ready", color: "#475d4d", icon: Rocket },
+  live: { label: "Live", color: "#37654d", icon: CheckCircle2 },
 };
 
 const COMPLEXITY_COLOR: Record<string, string> = {
-  low: "#10b981",
-  medium: "#f59e0b",
-  high: "#ef4444",
+  low: "#37654d",
+  medium: "#86541f",
+  high: "#983e34",
 };
 
 const PRODUCT_STATUSES = ["idea", "building", "demo-ready", "pilot-ready", "live"];
@@ -163,8 +163,8 @@ export function ProductsView() {
   return (
     <div className="h-full flex overflow-hidden">
       {/* Product list */}
-      <div className="w-72 flex-shrink-0 border-r border-white/[0.06] flex flex-col">
-        <div className="flex items-center justify-between px-4 py-4 border-b border-white/[0.06]">
+      <div className="w-72 flex-shrink-0 border-r border-studio-line flex flex-col">
+        <div className="flex items-center justify-between px-4 py-4 border-b border-studio-line">
           <div>
             <h1 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <Package className="w-4 h-4 text-accent-purple" /> Products
@@ -192,13 +192,13 @@ export function ProductsView() {
                   "w-full text-left px-3 py-3 rounded-xl border transition-all group cursor-pointer",
                   selected?.id === p.id
                     ? "border-accent-purple/25 bg-accent-purple/10"
-                    : "border-white/[0.04] hover:border-white/[0.08] hover:bg-white/[0.02]"
+                    : "border-studio-line hover:border-studio-line hover:bg-studio-tone/5"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold text-text-primary leading-snug">{p.name}</p>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
-                    <button onClick={(e) => openEdit(p, e)} className="p-1 rounded hover:bg-white/[0.06] text-text-muted hover:text-text-primary">
+                    <button onClick={(e) => openEdit(p, e)} className="p-1 rounded hover:bg-studio-tone/5 text-text-muted hover:text-text-primary">
                       <Pencil className="w-3 h-3" />
                     </button>
                     <button onClick={(e) => deleteProduct(p.id, e)} className="p-1 rounded hover:bg-accent-red/10 text-text-muted hover:text-accent-red">
@@ -232,7 +232,7 @@ export function ProductsView() {
                 >
                   {cfg.label}
                 </span>
-                <button onClick={(e) => openEdit(selected, e)} className="p-2 rounded-lg hover:bg-white/[0.06] text-text-muted hover:text-text-primary transition-all">
+                <button onClick={(e) => openEdit(selected, e)} className="p-2 rounded-lg hover:bg-studio-tone/5 text-text-muted hover:text-text-primary transition-all">
                   <Pencil className="w-4 h-4" />
                 </button>
               </div>
@@ -252,7 +252,7 @@ export function ProductsView() {
             <div className="space-y-4">
               <Section label="Demo Angle" content={selected.demoAngle} />
 
-              <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+              <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
                 <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-3">Core Features</p>
                 <ul className="space-y-1.5">
                   {parseFeatures(selected.coreFeatures).map((f, i) => (
@@ -328,7 +328,7 @@ export function ProductsView() {
 
 function InfoCard({ label, value, valueColor }: { label: string; value: string; valueColor?: string }) {
   return (
-    <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+    <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
       <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-1">{label}</p>
       <p className="text-sm text-text-secondary capitalize" style={valueColor ? { color: valueColor } : undefined}>{value || "—"}</p>
     </div>
@@ -337,7 +337,7 @@ function InfoCard({ label, value, valueColor }: { label: string; value: string; 
 
 function Section({ label, content }: { label: string; content: string }) {
   return (
-    <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+    <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
       <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">{label}</p>
       <p className="text-sm text-text-secondary leading-relaxed">{content || "—"}</p>
     </div>
@@ -353,4 +353,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/50 transition-colors";

@@ -34,15 +34,15 @@ const DEPT_ICONS: Record<string, React.ComponentType<{ className?: string; style
 };
 
 const DEPT_COLORS: Record<string, string> = {
-  commerce:    "#10b981",
-  research:    "#6366f1",
-  sales:       "#00D4FF",
-  marketing:   "#f59e0b",
-  content:     "#8b5cf6",
-  operations:  "#94a3b8",
-  support:     "#06b6d4",
-  development: "#a78bfa",
-  executive:   "#fbbf24",
+  commerce:    "#37654d",
+  research:    "#315843",
+  sales:       "#315843",
+  marketing:   "#86541f",
+  content:     "#475d4d",
+  operations:  "#535f54",
+  support:     "#315843",
+  development: "#475d4d",
+  executive:   "#86541f",
 };
 
 function detectDepartment(text: string): string {
@@ -82,11 +82,11 @@ const EXAMPLE_REQUESTS = [
 const EXEC_STEPS = ["Routing to team", "Creating assignment", "Executing task", "Generating output"];
 
 const STATUS_COLOR: Record<string, string> = {
-  pending:   "#64748b",
-  active:    "#10b981",
-  review:    "#f59e0b",
-  completed: "#6366f1",
-  archived:  "#334155",
+  pending:   "#5a665b",
+  active:    "#37654d",
+  review:    "#86541f",
+  completed: "#315843",
+  archived:  "#626d63",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -196,7 +196,7 @@ export function FounderRequestsView() {
 
   const hasTeams    = teams.length > 0;
   const routedTeam  = teams.find(t => t.departmentType === detectedDept);
-  const deptColor   = DEPT_COLORS[detectedDept] ?? "#00D4FF";
+  const deptColor   = DEPT_COLORS[detectedDept] ?? "#315843";
   const DeptIcon    = DEPT_ICONS[detectedDept] ?? null;
 
   const recentRequests = [...assignments]
@@ -235,7 +235,7 @@ export function FounderRequestsView() {
 
         {/* No teams state */}
         {!loading && !hasTeams && (
-          <div className="rounded-2xl border border-dashed border-white/[0.08] p-8 text-center mb-8">
+          <div className="rounded-2xl border border-dashed border-studio-line p-8 text-center mb-8">
             <Users2 className="w-6 h-6 text-text-ghost mx-auto mb-3 opacity-40" />
             <p className="text-[14px] text-text-secondary font-medium mb-1">No departments configured yet</p>
             <p className="text-[12px] text-text-muted mb-4">Set up departments before sending requests.</p>
@@ -250,8 +250,8 @@ export function FounderRequestsView() {
 
         {/* Command box */}
         <div className={cn(
-          "rounded-2xl border bg-[#0d1220] overflow-hidden mb-6 transition-all",
-          input.trim() ? "border-white/[0.10]" : "border-white/[0.06]"
+          "rounded-2xl border bg-[#fdfbf5] overflow-hidden mb-6 transition-all",
+          input.trim() ? "border-studio-line" : "border-studio-line"
         )}>
           <div className="p-5 md:p-7">
             <textarea
@@ -271,7 +271,7 @@ export function FounderRequestsView() {
 
             {/* Routing indicator */}
             {input.trim() && (
-              <div className="flex items-center gap-2.5 mt-4 pt-4 border-t border-white/[0.05]">
+              <div className="flex items-center gap-2.5 mt-4 pt-4 border-t border-studio-line">
                 <div
                   className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
                   style={{ backgroundColor: `${deptColor}18`, border: `1px solid ${deptColor}30` }}
@@ -293,13 +293,13 @@ export function FounderRequestsView() {
           </div>
 
           {/* Action bar */}
-          <div className="flex items-center justify-between px-5 md:px-7 py-3.5 border-t border-white/[0.05] bg-white/[0.015]">
+          <div className="flex items-center justify-between px-5 md:px-7 py-3.5 border-t border-studio-line bg-studio-tone/5">
             <div className="flex items-center gap-3">
               <select
                 value={priority}
                 onChange={e => setPriority(e.target.value)}
                 disabled={submitting}
-                className="bg-white/[0.04] text-[11px] text-text-secondary rounded-lg px-2.5 py-1.5 border border-white/[0.06] outline-none cursor-pointer hover:bg-white/[0.06] transition-colors"
+                className="bg-studio-tone/5 text-[11px] text-text-secondary rounded-lg px-2.5 py-1.5 border border-studio-line outline-none cursor-pointer hover:bg-studio-tone/5 transition-colors"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -312,7 +312,7 @@ export function FounderRequestsView() {
             <button
               onClick={submit}
               disabled={!input.trim() || !hasTeams || submitting}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-[#00D4FF]/10 border border-[#00D4FF]/20 text-[#00D4FF] text-[13px] font-medium hover:bg-[#00D4FF]/15 disabled:opacity-30 transition-all"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-[#315843]/10 border border-[#315843]/20 text-[#315843] text-[13px] font-medium hover:bg-[#315843]/15 disabled:opacity-30 transition-all"
             >
               {submitting
                 ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Sending…</>
@@ -323,10 +323,10 @@ export function FounderRequestsView() {
 
         {/* Execution progress */}
         {execAssId && (
-          <div className="rounded-2xl border border-[#00D4FF]/15 bg-[#00D4FF]/[0.04] p-5 mb-6">
+          <div className="rounded-2xl border border-[#315843]/15 bg-[#315843]/[0.04] p-5 mb-6">
             <div className="flex items-center gap-2.5 mb-3">
-              <Loader2 className="w-4 h-4 text-[#00D4FF] animate-spin flex-shrink-0" />
-              <p className="text-[13px] text-[#00D4FF] font-medium">
+              <Loader2 className="w-4 h-4 text-[#315843] animate-spin flex-shrink-0" />
+              <p className="text-[13px] text-[#315843] font-medium">
                 {EXEC_STEPS[execStep] ?? "Completing"}…
               </p>
             </div>
@@ -335,9 +335,9 @@ export function FounderRequestsView() {
                 <div key={step} className="flex-1 space-y-1">
                   <div className={cn(
                     "h-1 rounded-full transition-all duration-700",
-                    i <= execStep ? "bg-[#00D4FF]" : "bg-white/[0.07]"
+                    i <= execStep ? "bg-[#315843]" : "bg-studio-tone/5"
                   )} />
-                  <p className={cn("text-[9px]", i <= execStep ? "text-[#00D4FF]/60" : "text-text-ghost")}>
+                  <p className={cn("text-[9px]", i <= execStep ? "text-[#315843]/60" : "text-text-ghost")}>
                     {step}
                   </p>
                 </div>
@@ -355,7 +355,7 @@ export function FounderRequestsView() {
                 <button
                   key={ex}
                   onClick={() => applyExample(ex)}
-                  className="text-[12px] text-text-muted px-3 py-1.5 rounded-lg border border-white/[0.06] hover:border-white/[0.10] hover:text-text-secondary transition-all bg-white/[0.02] hover:bg-white/[0.04]"
+                  className="text-[12px] text-text-muted px-3 py-1.5 rounded-lg border border-studio-line hover:border-studio-line hover:text-text-secondary transition-all bg-studio-tone/5 hover:bg-studio-tone/5"
                 >
                   {ex}
                 </button>
@@ -382,14 +382,14 @@ export function FounderRequestsView() {
             <div className="space-y-2">
               {recentRequests.map(a => {
                 const dept  = a.team?.departmentType ?? "";
-                const color = DEPT_COLORS[dept] ?? "#64748b";
+                const color = DEPT_COLORS[dept] ?? "#5a665b";
                 const Icon  = DEPT_ICONS[dept];
 
                 return (
                   <div
                     key={a.id}
                     onClick={() => setActiveView("workforce")}
-                    className="flex items-start gap-3.5 p-4 rounded-xl border border-white/[0.05] bg-[#0d1220] hover:border-white/[0.09] hover:bg-[#0f1628] transition-all cursor-pointer group"
+                    className="flex items-start gap-3.5 p-4 rounded-xl border border-studio-line bg-[#fdfbf5] hover:border-studio-line hover:bg-[#fdfbf5] transition-all cursor-pointer group"
                   >
                     <div
                       className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
@@ -416,7 +416,7 @@ export function FounderRequestsView() {
                           "w-1.5 h-1.5 rounded-full",
                           a.status === "active" && "animate-pulse-slow"
                         )}
-                        style={{ background: STATUS_COLOR[a.status] ?? "#64748b" }}
+                        style={{ background: STATUS_COLOR[a.status] ?? "#5a665b" }}
                       />
                       <span className="text-[11px] text-text-ghost">
                         {STATUS_LABEL[a.status] ?? a.status}
@@ -436,7 +436,7 @@ export function FounderRequestsView() {
         )}
 
         {recentRequests.length === 0 && !loading && hasTeams && (
-          <div className="rounded-2xl border border-dashed border-white/[0.06] p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-studio-line p-10 text-center">
             <Zap className="w-6 h-6 text-text-ghost mx-auto mb-3 opacity-25" />
             <p className="text-[14px] text-text-muted font-medium">Ready for your first request</p>
             <p className="text-[12px] text-text-ghost mt-1">

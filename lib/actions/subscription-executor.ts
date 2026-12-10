@@ -10,6 +10,8 @@
  */
 import { prisma } from "@/lib/db";
 import { getPaymentProvider } from "@/lib/providers";
+import { allowsApprovedStripe, StripeModeBlockedError } from "@/lib/integrations/stripe-mode";
+import { assertNotStopped, EmergencyStopError, isAutonomyPaused } from "@/lib/governance/emergency-stop";
 import type { WebhookEvent } from "@/lib/providers";
 
 interface SubPayload {
@@ -82,11 +84,13 @@ export interface SubRunSummary { scanned: number; started: number; failed: numbe
 
 export async function processApprovedSubscriptions(): Promise<SubRunSummary> {
   const s: SubRunSummary = { scanned: 0, started: 0, failed: 0, skipped: 0 };
+  const provider = getPaymentProvider();
+  if (!provider.isConfigured() || !(await allowsApprovedStripe())) return s;
   const approvals = await prisma.approval.findMany({ where: { decisionType: "approve_subscription", status: "approved", relatedOutputId: { not: null } }, take: 10 });
   s.scanned = approvals.length;
-  const provider = getPaymentProvider();
 
   for (const approval of approvals) {
+    if (await isAutonomyPaused() || !(await allowsApprovedStripe())) break;
     const output = await prisma.workforceOutput.findUnique({ where: { id: approval.relatedOutputId! } });
     if (!output?.content) { s.skipped++; continue; }
     let payload: SubPayload;
@@ -99,10 +103,11 @@ export async function processApprovedSubscriptions(): Promise<SubRunSummary> {
     const exec = await prisma.executionHistory.create({ data: { approvalId: approval.id, agentId: "workforce", actionType: "subscription.create", actionPayload: JSON.stringify({ subRevenueEntryId: payload.subRevenueEntryId, to: payload.customerEmail, priceId: payload.priceId }), status: "pending" } });
 
     try {
-      if (!provider.isConfigured()) throw new Error("Payment provider not configured — set STRIPE_SECRET_KEY");
       // 1. Customer (approval-gated)
+      await assertNotStopped();
       const customer = await provider.createCustomer({ email: payload.customerEmail, name: payload.customerName, metadata: { mioos: "ai-ventures" } });
       // 2. Subscription with setup fee on first invoice (approval-gated)
+      await assertNotStopped();
       const sub = await provider.createSubscription({ customerId: customer.customerId, priceId: payload.priceId, setupFeeCents: payload.setupCents, currency: payload.currency, metadata: { revenueEntryId: payload.subRevenueEntryId, approvalId: approval.id } });
 
       await prisma.revenueEntry.update({ where: { id: payload.subRevenueEntryId }, data: { stripeCustomerId: customer.customerId, stripeSubscriptionId: sub.subscriptionId, externalRef: sub.invoiceId ?? null, subscriptionStatus: sub.status, revenueType: "potential" } });
@@ -117,10 +122,18 @@ export async function processApprovedSubscriptions(): Promise<SubRunSummary> {
       if (payload.prospectId) await prisma.prospect.updateMany({ where: { id: payload.prospectId }, data: { status: "won" } });
       s.started++;
     } catch (err) {
+      if (err instanceof EmergencyStopError || err instanceof StripeModeBlockedError) {
+        // A prior Stripe step may have succeeded. Hold the claim for reconciliation.
+        await prisma.executionHistory.update({
+          where: { id: exec.id }, data: { status: "stopped", error: err.message, executedAt: new Date() },
+        });
+        s.skipped++;
+        break;
+      }
       const message = err instanceof Error ? err.message : "Subscription failed";
-      await prisma.revenueEntry.update({ where: { id: payload.subRevenueEntryId }, data: { stripeSubscriptionId: null } }).catch(() => {}); // release claim
+      // Retain the claim: the provider may already have created a customer or subscription.
       await prisma.executionHistory.update({ where: { id: exec.id }, data: { status: "failed", error: message, executedAt: new Date() } });
-      await prisma.actionResult.upsert({ where: { approvalId: approval.id }, update: { actionType: "subscription.create", status: "failed", title: "Subscription failed", error: message }, create: { approvalId: approval.id, actionType: "subscription.create", status: "failed", title: "Subscription failed", error: message } });
+      await prisma.actionResult.upsert({ where: { approvalId: approval.id }, update: { actionType: "subscription.create", status: "failed", title: "Subscription requires reconciliation", error: message }, create: { approvalId: approval.id, actionType: "subscription.create", status: "failed", title: "Subscription requires reconciliation", error: message } });
       s.failed++;
     }
   }
@@ -140,10 +153,12 @@ export async function raiseCancelApproval(subRevenueEntryId: string): Promise<{ 
 
 export async function processApprovedCancellations(): Promise<{ scanned: number; canceled: number; failed: number }> {
   const out = { scanned: 0, canceled: 0, failed: 0 };
+  const provider = getPaymentProvider();
+  if (!provider.isConfigured() || !(await allowsApprovedStripe())) return out;
   const approvals = await prisma.approval.findMany({ where: { decisionType: "approve_subscription_cancel", status: "approved", relatedOutputId: { not: null } }, take: 10 });
   out.scanned = approvals.length;
-  const provider = getPaymentProvider();
   for (const approval of approvals) {
+    if (await isAutonomyPaused() || !(await allowsApprovedStripe())) break;
     const output = await prisma.workforceOutput.findUnique({ where: { id: approval.relatedOutputId! } });
     if (!output?.content) continue;
     let payload: { subRevenueEntryId: string; subscriptionId: string };
@@ -151,11 +166,15 @@ export async function processApprovedCancellations(): Promise<{ scanned: number;
     const rev = await prisma.revenueEntry.findUnique({ where: { id: payload.subRevenueEntryId } });
     if (!rev || rev.subscriptionStatus === "canceled") continue; // idempotent
     try {
+      await assertNotStopped();
       await provider.cancelSubscription(payload.subscriptionId);
       await prisma.revenueEntry.update({ where: { id: payload.subRevenueEntryId }, data: { subscriptionStatus: "canceled" } });
       await prisma.actionResult.upsert({ where: { approvalId: approval.id }, update: { actionType: "subscription.cancel", status: "sent", title: "Subscription canceled", targetType: "revenue_entry", targetId: payload.subRevenueEntryId, error: null }, create: { approvalId: approval.id, actionType: "subscription.cancel", status: "sent", title: "Subscription canceled", targetType: "revenue_entry", targetId: payload.subRevenueEntryId } });
       out.canceled++;
-    } catch { out.failed++; }
+    } catch (err) {
+      if (err instanceof EmergencyStopError || err instanceof StripeModeBlockedError) break;
+      out.failed++;
+    }
   }
   return out;
 }
@@ -165,8 +184,8 @@ export async function handleSubscriptionWebhook(event: WebhookEvent): Promise<bo
   const subId = event.subscriptionId;
   if (!subId) return false;
   if (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") {
-    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "one_off" }, data: { status: "closed_won", revenueType: "live", paidAt: new Date() } });
-    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "subscription" }, data: { subscriptionStatus: "active", revenueType: "live", status: "closed_won", paidAt: new Date() } });
+    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "one_off", paidAt: null }, data: { status: "closed_won", revenueType: "live", paidAt: new Date() } });
+    await prisma.revenueEntry.updateMany({ where: { stripeSubscriptionId: subId, billingType: "subscription", paidAt: null }, data: { subscriptionStatus: "active", revenueType: "live", status: "closed_won", paidAt: new Date() } });
     return true;
   }
   if (event.type === "invoice.payment_failed") {

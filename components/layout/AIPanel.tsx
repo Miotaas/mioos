@@ -100,9 +100,9 @@ export function AIPanel() {
   }
 
   return (
-    <div className="w-80 flex flex-col h-full border-l border-white/[0.06] bg-surface-1 animate-slide-in-right overflow-hidden">
+    <div className="w-80 flex flex-col h-full border-l border-studio-line bg-surface-1 animate-slide-in-right overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3.5 border-b border-white/[0.06] bg-surface-2">
+      <div className="flex items-center justify-between px-4 py-3.5 border-b border-studio-line bg-surface-2">
         <div className="flex items-center gap-2">
           <div className="relative">
             <Sparkles className="w-4 h-4 text-accent-violet" />
@@ -110,7 +110,7 @@ export function AIPanel() {
           </div>
           <span className="text-sm font-semibold text-text-primary">AI Assistant</span>
           {selectedNode && (
-            <span className="text-[10px] text-text-muted bg-white/[0.05] px-1.5 py-0.5 rounded border border-white/[0.06]">
+            <span className="text-[10px] text-text-muted bg-studio-tone/5 px-1.5 py-0.5 rounded border border-studio-line">
               ctx: {selectedNode.label}
             </span>
           )}
@@ -148,7 +148,7 @@ export function AIPanel() {
                 <button
                   key={prompt}
                   onClick={() => send(prompt)}
-                  className="w-full text-left text-xs px-3 py-2 rounded-lg border border-white/[0.06] bg-surface-2 text-text-secondary hover:text-text-primary hover:border-accent-purple/30 hover:bg-accent-purple/5 transition-all group"
+                  className="w-full text-left text-xs px-3 py-2 rounded-lg border border-studio-line bg-surface-2 text-text-secondary hover:text-text-primary hover:border-accent-purple/30 hover:bg-accent-purple/5 transition-all group"
                 >
                   <span className="text-accent-purple/60 group-hover:text-accent-purple mr-1.5 text-[10px]">→</span>
                   {prompt}
@@ -171,7 +171,7 @@ export function AIPanel() {
                 <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-accent-purple to-accent-violet flex items-center justify-center flex-shrink-0 mt-0.5 shadow-glow">
                   <Sparkles className="w-3 h-3 text-white" />
                 </div>
-                <div className="bg-surface-3 border border-white/[0.06] rounded-xl rounded-tl-sm px-3 py-2.5 max-w-[240px]">
+                <div className="bg-surface-3 border border-studio-line rounded-xl rounded-tl-sm px-3 py-2.5 max-w-[240px]">
                   <p className="text-xs text-text-primary leading-relaxed whitespace-pre-wrap">
                     {msg.content}
                   </p>
@@ -191,7 +191,7 @@ export function AIPanel() {
             <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-accent-purple to-accent-violet flex items-center justify-center flex-shrink-0 mt-0.5">
               <Sparkles className="w-3 h-3 text-white" />
             </div>
-            <div className="bg-surface-3 border border-white/[0.06] rounded-xl rounded-tl-sm px-3 py-2.5">
+            <div className="bg-surface-3 border border-studio-line rounded-xl rounded-tl-sm px-3 py-2.5">
               <div className="flex gap-1">
                 <div className="w-1.5 h-1.5 bg-accent-purple/60 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
                 <div className="w-1.5 h-1.5 bg-accent-purple/60 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -205,7 +205,7 @@ export function AIPanel() {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-t border-white/[0.06] bg-surface-2">
+      <div className="p-3 border-t border-studio-line bg-surface-2">
         <div className="flex items-end gap-2">
           <textarea
             ref={inputRef}
@@ -214,7 +214,7 @@ export function AIPanel() {
             onKeyDown={handleKeyDown}
             placeholder="Ask anything... (Enter to send)"
             rows={1}
-            className="flex-1 text-xs bg-surface-3 border border-white/[0.06] rounded-xl px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40 resize-none min-h-[36px] max-h-24 leading-relaxed"
+            className="flex-1 text-xs bg-surface-3 border border-studio-line rounded-xl px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-purple/40 resize-none min-h-[36px] max-h-24 leading-relaxed"
             style={{ fieldSizing: "content" } as React.CSSProperties}
           />
           <button

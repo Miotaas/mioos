@@ -27,24 +27,15 @@ export async function POST(
     );
   }
 
-  // Compute a masked hint from the first available env key (last 4 chars)
-  let maskedHint: string | null = null;
-  if (def.envKeys.length > 0) {
-    const firstKey = process.env[def.envKeys[0]] ?? "";
-    if (firstKey.length >= 4) {
-      maskedHint = `••••${firstKey.slice(-4)}`;
-    }
-  }
-
   const record = await prisma.connectorConfig.upsert({
     where:  { slug },
-    update: { status: "connected", maskedHint, lastError: null, lastTestedAt: new Date() },
+    update: { status: "configured", maskedHint: null, lastError: null, lastTestedAt: null },
     create: {
       slug,
-      status:    "connected",
+      status:    "configured",
       mode:      def.defaultMode,
-      maskedHint,
-      lastTestedAt: new Date(),
+      maskedHint: null,
+      lastTestedAt: null,
     },
   });
 

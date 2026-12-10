@@ -17,11 +17,11 @@ const AGENT_TYPES: AgentType[] = ["strategy", "research", "lead_generation", "ou
 const AGENT_STATUSES: AgentStatus[] = ["active", "paused", "disabled"];
 
 const TYPE_COLOR: Record<string, string> = {
-  strategy: "#6366f1", research: "#8b5cf6", lead_generation: "#3b82f6",
-  outreach: "#06b6d4", project_management: "#10b981", custom: "#475569",
+  strategy: "#315843", research: "#475d4d", lead_generation: "#315843",
+  outreach: "#315843", project_management: "#37654d", custom: "#5a665b",
 };
 const STATUS_COLOR: Record<string, string> = {
-  active: "#10b981", paused: "#f59e0b", disabled: "#475569",
+  active: "#37654d", paused: "#86541f", disabled: "#5a665b",
 };
 
 function fmtRelative(date: string | null | undefined): string {
@@ -47,7 +47,7 @@ const DEFAULT_FORM: FormState = {
   requiresApproval: true,
 };
 
-const inputCls = "w-full text-sm bg-surface-3 border border-white/[0.08] rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
+const inputCls = "w-full text-sm bg-surface-3 border border-studio-line rounded-lg px-3 py-2.5 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50 transition-colors";
 
 export function AgentRegistry() {
   const { showToast } = useAppStore();
@@ -212,11 +212,11 @@ export function AgentRegistry() {
     <div className="h-full flex overflow-hidden">
       {/* Left: agent list — full-width on mobile when nothing selected */}
       <div className={cn(
-        "flex-shrink-0 border-r border-white/[0.06] flex-col",
+        "flex-shrink-0 border-r border-studio-line flex-col",
         "w-full md:w-72",
         selected ? "hidden md:flex" : "flex"
       )}>
-        <div className="px-4 py-4 border-b border-white/[0.06]">
+        <div className="px-4 py-4 border-b border-studio-line">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h1 className="text-sm font-bold text-text-primary flex items-center gap-2">
@@ -234,15 +234,15 @@ export function AgentRegistry() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search agents..."
-              className="w-full text-xs bg-surface-3 border border-white/[0.08] rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50"
+              className="w-full text-xs bg-surface-3 border border-studio-line rounded-lg pl-8 pr-3 py-2 text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-cyan/50"
             />
           </div>
           <div className="flex gap-1.5">
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-white/[0.08] rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
+            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-studio-line rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
               <option value="all">All types</option>
               {AGENT_TYPES.map((t) => <option key={t} value={t}>{t.replace("_", " ")}</option>)}
             </select>
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-white/[0.08] rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="flex-1 text-[10px] bg-surface-3 border border-studio-line rounded-lg px-2 py-1.5 text-text-muted focus:outline-none">
               <option value="all">All statuses</option>
               {AGENT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -258,8 +258,8 @@ export function AgentRegistry() {
             </div>
           )}
           {filtered.map((agent) => {
-            const typeColor = TYPE_COLOR[agent.agentType] ?? "#475569";
-            const statusColor = STATUS_COLOR[agent.status] ?? "#475569";
+            const typeColor = TYPE_COLOR[agent.agentType] ?? "#5a665b";
+            const statusColor = STATUS_COLOR[agent.status] ?? "#5a665b";
             const lastRun = agent.runs?.[0];
             return (
               <div
@@ -272,13 +272,13 @@ export function AgentRegistry() {
                   "w-full text-left px-3 py-3 rounded-xl border transition-all group cursor-pointer",
                   selected?.id === agent.id
                     ? "border-accent-cyan/25 bg-accent-cyan/10"
-                    : "border-white/[0.04] hover:border-white/[0.08] hover:bg-white/[0.02]",
+                    : "border-studio-line hover:border-studio-line hover:bg-studio-tone/5",
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold text-text-primary leading-snug truncate">{agent.name}</p>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 flex-shrink-0">
-                    <button onClick={(e) => openEdit(agent, e)} className="p-1 rounded hover:bg-white/[0.08] text-text-muted hover:text-text-primary">
+                    <button onClick={(e) => openEdit(agent, e)} className="p-1 rounded hover:bg-studio-tone/5 text-text-muted hover:text-text-primary">
                       <Pencil className="w-3 h-3" />
                     </button>
                     <button onClick={(e) => deleteAgent(agent.id, e)} className="p-1 rounded hover:bg-accent-red/10 text-text-muted hover:text-accent-red">
@@ -307,7 +307,7 @@ export function AgentRegistry() {
       {/* Right: detail — full-width on mobile */}
       {selected ? (
         <div className="flex-1 overflow-hidden flex flex-col min-w-0">
-          <div className="px-4 md:px-6 py-3 md:py-4 border-b border-white/[0.06] flex flex-col gap-2">
+          <div className="px-4 md:px-6 py-3 md:py-4 border-b border-studio-line flex flex-col gap-2">
             {/* Mobile back button */}
             <button
               className="md:hidden flex items-center gap-1.5 text-[11px] text-text-muted hover:text-text-secondary transition-colors self-start"
@@ -353,7 +353,7 @@ export function AgentRegistry() {
             </div>
           </div>
 
-          <div className="flex border-b border-white/[0.06] px-4 md:px-6">
+          <div className="flex border-b border-studio-line px-4 md:px-6">
             {(["info", "ops", "prompt"] as const).map((tab) => (
               <button key={tab} onClick={() => setActiveTab(tab)}
                 className={cn("text-xs px-3 py-2.5 capitalize transition-all border-b-2 -mb-px",
@@ -370,7 +370,7 @@ export function AgentRegistry() {
             {activeTab === "info" && (
               <div className="space-y-4 max-w-2xl">
                 {selected.description && (
-                  <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+                  <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
                     <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Description</p>
                     <p className="text-sm text-text-secondary">{selected.description}</p>
                   </div>
@@ -384,7 +384,7 @@ export function AgentRegistry() {
                     { label: "Created", value: new Date(selected.createdAt).toLocaleDateString("en-GB") },
                     { label: "Last Updated", value: new Date(selected.updatedAt).toLocaleDateString("en-GB") },
                   ].map(({ label, value }) => (
-                    <div key={label} className="bg-surface-2 border border-white/[0.06] rounded-xl p-3">
+                    <div key={label} className="bg-surface-2 border border-studio-line rounded-xl p-3">
                       <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-1">{label}</p>
                       <p className="text-xs text-text-secondary capitalize">{value}</p>
                     </div>
@@ -395,7 +395,7 @@ export function AgentRegistry() {
                     <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Recent Runs</p>
                     <div className="space-y-1.5">
                       {selected.runs.slice(0, 5).map((run) => (
-                        <div key={run.id} className="flex items-center gap-3 px-3 py-2 bg-surface-2 border border-white/[0.06] rounded-xl">
+                        <div key={run.id} className="flex items-center gap-3 px-3 py-2 bg-surface-2 border border-studio-line rounded-xl">
                           {run.status === "completed" && <CheckCircle2 className="w-3.5 h-3.5 text-accent-green flex-shrink-0" />}
                           {run.status === "failed" && <XCircle className="w-3.5 h-3.5 text-accent-red flex-shrink-0" />}
                           {run.status === "running" && <Clock className="w-3.5 h-3.5 text-accent-cyan flex-shrink-0" />}
@@ -412,13 +412,13 @@ export function AgentRegistry() {
             {activeTab === "prompt" && (
               <div className="space-y-4 max-w-2xl">
                 {selected.systemPrompt && (
-                  <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+                  <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
                     <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">System Prompt</p>
                     <pre className="text-xs text-text-secondary whitespace-pre-wrap font-mono leading-relaxed">{selected.systemPrompt}</pre>
                   </div>
                 )}
                 {selected.prompt && (
-                  <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-4">
+                  <div className="bg-surface-2 border border-studio-line rounded-xl p-4">
                     <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">User Prompt</p>
                     <pre className="text-xs text-text-secondary whitespace-pre-wrap font-mono leading-relaxed">{selected.prompt}</pre>
                   </div>
@@ -482,7 +482,7 @@ export function AgentRegistry() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-3 border border-white/[0.06]">
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-3 border border-studio-line">
             <input type="checkbox" id="requiresApproval" checked={form.requiresApproval}
               onChange={(e) => setForm((f) => ({ ...f, requiresApproval: e.target.checked }))}
               className="w-3.5 h-3.5 rounded accent-cyan-500" />
@@ -491,11 +491,11 @@ export function AgentRegistry() {
             </label>
           </div>
 
-          <details className="border border-white/[0.06] rounded-xl overflow-hidden">
+          <details className="border border-studio-line rounded-xl overflow-hidden">
             <summary className="px-3 py-2.5 text-xs text-text-muted cursor-pointer hover:text-text-secondary flex items-center gap-2">
               <ChevronDown className="w-3 h-3" /> Prompts (optional)
             </summary>
-            <div className="px-3 pb-3 space-y-3 border-t border-white/[0.06] pt-3">
+            <div className="px-3 pb-3 space-y-3 border-t border-studio-line pt-3">
               <div>
                 <label className="text-xs text-text-muted mb-1.5 block">System Prompt</label>
                 <textarea value={form.systemPrompt} onChange={(e) => setForm((f) => ({ ...f, systemPrompt: e.target.value }))}
@@ -525,15 +525,15 @@ export function AgentRegistry() {
 // ── Ops Panel ────────────────────────────────────────────────
 
 const HEALTH_COLOR: Record<string, string> = {
-  healthy: "#10b981",
-  warning: "#f59e0b",
-  offline: "#ef4444",
+  healthy: "#37654d",
+  warning: "#86541f",
+  offline: "#983e34",
 };
 
 const PRESSURE_COLOR: Record<string, string> = {
-  low:    "#475569",
-  medium: "#f59e0b",
-  high:   "#ef4444",
+  low:    "#5a665b",
+  medium: "#86541f",
+  high:   "#983e34",
 };
 
 function fmtOpsDate(d: string | null): string {
@@ -564,7 +564,7 @@ function OpsCard({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-3 flex flex-col gap-1">
+    <div className="bg-surface-2 border border-studio-line rounded-xl p-3 flex flex-col gap-1">
       <div className="flex items-center gap-1.5">
         {icon && <span className="text-text-muted">{icon}</span>}
         <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium">{label}</p>
@@ -579,10 +579,10 @@ function OpsCard({
 
 function RateCard({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <div className="bg-surface-2 border border-white/[0.06] rounded-xl p-3 flex flex-col gap-1.5">
+    <div className="bg-surface-2 border border-studio-line rounded-xl p-3 flex flex-col gap-1.5">
       <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium">{label}</p>
       <p className="text-sm font-bold font-mono leading-none" style={{ color }}>{value}%</p>
-      <div className="h-1 rounded-full bg-white/[0.05] overflow-hidden">
+      <div className="h-1 rounded-full bg-studio-tone/5 overflow-hidden">
         <div className="h-full rounded-full" style={{ width: `${value}%`, backgroundColor: color }} />
       </div>
     </div>
@@ -608,8 +608,8 @@ function OpsPanel({ record, loading }: { record: AgentHealthRecord | null; loadi
     );
   }
 
-  const healthColor   = HEALTH_COLOR[record.healthStatus]   ?? "#475569";
-  const pressureColor = PRESSURE_COLOR[record.approvalPressure] ?? "#475569";
+  const healthColor   = HEALTH_COLOR[record.healthStatus]   ?? "#5a665b";
+  const pressureColor = PRESSURE_COLOR[record.approvalPressure] ?? "#5a665b";
 
   return (
     <div className="space-y-4 max-w-2xl">
@@ -646,20 +646,20 @@ function OpsPanel({ record, loading }: { record: AgentHealthRecord | null; loadi
             label="Last Run"
             value={fmtOpsDate(record.lastRunAt)}
             sub={fmtOpsRelative(record.lastRunAt)}
-            color={record.lastRunAt ? undefined : "#475569"}
+            color={record.lastRunAt ? undefined : "#5a665b"}
           />
           <OpsCard
             label="Last Success"
             value={fmtOpsDate(record.lastSuccessAt)}
             sub={fmtOpsRelative(record.lastSuccessAt)}
-            color={record.lastSuccessAt ? "#10b981" : "#475569"}
+            color={record.lastSuccessAt ? "#37654d" : "#5a665b"}
             icon={<CheckCircle2 className="w-3 h-3 text-accent-green" />}
           />
           <OpsCard
             label="Last Failure"
             value={fmtOpsDate(record.lastFailureAt)}
             sub={fmtOpsRelative(record.lastFailureAt)}
-            color={record.lastFailureAt ? "#ef4444" : "#475569"}
+            color={record.lastFailureAt ? "#983e34" : "#5a665b"}
             icon={<XCircle className="w-3 h-3 text-accent-red" />}
           />
         </div>
@@ -669,9 +669,9 @@ function OpsPanel({ record, loading }: { record: AgentHealthRecord | null; loadi
       <div>
         <p className="text-[10px] text-text-muted uppercase tracking-wider font-medium mb-2">Performance</p>
         <div className="grid grid-cols-3 gap-2">
-          <OpsCard label="Total Runs" value={record.totalRuns} color={record.totalRuns > 0 ? "#06b6d4" : "#475569"} />
-          <RateCard label="Success Rate" value={record.successRate} color="#10b981" />
-          <RateCard label="Failure Rate" value={record.failureRate} color={record.failureRate > 20 ? "#ef4444" : "#475569"} />
+          <OpsCard label="Total Runs" value={record.totalRuns} color={record.totalRuns > 0 ? "#315843" : "#5a665b"} />
+          <RateCard label="Success Rate" value={record.successRate} color="#37654d" />
+          <RateCard label="Failure Rate" value={record.failureRate} color={record.failureRate > 20 ? "#983e34" : "#5a665b"} />
         </div>
       </div>
 
@@ -691,7 +691,7 @@ function OpsPanel({ record, loading }: { record: AgentHealthRecord | null; loadi
               <p className="text-[10px] text-text-muted">{record.pendingApprovalCount} pending approval{record.pendingApprovalCount !== 1 ? "s" : ""}</p>
             </div>
           </div>
-          <OpsCard label="Pending Approvals" value={record.pendingApprovalCount} color={record.pendingApprovalCount > 0 ? pressureColor : "#475569"} />
+          <OpsCard label="Pending Approvals" value={record.pendingApprovalCount} color={record.pendingApprovalCount > 0 ? pressureColor : "#5a665b"} />
         </div>
       </div>
 
@@ -702,19 +702,19 @@ function OpsPanel({ record, loading }: { record: AgentHealthRecord | null; loadi
           <OpsCard
             label="Memory Entries"
             value={record.memoryCount}
-            color={record.memoryCount > 0 ? "#8b5cf6" : "#475569"}
+            color={record.memoryCount > 0 ? "#475d4d" : "#5a665b"}
             icon={<Database className="w-3 h-3" />}
           />
           <OpsCard
             label="Tools Assigned"
             value={record.toolCount}
-            color={record.toolCount > 0 ? "#06b6d4" : "#475569"}
+            color={record.toolCount > 0 ? "#315843" : "#5a665b"}
             icon={<Wrench className="w-3 h-3" />}
           />
           <OpsCard
             label="Workflows"
             value={record.workflowCount}
-            color={record.workflowCount > 0 ? "#10b981" : "#475569"}
+            color={record.workflowCount > 0 ? "#37654d" : "#5a665b"}
             icon={<Network className="w-3 h-3" />}
           />
         </div>

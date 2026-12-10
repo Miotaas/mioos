@@ -11,7 +11,7 @@ function statusBadge(status: ProspectStatus) {
     qualified: "bg-accent-violet/10 text-accent-violet border-accent-violet/20",
     rejected: "bg-accent-red/10 text-accent-red border-accent-red/20",
     converted_to_lead: "bg-accent-green/10 text-accent-green border-accent-green/20",
-    archived: "bg-white/[0.04] text-text-ghost border-white/[0.06]",
+    archived: "bg-studio-tone/5 text-text-ghost border-studio-line",
   };
   return cfg[status] ?? cfg.discovered;
 }
@@ -98,7 +98,7 @@ export function ProspectsView() {
                 "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
                 filter === s
                   ? "bg-accent-violet/15 text-accent-violet border-accent-violet/30"
-                  : "text-text-muted border-white/[0.06] hover:text-text-secondary hover:border-white/[0.12]"
+                  : "text-text-muted border-studio-line hover:text-text-secondary hover:border-studio-line"
               )}
             >
               {s === "all" ? "All" : s.replace(/_/g, " ")}
@@ -117,7 +117,7 @@ export function ProspectsView() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {visible.map(item => (
-              <div key={item.id} className="bg-surface-2 border border-white/[0.06] rounded-xl p-4 flex flex-col gap-3">
+              <div key={item.id} className="bg-surface-2 border border-studio-line rounded-xl p-4 flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-sm font-semibold text-text-primary">{item.companyName}</p>
@@ -146,7 +146,7 @@ export function ProspectsView() {
                   <p className="text-xs text-text-secondary line-clamp-2">Offer: {item.suggestedOffer}</p>
                 )}
                 {item.email && <p className="text-[10px] text-text-ghost">{item.email}</p>}
-                <div className="flex items-center gap-1.5 mt-auto pt-2 border-t border-white/[0.04] flex-wrap">
+                <div className="flex items-center gap-1.5 mt-auto pt-2 border-t border-studio-line flex-wrap">
                   {item.status === "discovered" && (
                     <button onClick={() => updateStatus(item.id, "qualified")} className="text-[10px] px-2 py-1 rounded bg-accent-violet/10 text-accent-violet border border-accent-violet/20 hover:bg-accent-violet/15 transition-colors">Qualify</button>
                   )}
@@ -157,7 +157,7 @@ export function ProspectsView() {
                     <button onClick={() => updateStatus(item.id, "rejected")} className="text-[10px] px-2 py-1 rounded bg-accent-red/10 text-accent-red border border-accent-red/20 hover:bg-accent-red/15 transition-colors">Reject</button>
                   )}
                   {!["archived", "converted_to_lead"].includes(item.status) && (
-                    <button onClick={() => updateStatus(item.id, "archived")} className="text-[10px] px-2 py-1 rounded bg-white/[0.04] text-text-ghost border border-white/[0.06] hover:text-text-muted transition-colors ml-auto">Archive</button>
+                    <button onClick={() => updateStatus(item.id, "archived")} className="text-[10px] px-2 py-1 rounded bg-studio-tone/5 text-text-ghost border border-studio-line hover:text-text-muted transition-colors ml-auto">Archive</button>
                   )}
                 </div>
               </div>
@@ -169,7 +169,7 @@ export function ProspectsView() {
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowCreate(false)} />
-          <div className="relative z-10 bg-surface-2 border border-white/[0.08] rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+          <div className="relative z-10 bg-surface-2 border border-studio-line rounded-2xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-base font-semibold text-text-primary">New Prospect</h2>
               <button onClick={() => setShowCreate(false)} className="text-text-muted hover:text-text-primary transition-colors"><X className="w-4 h-4" /></button>

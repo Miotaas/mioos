@@ -121,7 +121,7 @@ export function AgentToolsView() {
             {tools.map((tool) => (
               <div key={tool.id} className={cn(
                 "rounded-xl border bg-surface-1 px-4 py-3.5 flex items-center gap-4 transition-all",
-                tool.enabled ? "border-white/[0.06]" : "border-white/[0.03] opacity-60",
+                tool.enabled ? "border-studio-line" : "border-studio-line opacity-60",
               )}>
                 <div className={cn("w-2 h-2 rounded-full flex-shrink-0", tool.enabled ? "bg-accent-green" : "bg-text-ghost")} />
                 <div className="flex-1 min-w-0">
@@ -143,7 +143,7 @@ export function AgentToolsView() {
                     "flex-shrink-0 text-[10px] px-3 py-1.5 rounded-lg border transition-all",
                     tool.enabled
                       ? "bg-accent-green/10 border-accent-green/20 text-accent-green hover:bg-accent-green/20"
-                      : "bg-surface-3 border-white/[0.08] text-text-muted hover:text-text-secondary",
+                      : "bg-surface-3 border-studio-line text-text-muted hover:text-text-secondary",
                   )}
                 >
                   {tool.enabled ? <><CheckCircle2 className="w-3 h-3 inline mr-1" />Enabled</> : "Disabled"}
@@ -159,22 +159,22 @@ export function AgentToolsView() {
             <div className="flex items-center gap-3 mb-3">
               <span className="text-[10px] font-semibold text-text-secondary uppercase tracking-widest">Agent Assignment</span>
               <select value={selectedAgent} onChange={(e) => setSelectedAgent(e.target.value)}
-                className="text-xs bg-surface-2 border border-white/[0.08] rounded-lg px-3 py-1.5 text-text-primary focus:outline-none focus:border-accent-cyan/50 ml-auto">
+                className="text-xs bg-surface-2 border border-studio-line rounded-lg px-3 py-1.5 text-text-primary focus:outline-none focus:border-accent-cyan/50 ml-auto">
                 {agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </div>
-            <div className="rounded-xl border border-white/[0.06] bg-surface-1 overflow-hidden">
-              <div className="px-4 py-3 border-b border-white/[0.04]">
+            <div className="rounded-xl border border-studio-line bg-surface-1 overflow-hidden">
+              <div className="px-4 py-3 border-b border-studio-line">
                 <p className="text-xs text-text-secondary">
                   Tools assigned to <span className="text-accent-cyan font-medium">{selectedAgentName}</span>.
                   Assigned tools are listed in the agent&apos;s context when it runs.
                 </p>
               </div>
-              <div className="divide-y divide-white/[0.04]">
+              <div className="divide-y divide-studio-line">
                 {tools.map((tool) => {
                   const assigned = agentTools.some((at) => at.toolId === tool.id);
                   return (
-                    <div key={tool.id} className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.01] transition-colors">
+                    <div key={tool.id} className="flex items-center gap-3 px-4 py-3 hover:bg-studio-tone/5 transition-colors">
                       <input
                         type="checkbox"
                         checked={assigned}

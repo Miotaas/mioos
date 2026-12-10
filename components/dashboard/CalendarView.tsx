@@ -122,7 +122,7 @@ export function CalendarView() {
 
         {/* Connect CTA */}
         {connected === false && (
-          <div className="rounded-2xl border border-dashed border-white/[0.08] p-8 text-center mb-8">
+          <div className="rounded-2xl border border-dashed border-studio-line p-8 text-center mb-8">
             <Calendar className="w-6 h-6 text-text-ghost mx-auto mb-3 opacity-30" />
             <p className="text-[14px] text-text-secondary font-medium mb-1">Connect your calendar</p>
             <p className="text-[12px] text-text-muted mb-4 max-w-sm mx-auto">
@@ -130,7 +130,7 @@ export function CalendarView() {
             </p>
             <button
               onClick={() => setActiveView("settings")}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00D4FF]/10 border border-[#00D4FF]/20 text-[#00D4FF] text-[12px] font-medium hover:bg-[#00D4FF]/15 transition-all"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#315843]/10 border border-[#315843]/20 text-[#315843] text-[12px] font-medium hover:bg-[#315843]/15 transition-all"
             >
               <Plug className="w-3.5 h-3.5" />
               Connect in Settings
@@ -160,14 +160,14 @@ export function CalendarView() {
         )}
 
         {/* Add tasks CTA */}
-        <div className="mt-8 flex items-center justify-between py-4 px-5 rounded-2xl border border-white/[0.04] bg-[#0d1220]">
+        <div className="mt-8 flex items-center justify-between py-4 px-5 rounded-2xl border border-studio-line bg-[#fdfbf5]">
           <div>
             <p className="text-[13px] text-text-secondary font-medium">Add to your schedule</p>
             <p className="text-[11px] text-text-muted mt-0.5">Tasks with due dates appear here automatically</p>
           </div>
           <button
             onClick={() => setActiveView("tasks")}
-            className="flex items-center gap-2 text-[12px] text-[#00D4FF] hover:opacity-80 transition-opacity font-medium"
+            className="flex items-center gap-2 text-[12px] text-[#315843] hover:opacity-80 transition-opacity font-medium"
           >
             <Plus className="w-3.5 h-3.5" />
             Add task
@@ -199,8 +199,8 @@ function Section({
               className={cn(
                 "flex items-center gap-4 px-4 py-3.5 rounded-xl border transition-colors",
                 ev.source === "calendar"
-                  ? "border-[#00D4FF]/[0.08] bg-[#00D4FF]/[0.02]"
-                  : "border-white/[0.05] bg-[#0d1220]"
+                  ? "border-[#315843]/[0.08] bg-[#315843]/[0.02]"
+                  : "border-studio-line bg-[#fdfbf5]"
               )}
             >
               <div className="w-12 flex-shrink-0 text-center">
@@ -209,10 +209,10 @@ function Section({
                 ) : ev.source === "task" ? (
                   <CheckSquare className="w-3.5 h-3.5 text-text-ghost mx-auto" />
                 ) : (
-                  <span className="text-[12px] font-mono text-[#00D4FF]/70">{fmtTime(ev.start)}</span>
+                  <span className="text-[12px] font-mono text-[#315843]/70">{fmtTime(ev.start)}</span>
                 )}
               </div>
-              <div className={cn("w-px h-7 flex-shrink-0", ev.source === "calendar" ? "bg-[#00D4FF]/20" : "bg-white/[0.06]")} />
+              <div className={cn("w-px h-7 flex-shrink-0", ev.source === "calendar" ? "bg-[#315843]/20" : "bg-studio-tone/5")} />
               <p className={cn("text-[13px] flex-1 leading-snug", ev.source === "calendar" ? "text-text-primary" : "text-text-secondary")}>
                 {ev.title}
               </p>
