@@ -153,7 +153,7 @@ productiehandeling.
 
 Met `MIOOS_PILOT_AUTORESEARCH=true` en een ingesteld, lokaal model gaat een
 nieuw bevestigde caseversie direct in de lokale Solutions-wachtrij. De
-afzonderlijke werker verwerkt één case tegelijk, alleen uit de pilotdatabase.
+afzonderlijke werker verwerkt één Solutions-case tegelijk, alleen uit de pilotdatabase.
 Een latere revisie kan geen oud voorstel krijgen. Bij een mislukte modelrun
 staat de case op geblokkeerd in plaats van eindeloos te worden herhaald.
 Een ouder dan twee minuten afgebroken uitvoering wordt eveneens geblokkeerd.
@@ -169,7 +169,12 @@ eigen wachtrij en start de proef automatisch. Media maakt een contentproef,
 Commerce een vraagvalidatieproef en Capital Lab uitsluitend een simulatieplan
 met risicocontrole. Dat zijn plannen, geen externe uitvoeringen. Elke divisie
 werkt met alleen haar eigen input en opdracht; mislukt onderzoek blijft
-geblokkeerd en de andere divisies kunnen verder. Maximaal twintig records en
+geblokkeerd en de andere divisies kunnen verder. De ingeschakelde divisies
+verwerken hun wachtrijen onafhankelijk, met maximaal één lopende werkpoging
+per divisie. De lokale modelservice blijft een gedeelde bron en kan eigen
+wachttijd hebben. Bij een nette herstart wordt een onderbroken werkpoging
+teruggezet in de eigen wachtrij; een nieuwere caseversie blijft onaangetast.
+Maximaal twintig records en
 één wachtende of lopende opdracht per divisie in deze proefdatabase.
 
 ## Op je eigen pc vóór samenvoegen

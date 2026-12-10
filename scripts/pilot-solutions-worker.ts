@@ -1,40 +1,42 @@
-import {setTimeout as delay} from "node:timers/promises";
 import {prisma} from "../lib/db";
 import {autoResearchEnabled,getLocalModel,researchLocally,tickSolutionsResearch} from "../lib/divisions/solutions-research";
-
 import {publishPilotHeartbeat} from "../lib/divisions/pilot-readiness";
 import {enabledLabs} from "../lib/divisions/division-lab";
 import {planLabLocally,tickDivisionLab} from "../lib/divisions/division-lab-worker";
+import {runPilotLanes,type PilotLane} from "../lib/divisions/pilot-lanes";
 
 async function main(){
   const localModel=getLocalModel();
-  const labs=enabledLabs();
-  if(process.env.MIOOS_PILOT!=="true"||!localModel||(!autoResearchEnabled()&&!labs.length))throw new Error("Pilot worker requires opt-in and a local model.");
-  let stop=false;
-  process.once("SIGINT",()=>{stop=true;});
-  process.once("SIGTERM",()=>{stop=true;});
-  let heartbeatRunning=false;
-  async function heartbeat(){
-    if(heartbeatRunning)return;
-    heartbeatRunning=true;
-    try{await publishPilotHeartbeat(prisma);}
-    catch{console.error("The pilot worker heartbeat could not be saved.");}
-    finally{heartbeatRunning=false;}
-  }
-  await heartbeat();
-  const timer=setInterval(()=>{if(!stop)void heartbeat();},5000);
-  while(!stop){
-    try{
-      if(autoResearchEnabled())await tickSolutionsResearch(prisma,item=>researchLocally(item,localModel));
-      for(const division of labs){
-        if(stop)break;
-        await tickDivisionLab(prisma,division,item=>planLabLocally(item,localModel));
-      }
+  const solutions=autoResearchEnabled(),labs=enabledLabs();
+  if(process.env.MIOOS_PILOT!=="true"||!localModel||(!solutions&&!labs.length))throw new Error("Pilot worker requires opt-in and a local model.");
+  const stop=new AbortController();
+  for(const signal of ["SIGINT","SIGTERM"] as const)process.once(signal,()=>stop.abort());
+  const lanes:PilotLane[]=labs.map(division=>({id:division,
+    tick:signal=>tickDivisionLab(prisma,division,item=>planLabLocally(item,localModel,signal),undefined,signal),
+  }));
+  if(solutions)lanes.unshift({id:"mio-solutions",
+    tick:signal=>tickSolutionsResearch(prisma,item=>researchLocally(item,localModel,signal),undefined,signal),
+  });
+
+  let heartbeatInFlight:Promise<void>|undefined;
+  function heartbeat(){
+    if(!heartbeatInFlight&&!stop.signal.aborted){
+      heartbeatInFlight=publishPilotHeartbeat(prisma).catch(()=>{
+        console.error("The pilot worker heartbeat could not be saved.");
+      }).finally(()=>{heartbeatInFlight=undefined;});
     }
-    catch{console.error("The local Solutions research queue is temporarily unavailable.");}
-    if(!stop)await delay(2500);
+    return heartbeatInFlight;
   }
-  clearInterval(timer);
-  await prisma.$disconnect();
+
+  await heartbeat();
+  const timer=setInterval(()=>{void heartbeat();},5000);
+  try{
+    await runPilotLanes(lanes,stop.signal,id=>console.error(`The pilot queue for ${id} is temporarily unavailable.`));
+  }finally{
+    stop.abort();
+    clearInterval(timer);
+    await heartbeatInFlight;
+    await prisma.$disconnect();
+  }
 }
-main().catch(()=>{console.error("Solutions research worker did not start.");process.exitCode=1;});
+main().catch(()=>{console.error("The local division worker did not start.");process.exitCode=1;});
