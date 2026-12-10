@@ -1,7 +1,7 @@
 import {prisma} from "@/lib/db";
 import {casePrefix} from "@/lib/divisions/solutions-research";
 import {LABS,labPrefix,type LabDivision,type LabJob} from "@/lib/divisions/division-lab";
-import {founderOrder,labOpportunity,marketOpportunity,solutionsOpportunity} from "@/lib/divisions/holding-opportunities";
+import {founderOrder,labOpportunity,marketOpportunity,oldestFirst,solutionsOpportunity} from "@/lib/divisions/holding-opportunities";
 import type {DiscoveryCase} from "@/lib/divisions/solutions-discovery";
 
 import {marketSnapshotKey,marketSourceEnabled,visibleMarketSignals,type MarketSnapshot} from "@/lib/divisions/solutions-market-signals";
@@ -17,10 +17,10 @@ function readCase(row:{key:string;value:string}){
   return row.key===casePrefix+item.id?solutionsOpportunity(item):null;
 }
 
-async function olderReviews(recentKeys:Set<string>){
+async function olderAttention(recentKeys:Set<string>){
   let after:string|undefined;
-  let count=0;
-  let items:ReturnType<typeof solutionsOpportunity>[]=[];
+  let count=0,blockedCount=0;
+  let items:ReturnType<typeof solutionsOpportunity>[]=[],blockers:typeof items=[];
   for(;;){
     const rows:{key:string;value:string}[]=await prisma.systemConfig.findMany({
       where:{key:{startsWith:casePrefix,...(after?{gt:after}:{})}},
@@ -32,14 +32,15 @@ async function olderReviews(recentKeys:Set<string>){
       if(recentKeys.has(row.key))continue;
       const item=readCase(row);
       if(item?.needsFounder){count++;items.push(item);}
+      else if(item?.phase==="blocked"){blockedCount++;blockers.push(item);}
     }
     // A fixed response budget; keep the longest-waiting older decisions.
-    items.sort((a,b)=>a.updatedAt.localeCompare(b.updatedAt)||a.key.localeCompare(b.key));
-    items=items.slice(0,extraReviewLimit);
+    items=items.sort(oldestFirst).slice(0,extraReviewLimit);
+    blockers=blockers.sort(oldestFirst).slice(0,extraReviewLimit);
     if(rows.length<scanPage)break;
     after=rows.at(-1)!.key;
   }
-  return {count,items};
+  return {count,items,blockedCount,blockers};
 }
 
 export const dynamic="force-dynamic";
@@ -52,8 +53,8 @@ export async function GET(){
     const [solutions,...groups]=await Promise.all([read(casePrefix,recentLimit),...(Object.keys(LABS) as LabDivision[]).map(id=>read(labPrefix(id),20))]);
     const cases=solutions.map(readCase).filter(item=>item!==null);
     const older=solutions.length===recentLimit
-      ?await olderReviews(new Set(solutions.map(row=>row.key)))
-      :{count:0,items:[]};
+      ?await olderAttention(new Set(solutions.map(row=>row.key)))
+      :{count:0,items:[],blockedCount:0,blockers:[]};
     const jobs=groups.flat().flatMap(row=>{
       const job=JSON.parse(row.value) as LabJob;
       return Object.prototype.hasOwnProperty.call(LABS,job.division)&&row.key===labPrefix(job.division)+job.id?[labOpportunity(job)]:[];
@@ -67,7 +68,7 @@ export async function GET(){
     const now=new Date();
     const signals=visibleMarketSignals(market,now.getTime()).map(signal=>marketOpportunity(signal,qualification?
       reviewForSignal(signal,reviews[signal.id],now.toISOString().slice(0,10)):undefined));
-    const items=founderOrder([...cases,...older.items,...jobs,...signals]);
-    return Response.json({items,market:marketEnabled?{status:market?.status??"pending",lastSuccessAt:market?.lastSuccessAt??null,count:signals.length,qualifying:qualification,reviewed:signals.filter(signal=>signal.marketReview).length,research:signals.filter(signal=>signal.marketReview?.verdict==="investigate").length}:null,decisions:cases.filter(i=>i.needsFounder).length+older.count,blocked:items.filter(i=>i.phase==="blocked").length},{headers});
+    const items=founderOrder([...cases,...older.items,...older.blockers,...jobs,...signals]);
+    return Response.json({items,market:marketEnabled?{status:market?.status??"pending",lastSuccessAt:market?.lastSuccessAt??null,count:signals.length,qualifying:qualification,reviewed:signals.filter(signal=>signal.marketReview).length,research:signals.filter(signal=>signal.marketReview?.verdict==="investigate").length}:null,decisions:cases.filter(i=>i.needsFounder).length+older.count,blocked:cases.filter(i=>i.phase==="blocked").length+jobs.filter(i=>i.phase==="blocked").length+older.blockedCount},{headers});
   }catch{return Response.json({error:"Kansendossiers tijdelijk niet beschikbaar."},{status:503,headers});}
 }

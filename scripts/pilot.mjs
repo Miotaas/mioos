@@ -171,6 +171,9 @@ async function verify(url,env,since) {
       const reviewUrl=workbench+"?"+new URLSearchParams({reviewId:stored.id,revision:String(stored.revision)});
       assert.equal((await response(reviewUrl)).status,401);
       assert.equal((await response(reviewUrl,{headers})).status,409);
+      const blockerUrl=workbench+"?"+new URLSearchParams({blockerId:stored.id,revision:String(stored.revision)});
+      assert.equal((await response(blockerUrl)).status,401);
+      assert.equal((await response(blockerUrl,{headers})).status,409);
 
       const dossier=await (await response(opportunities,{headers})).json();
       assert.equal(dossier.decisions,0);

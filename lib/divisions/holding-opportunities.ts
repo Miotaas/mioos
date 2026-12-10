@@ -9,7 +9,7 @@ type Division=LabDivision|"mio-solutions";
 export type Opportunity={
   key:string;reference:string;division:Division;label:string;revision:number|null;updatedAt:string;
   phase:"discovery"|"research"|"blocked"|"founder_decision"|"build"|"delivery"|"test_reported"|"plan_ready";
-  next:string;owner:string;needsFounder:boolean;
+  next:string;owner:string;needsFounder:boolean;blockedAt?:string;
   source:{reference:string;observation:string;scope:"internal-pilot"|"public-market";url?:string};
   marketReview?:Omit<MarketReview,"fingerprint">;
   proposedApproach:string|null;reportedResult:string|null;
@@ -34,7 +34,7 @@ export function solutionsOpportunity(item:DiscoveryCase):Opportunity{
     }
   }
   return {key:"mio-solutions:"+item.id+":"+item.revision,reference:item.id,division:"mio-solutions",label:item.notes.label,revision:item.revision,
-    updatedAt:item.updatedAt,phase,owner,next,needsFounder:phase==="founder_decision",
+    updatedAt:item.updatedAt,phase,owner,next,...(phase==="blocked"?{blockedAt:item.researchJob?.changedAt??item.updatedAt}:{}),needsFounder:phase==="founder_decision",
     source:{reference:item.notes.source,observation:item.notes.evidence,scope:"internal-pilot"},
     proposedApproach:item.proposal?.stages.find(stage=>stage.title==="Engineering")?.fields.Oplossing??null,
     reportedResult:result?.observation??null,indicativePriceCents:item.estimate?.priceCents??null,receivedPaymentCents:null};
@@ -52,7 +52,7 @@ const labField:Record<LabDivision,string>={
 export function labOpportunity(job:LabJob):Opportunity{
   const phase=job.status==="ready"?"plan_ready":job.status==="blocked"?"blocked":"research";
   return {key:job.division+":"+job.id,reference:job.id,division:job.division,label:job.source,revision:null,updatedAt:job.changedAt,
-    phase,owner:job.division==="mio-media"?"Media":job.division==="mio-commerce"?"Commerce":"Capital Lab",
+    phase,...(phase==="blocked"?{blockedAt:job.changedAt}:{}),owner:job.division==="mio-media"?"Media":job.division==="mio-commerce"?"Commerce":"Capital Lab",
     next:phase==="plan_ready"?labNext[job.division]:phase==="blocked"?(job.qualityIssue??"Bekijk het vastgelopen onderzoek."):"Werk het fictieve signaal uit tot een interne proef.",
     needsFounder:false,source:{reference:job.source,observation:job.signal,scope:"internal-pilot"},
     proposedApproach:job.result?.[labField[job.division]]??null,reportedResult:null,indicativePriceCents:null,receivedPaymentCents:null};
@@ -70,7 +70,18 @@ export function marketOpportunity(signal:MarketSignal,review?:MarketReview):Oppo
     proposedApproach:null,reportedResult:null,indicativePriceCents:null,receivedPaymentCents:null};
 }
 
-export type PilotReviewTarget={id:string;revision:number};
+export const pilotDivisionLabels:Record<Division,string>={"mio-solutions":"Solutions","mio-media":"Media","mio-commerce":"Commerce","mio-capital":"Capital Lab"};
+export const pilotDossierId=(item:Opportunity)=>"pilot-dossier-"+item.key;
+export function oldestFirst(a:Opportunity,b:Opportunity){
+  return (a.blockedAt??a.updatedAt).localeCompare(b.blockedAt??b.updatedAt)||a.key.localeCompare(b.key);
+}
+
+export type PilotReviewTarget={id:string;revision:number;kind?:"blocker"};
+export function pilotBlockerTarget(item:Opportunity):PilotReviewTarget|null{
+  return item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&
+    item.phase==="blocked"&&item.revision!==null
+    ?{id:item.reference,revision:item.revision,kind:"blocker"}:null;
+}
 export function pilotReviewTarget(item:Opportunity):PilotReviewTarget|null{
   return item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&
     item.phase==="founder_decision"&&item.needsFounder&&item.revision!==null
@@ -78,7 +89,9 @@ export function pilotReviewTarget(item:Opportunity):PilotReviewTarget|null{
 }
 export function currentPilotReview(cases:readonly DiscoveryCase[],target:PilotReviewTarget){
   const item=cases.find(row=>row.id===target.id&&row.revision===target.revision);
-  return item&&solutionsOpportunity(item).needsFounder?item:null;
+  if(!item)return null;
+  const opportunity=solutionsOpportunity(item);
+  return (target.kind==="blocker"?!!pilotBlockerTarget(opportunity):opportunity.needsFounder)?item:null;
 }
 
 export function founderOrder(items:readonly Opportunity[]){

@@ -105,3 +105,45 @@ it("keeps a bounded older-review list and reports the total separately",async()=
   expect(shown.some((item:{reference:string})=>item.reference==="older-000")).toBe(true);
   expect(shown.some((item:{reference:string})=>item.reference==="older-054")).toBe(false);
 });
+
+it("counts older blocked Solutions work separately, links the current case, and keeps lab outcomes independent",async()=>{
+  vi.stubEnv("MIOOS_PILOT","true");
+  await prisma.systemConfig.deleteMany({where:{key:{startsWith:casePrefix}}});
+  const id="ffffffff-0000-0000-0000-000000000003";
+  const key=casePrefix+id;
+  const blocked:DiscoveryCase={...confirmed,id,researchJob:{revision:1,status:"blocked",changedAt:"2026-12-01T10:00:00.000Z"}};
+  const mediaBlocked={...media,id:"blocked-media",status:"blocked",qualityIssue:"Geen meetbaar doel gevonden."};
+  const commerceReady={...media,id:"commerce-ready",division:"mio-commerce"};
+  const newer=Array.from({length:51},(_,index)=>{
+    const draft={...confirmed,id:"blocker-test-draft-"+index,confirmed:false};
+    return {key:casePrefix+draft.id,value:JSON.stringify(draft),updatedAt:new Date("2026-12-09")};
+  });
+  const queued={...blocked,id:"auto-retry-waits",researchJob:{...blocked.researchJob!,status:"queued",retryAt:updatedAt}};
+  await prisma.systemConfig.createMany({data:[
+    {key,value:JSON.stringify(blocked),updatedAt:new Date("2026-12-01")},
+    {key:casePrefix+queued.id,value:JSON.stringify(queued)},
+    {key:labPrefix(media.division)+mediaBlocked.id,value:JSON.stringify(mediaBlocked)},
+    {key:labPrefix("mio-commerce")+commerceReady.id,value:JSON.stringify(commerceReady)},
+    ...newer,
+  ]});
+  const {GET}=await import("@/app/api/pilot/opportunities/route");
+  const {GET:workbench}=await import("@/app/api/pilot/solutions-workbench/route");
+  const {oldestFirst,pilotBlockerTarget}=await import("@/lib/divisions/holding-opportunities");
+  const data=await (await GET()).json();
+  expect(data.blocked).toBe(2);
+  expect(data.decisions).toBe(0);
+  const old=data.items.find((item:{reference:string})=>item.reference===id);
+  expect(pilotBlockerTarget(old)).toEqual({id,revision:1,kind:"blocker"});
+  const blockers=data.items.filter((item:{phase:string})=>item.phase==="blocked").sort(oldestFirst);
+  expect(blockers.map((item:{reference:string})=>item.reference)).toEqual([id,mediaBlocked.id]);
+  expect(blockers[1].next).toBe("Geen meetbaar doel gevonden.");
+  expect(data.items.find((item:{reference:string})=>item.reference===commerceReady.id).phase).toBe("plan_ready");
+  const url="http://localhost/api/pilot/solutions-workbench?";
+  expect((await workbench(new Request(url+"reviewId="+id+"&revision=1"))).status).toBe(409);
+  expect((await workbench(new Request(url+"blockerId="+id+"&reviewId="+id+"&revision=1"))).status).toBe(400);
+  const open=()=>workbench(new Request(url+"blockerId="+id+"&revision=1"));
+  expect(await (await open()).json()).toMatchObject({case:{id,revision:1,researchJob:{status:"blocked"}}});
+  await prisma.systemConfig.update({where:{key},data:{value:JSON.stringify({...confirmed,id,revision:2})}});
+  expect((await open()).status).toBe(409);
+  expect((await (await GET()).json()).blocked).toBe(1);
+});

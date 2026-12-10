@@ -19,14 +19,16 @@ export async function GET(request?:Request){
   if(!pilot()) return json({error:"Niet beschikbaar."},404);
   try{
     const query=request?new URL(request.url).searchParams:null;
-    if(query&&(query.has("reviewId")||query.has("revision"))){
-      const id=query.get("reviewId"),rawRevision=query.get("revision");
+    if(query&&(query.has("reviewId")||query.has("blockerId")||query.has("revision"))){
+      const blocker=query.has("blockerId");
+      if(blocker&&query.has("reviewId"))return json({error:"Ongeldige caseversie."},400);
+      const id=query.get(blocker?"blockerId":"reviewId"),rawRevision=query.get("revision");
       const revision=rawRevision&&/^[1-9]\d*$/.test(rawRevision)?Number(rawRevision):null;
       if(!id||!idPattern.test(id)||!validRevision(revision))
         return json({error:"Ongeldige caseversie."},400);
       const row=await prisma.systemConfig.findUnique({where:{key:prefix+id}});
-      const item=row?currentPilotReview([JSON.parse(row.value) as DiscoveryCase],{id,revision}):null;
-      if(!item)return json({error:"Dit besluit is intussen gewijzigd of niet meer open. Vernieuw het overzicht."},409);
+      const item=row?currentPilotReview([JSON.parse(row.value) as DiscoveryCase],{id,revision,...(blocker?{kind:"blocker" as const}:{})}):null;
+      if(!item)return json({error:"Dit dossier is intussen gewijzigd of niet meer open. Vernieuw het overzicht."},409);
       return json({case:item,enabled:!!model(),autoResearch:autoResearchEnabled()});
     }
     const rows=await prisma.systemConfig.findMany({where:{key:{startsWith:prefix}},orderBy:{updatedAt:"desc"},take:50});

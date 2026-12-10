@@ -53,12 +53,12 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
   const openReviewedCase=useEffectEvent((current:DiscoveryCase[],target:PilotReviewTarget)=>{
     if(dirty||busy||scope||testEvidence||approved||
       (selected&&testMethod!==(selected.proposal?.acceptancePlan?.draftMethod??""))){
-      setTargetNotice("Rond je huidige casebewerking af voordat je een ander besluit opent.");
+      setTargetNotice("Rond je huidige casebewerking af voordat je een ander dossier opent.");
       return;
     }
     const item=currentPilotReview(current,target);
     if(!item){
-      setTargetNotice("Dit besluit is intussen gewijzigd of niet meer open. Vernieuw het overzicht.");
+      setTargetNotice("Dit dossier is intussen gewijzigd of niet meer open. Vernieuw het overzicht.");
       return;
     }
     setTargetNotice("");select(item);setOpen(true);
@@ -70,7 +70,7 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
     const target=reviewTarget;
     async function open(){
       try{
-        const params=new URLSearchParams({reviewId:target.id,revision:String(target.revision)});
+        const params=new URLSearchParams({[target.kind==="blocker"?"blockerId":"reviewId"]:target.id,revision:String(target.revision)});
         const res=await fetch(url+"?"+params,{cache:"no-store",signal:controller.signal});
         if(controller.signal.aborted)return;
         if(res.status===409){openReviewedCase([],target);return;}
@@ -80,7 +80,7 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
           setPilot(true);setEnabled(data.enabled);setAutoResearch(data.autoResearch);
           openReviewedCase([data.case],target);
         }
-      }catch{if(!controller.signal.aborted)setTargetNotice("Dit besluit kon niet worden geladen. Probeer het opnieuw.");}
+      }catch{if(!controller.signal.aborted)setTargetNotice("Dit dossier kon niet worden geladen. Probeer het opnieuw.");}
     }
     void open();
     return ()=>controller.abort();

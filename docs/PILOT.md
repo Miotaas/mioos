@@ -99,7 +99,10 @@ de 50 recentste cases uit de private SQLite-database. Open pilotbesluiten
 worden ook buiten die lijst geteld. Start en Teams tonen zo nodig maximaal
 50 extra oudere besluiten, met voorrang voor de dossiers die het langst wachten.
 Een geopend besluit vraagt de exacte caseversie op; een intussen gewijzigd
-besluit wordt niet getoond als goedkeuringsformulier.
+besluit wordt niet getoond als goedkeuringsformulier. Open pilotblokkades
+tellen eveneens mee buiten de recente cases. Onder Aandacht nodig zie je
+de oudste blokkades eerst, los van de operationele wachtrij. Klik door naar
+de exacte nog geblokkeerde caseversie of naar het dossier van een labdivisie.
 
 De werkers mogen alleen uitwerken vanuit een opgeslagen, bevestigde versie.
 Een wijziging aan de notities vereist herbevestiging in de interface en maakt

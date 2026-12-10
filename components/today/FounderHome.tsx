@@ -9,7 +9,7 @@ import {SolutionsScout} from "./SolutionsScout";
 import {SolutionsWorkbench} from "./SolutionsWorkbench";
 import {HoldingOpportunities} from "./HoldingOpportunities";
 import {usePilotOpportunities} from "./usePilotOpportunities";
-import {pilotReviewTarget,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
+import {oldestFirst,pilotBlockerTarget,pilotDivisionLabels,pilotDossierId,pilotReviewTarget,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
 import {TodayView} from "./TodayView";
 import type {FounderSnapshot} from "@/lib/founder-dashboard/types";
 
@@ -49,6 +49,7 @@ export function FounderHome() {
   </div>;
 
   const pilotDecisions=pilot.snapshot?.items.flatMap(item=>{const target=pilotReviewTarget(item);return target?[{item,target}]:[];})??[];
+  const pilotBlockers=pilot.snapshot?.items.filter(item=>item.phase==="blocked").sort(oldestFirst)??[];
   function refreshAll(){void refresh();setPilotRefresh(n=>n+1);}
   const queue=snapshot?.queue;
   const approvals=snapshot?.approvals.items??[];
@@ -90,7 +91,7 @@ export function FounderHome() {
           </div>
           {pilot.available!==false&&<div className={`mt-2 border-t ${border} py-2`} aria-label="Pilotbesluiten">
             <h3 className="text-sm font-semibold">Pilotbesluiten{!pilot.stale&&pilot.snapshot?` · ${pilot.snapshot.decisions}`:""}</h3>
-            {pilot.stale?<p role="status" className={`text-xs ${muted}`}>Pilotbesluiten tijdelijk niet beschikbaar.</p>:!pilot.snapshot?<p className={`text-xs ${muted}`}>Pilotbesluiten laden…</p>:
+            {pilot.stale?<p role="status" className={`text-xs ${muted}`}>Pilotbesluiten en blokkades tijdelijk niet beschikbaar.</p>:!pilot.snapshot?<p className={`text-xs ${muted}`}>Pilotbesluiten laden…</p>:
               pilotDecisions.length>0?<><ul>
                 {pilotDecisions.slice(0,3).map(({item,target})=><li key={item.key}>
                   <button type="button" className={`flex min-h-10 w-full items-center justify-between gap-2 rounded text-left text-sm hover:bg-[#f2f2e8] ${focus}`} onClick={()=>setReviewTarget({...target})}>
@@ -99,6 +100,17 @@ export function FounderHome() {
                   </button>
                 </li>)}
               </ul>{pilotDecisions.length>3&&<a href="#holding-opportunities-heading" className={link}>Meer pilotbesluiten <ArrowUpRight size={13} aria-hidden="true"/></a>}</>:null}
+          </div>}
+          {!pilot.stale&&!!pilot.snapshot?.blocked&&<div className={`mt-2 border-t ${border} py-2`} aria-label="Pilotblokkades">
+            <h3 className="text-sm font-semibold">Pilotblokkades · {pilot.snapshot.blocked}</h3>
+            <ul>{pilotBlockers.slice(0,3).map(item=>{
+              const target=pilotBlockerTarget(item);
+              const rowClass=`flex min-h-11 w-full items-center justify-between gap-2 rounded py-1 text-left hover:bg-[#f2f2e8] ${focus}`;
+              const body=<><span className="min-w-0"><span className="block truncate text-sm font-semibold">{pilotDivisionLabels[item.division]} · {item.label}</span><span className="block text-xs text-[#8d402d]">{item.next}</span></span><ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-[#315843]"/></>;
+              return <li key={item.key}>{target?<button type="button" className={rowClass} onClick={()=>setReviewTarget({...target})}>{body}</button>:
+                <a className={rowClass} href={"#"+pilotDossierId(item)}>{body}</a>}</li>;
+            })}</ul>
+            {pilot.snapshot.blocked>3&&<a href="#holding-opportunities-heading" className={link}>Meer pilotblokkades <ArrowUpRight size={13} aria-hidden="true"/></a>}
           </div>}
           {visibleApprovals.length||visibleBlocked.length?<ul className="mt-2">
             {visibleApprovals.map(item=><li key={`approval:${item.id}`} className={`border-t ${border}`}>
