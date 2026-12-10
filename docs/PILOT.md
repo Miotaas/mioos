@@ -153,10 +153,12 @@ productiehandeling.
 
 Met `MIOOS_PILOT_AUTORESEARCH=true` en een ingesteld, lokaal model gaat een
 nieuw bevestigde caseversie direct in de lokale Solutions-wachtrij. De
-afzonderlijke werker verwerkt één Solutions-case tegelijk, alleen uit de pilotdatabase.
-Een latere revisie kan geen oud voorstel krijgen. Bij een mislukte modelrun
-staat de case op geblokkeerd in plaats van eindeloos te worden herhaald.
-Een ouder dan twee minuten afgebroken uitvoering wordt eveneens geblokkeerd.
+afzonderlijke werker verwerkt één Solutions-case tegelijk, alleen uit de
+pilotdatabase. Een latere revisie kan geen oud voorstel krijgen. Bij een
+tijdelijke storing van het lokale model volgt automatisch één nieuwe poging
+na een minuut, ook na een herstart. Een tweede storing of een inhoudelijk
+ongeldig resultaat blokkeert de case. Een afgebroken uitvoering die langer
+dan twee minuten op ‘loopt’ staat, wordt eveneens geblokkeerd.
 Start toont wachtrij, onderzoek en blokkade. Deze opt-in zet geen live runner,
 contacten, betalingsfuncties of andere divisies aan.
 

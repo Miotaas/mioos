@@ -23,7 +23,7 @@ export type EngineeringOrder={
 };
 export type DiscoveryCase={
   id:string;revision:number;notes:Notes;confirmed:boolean;updatedAt:string;proposal:Proposal|null;order?:EngineeringOrder|null;estimate?:CaseEstimate|null;deliveryAttempts?:DeliveryAttempt[];sandboxPrototype?:SandboxPrototype|null;
-  researchJob?:{revision:number;status:"queued"|"running"|"blocked";changedAt:string}|null;
+  researchJob?:{revision:number;status:"queued"|"running"|"blocked";changedAt:string;retryAt?:string}|null;
 };
 export const emptyNotes:Notes={label:"",source:"",problem:"",evidence:"",impact:"",success:"",questions:""};
 export const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

@@ -36,7 +36,7 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
         setPilot(true);setEnabled(data.enabled);setAutoResearch(data.autoResearch);setCases(data.cases);
         setSelected(previous=>{
           const item=data.cases.find(c=>c.id===previous?.id&&c.revision===previous.revision);
-          return previous&&item&&(previous.researchJob?.status!==item.researchJob?.status||previous.proposal!==null&&item.proposal===null||!previous.proposal&&item.proposal)
+          return previous&&item&&(previous.researchJob?.status!==item.researchJob?.status||previous.researchJob?.retryAt!==item.researchJob?.retryAt||previous.proposal!==null&&item.proposal===null||!previous.proposal&&item.proposal)
             ?item:previous;
         });
         if(data.autoResearch)timer=setTimeout(()=>void refresh(),3500);
@@ -137,7 +137,7 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
             aria-controls="solutions-case-detail" disabled={dirty||busy!==null} className={button+" w-full py-2 text-left"}>
             <span className="flex flex-wrap justify-between gap-x-3"><span>{item.notes.label}</span>
             <span className={state==="review"?"text-accent-amber":"text-text-secondary"}>{phase.label}</span></span>
-            <span className="block text-xs font-normal text-text-secondary">{phase.owner} · {item.researchJob?.status==="blocked"?"Onderzoek geblokkeerd. Bekijk de case.":item.researchJob?.status==="queued"?"Onderzoek wacht op de lokale werker.":item.researchJob?.status==="running"?"Lokaal onderzoek loopt.":state==="design"&&!enabled?"Lokaal AI-model ontbreekt.":phase.next}</span>
+            <span className="block text-xs font-normal text-text-secondary">{phase.owner} · {item.researchJob?.status==="blocked"?"Onderzoek geblokkeerd. Bekijk de case.":item.researchJob?.status==="queued"?(item.researchJob.retryAt?"Tijdelijke modelstoring. MioOS probeert het zelf opnieuw.":"Onderzoek wacht op de lokale werker."):item.researchJob?.status==="running"?"Lokaal onderzoek loopt.":state==="design"&&!enabled?"Lokaal AI-model ontbreekt.":phase.next}</span>
           </button></li>;
         })}
       </ul>
@@ -151,7 +151,7 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
     </div>
     {selected?.confirmed&&!proposal?.acceptancePlan&&!selected.order&&<div className="mt-3">
       {autoResearch&&selected.researchJob?.status&&selected.researchJob.status!=="blocked"?
-        <p role="status" className="text-sm text-text-secondary">{selected.researchJob.status==="running"?"Onderzoek loopt automatisch.":"Onderzoek staat in de wachtrij."}</p>:enabled?<button type="button" disabled={dirty||busy!==null} className={primary} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":proposal?"Werk acceptatietestplan bij":selected.researchJob?.status==="blocked"?"Probeer onderzoek opnieuw":autoResearch?"Zet onderzoek klaar":"Maak intern voorstel"}</button>
+        <p role="status" className="text-sm text-text-secondary">{selected.researchJob.status==="running"?"Onderzoek loopt automatisch.":selected.researchJob.retryAt?"Tijdelijke modelstoring. MioOS probeert het één keer automatisch opnieuw.":"Onderzoek staat in de wachtrij."}</p>:enabled?<button type="button" disabled={dirty||busy!==null} className={primary} onClick={()=>void submit("propose")}>{busy==="propose"?"Werkers zijn bezig…":proposal?"Werk acceptatietestplan bij":selected.researchJob?.status==="blocked"?"Probeer onderzoek opnieuw":autoResearch?"Zet onderzoek klaar":"Maak intern voorstel"}</button>
       :<p className="text-sm text-text-secondary">Voor dit voorstel is een lokaal AI-model nodig.</p>}
     </div>}
     <details key={selected?.id??"new"} open={!selected?.confirmed||dirty?true:undefined} className="mt-3 rounded-md border border-studio-line p-3">

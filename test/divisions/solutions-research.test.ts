@@ -44,3 +44,51 @@ it("processes queued work beyond a page of old inactive cases",async()=>{
   expect(generate.mock.calls).toHaveLength(1);
   expect(JSON.parse((await prisma.systemConfig.findUniqueOrThrow({where:{key:casePrefix+queued.id}})).value).proposal).not.toBeNull();
 });
+
+it("waits a minute through a local outage and gives the same revision one durable retry",async()=>{
+  const {researchLocally,TemporaryLocalModelError,solutionsRetryDelay}=await import("@/lib/divisions/solutions-research");
+  const now=new Date();
+  const item:DiscoveryCase={id:"temporary-model-outage",revision:4,confirmed:true,updatedAt:now.toISOString(),proposal:null,
+    notes:{...emptyNotes,label:"Test",source:"Fictief gesprek",problem:"Trage triage",impact:"Meer terugbelverzoeken",evidence:"Zes van twintig te laat",success:"19 van de 20 op tijd"},
+    researchJob:{revision:4,status:"queued",changedAt:now.toISOString()}};
+  const key=casePrefix+item.id;
+  await prisma.systemConfig.create({data:{key,value:JSON.stringify(item)}});
+  const read=async()=>JSON.parse((await prisma.systemConfig.findUniqueOrThrow({where:{key}})).value) as DiscoveryCase;
+  const provider=vi.fn(async()=>new Response("",{status:503}));
+  vi.stubGlobal("fetch",provider);
+  await expect(researchLocally(item,"test")).rejects.toBeInstanceOf(TemporaryLocalModelError);
+  provider.mockClear();
+  const generate=(value:DiscoveryCase)=>researchLocally(value,"test");
+  expect(await tickSolutionsResearch(prisma,generate,now)).toBe(true);
+  const queued=(await read()).researchJob!;
+  expect(queued).toMatchObject({revision:4,status:"queued"});
+  const retry=Date.parse(queued.retryAt!);
+  expect(retry-Date.parse(queued.changedAt)).toBe(solutionsRetryDelay);
+  expect(await tickSolutionsResearch(prisma,generate,new Date(retry-1))).toBe(false);
+  expect(provider).toHaveBeenCalledTimes(1);
+  // A fresh worker tick reads the retry deadline from SQLite; concurrent ticks still claim once.
+  await Promise.all([tickSolutionsResearch(prisma,generate,new Date(retry)),tickSolutionsResearch(prisma,generate,new Date(retry))]);
+  expect(provider).toHaveBeenCalledTimes(2);
+  expect((await read()).researchJob).toMatchObject({revision:4,status:"blocked"});
+  expect(await tickSolutionsResearch(prisma,generate,new Date(retry+solutionsRetryDelay))).toBe(false);
+  expect(provider).toHaveBeenCalledTimes(2);
+});
+
+it("continues an interrupted case automatically when the local model recovers",async()=>{
+  const {TemporaryLocalModelError}=await import("@/lib/divisions/solutions-research");
+  const now=new Date();
+  const item:DiscoveryCase={id:"recovered-model-outage",revision:2,confirmed:true,updatedAt:now.toISOString(),proposal:null,
+    notes:{...emptyNotes,label:"Test",source:"Fictief gesprek",problem:"Trage triage",impact:"Meer terugbelverzoeken",evidence:"Zes van twintig te laat",success:"19 van de 20 op tijd"},
+    researchJob:{revision:2,status:"queued",changedAt:now.toISOString()}};
+  const key=casePrefix+item.id;
+  await prisma.systemConfig.create({data:{key,value:JSON.stringify(item)}});
+  const read=async()=>JSON.parse((await prisma.systemConfig.findUniqueOrThrow({where:{key}})).value) as DiscoveryCase;
+  await tickSolutionsResearch(prisma,async()=>{throw new TemporaryLocalModelError("test outage");});
+  const {researchJob}=await read();
+  const proposal={finishedAt:researchJob!.retryAt!,stages:[],acceptancePlan:{criterion:item.notes.success,draftMethod:"Test met twintig fictieve cases."}};
+  const recovered=vi.fn(async()=>proposal);
+  expect(await tickSolutionsResearch(prisma,recovered,new Date(researchJob!.retryAt!))).toBe(true);
+  expect(await read()).toMatchObject({revision:2,notes:item.notes,researchJob:null,proposal});
+  expect(await tickSolutionsResearch(prisma,recovered,new Date(researchJob!.retryAt!))).toBe(false);
+  expect(recovered).toHaveBeenCalledTimes(1);
+});
