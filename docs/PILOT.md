@@ -199,3 +199,31 @@ Het controlepaneel toont alleen lokale aggregaten en geen klantnotities.
 Een werkersignaal is geen bewijs dat een extern kanaal, klantuitrol of
 verdienmodel werkt. Herstart de pilot en controleer dat een oud werkersignaal
 niet telt als bewijs voor de nieuwe start.
+
+### Vrijgavebewijs per versie
+
+Noteer de geteste commit-SHA (`git rev-parse HEAD`), het platform en de
+resultaten. Vergelijk met de SHA van de beoogde conceptrelease. Een groen
+resultaat voor een oudere commit is geen vrijgavebewijs voor een nieuwere.
+
+1. Controleer CI voor die SHA. De Solutions-ketenproef
+   (`npx vitest run test/divisions/solutions-release.test.ts`) gebruikt alleen
+   fictieve data, SQLite en een modelstub. Eén tijdelijke storing wordt
+   zelfstandig hersteld; één goedkeuring maakt één interne bouwopdracht;
+   geregistreerd testbewijs is geen klantakkoord of omzet. Een nieuwe
+   dossier-versie maakt het eerdere besluit onbruikbaar.
+2. Test in een aparte kopie in Brave op de beoogde Windows-pc. Open Start,
+   Teams en Bedrijf. Leg een fictief gesprek vast, bevestig het doel en
+   volg de eigen wachtrijen. Controleer minstens één herstel en één
+   blijvende blokkade, exact doorklikken naar de case, historie openen en
+   herstart met hetzelfde testbestand. Houd echte accounts en gegevens buiten
+   de proef. Hosted Windows en de modelstub tellen niet als deze Brave-test.
+3. De VPS-proef volgt afzonderlijk: privétoegang en TLS verifiëren, de
+   noodstop en afwezigheid van live koppelingen bevestigen, daarna een
+   backup terugzetten in een aparte datamap met bijpassende build.
+   Pas als dit lukt, is terugrollen een optie die we daadwerkelijk hebben
+   getest. Geen klantacties of echte betalingen om de proef te laten slagen.
+
+Niet geteste onderdelen zijn open, niet groen. Een geslaagde vrijgaveproef
+is geen toestemming om samen te voegen, uit te rollen of zakelijk verkeer
+aan te zetten.
