@@ -25,7 +25,7 @@ function SiteEvidence({check}:{check:SiteCheck}){
   return <p className="text-xs text-text-secondary"><a className="underline" href={check.url} target="_blank" rel="noopener noreferrer">Op de website gezien</a>: ‘{check.fact.label}’ · <time dateTime={check.checkedAt}>{new Date(check.checkedAt).toLocaleDateString("nl-NL")}</time>. Geen bevestigd probleem.</p>;
 }
 
-export function SolutionsScout({onHandoff}:{onHandoff:()=>void}){
+export function SolutionsScout({onHandoff,onOpenCase}:{onHandoff:()=>void;onOpenCase:(id:string)=>void}){
   const [items,setItems]=useState<Item[]|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[status,setStatus]=useState("");
   const [directory,setDirectory]=useState<Directory|null>(null);
   useEffect(()=>{
@@ -110,7 +110,7 @@ export function SolutionsScout({onHandoff}:{onHandoff:()=>void}){
           <p className="mt-1">{item.brief.observation}</p>
           <p className="text-text-secondary">{item.brief.assumption}</p>
           <ol className="ml-4 mt-2 list-decimal space-y-1">{item.brief.questions.map(question=><li key={question}>{question}</li>)}</ol>
-          {item.handoff?<a href={"#solutions-case-"+item.handoff.caseId} className="mt-2 inline-block font-semibold underline">Naar conceptcase</a>:
+          {item.handoff?<button type="button" onClick={()=>{if(item.handoff)onOpenCase(item.handoff.caseId);}} className="mt-2 inline-block font-semibold underline">Open klantcase</button>:
             <details className="mt-3 border-t border-studio-line pt-2">
               <summary className="cursor-pointer font-semibold">Gevoerd gesprek vastleggen</summary>
               <form className="mt-2" onSubmit={event=>void submit(event,"handoff",item.signal.domain)}>

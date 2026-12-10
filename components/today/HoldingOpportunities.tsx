@@ -1,12 +1,13 @@
 "use client";
+import type {WorkbenchTarget} from "./SolutionsWorkbench";
 import type {Snapshot} from "./usePilotOpportunities";
-import {pilotBlockerTarget,pilotDivisionLabels,pilotDossierId,pilotReviewTarget,type Opportunity,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
+import {pilotBlockerTarget,pilotDivisionLabels,pilotDossierId,pilotReviewTarget,type Opportunity,} from "@/lib/divisions/holding-opportunities";
 
 
 const qualificationLabel={investigate:"Verder onderzoeken",hold:"Nog onvoldoende informatie",dismiss:"Geen vervolg"};
 const euro=(amount:number)=>new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(amount/100);
 
-export function HoldingOpportunities({snapshot,stale,onReview}:{snapshot:Snapshot|null;stale:boolean;onReview:(target:PilotReviewTarget)=>void}){
+export function HoldingOpportunities({snapshot,stale,onReview}:{snapshot:Snapshot|null;stale:boolean;onReview:(target:WorkbenchTarget)=>void}){
   if(!snapshot&&!stale)return null;
   const show=(items:Opportunity[])=>items.map(item=>{const target=pilotReviewTarget(item)??pilotBlockerTarget(item);return <li key={item.key} id={pilotDossierId(item)} tabIndex={-1} className="rounded border border-studio-line bg-surface px-3 py-2">
     <p className="font-semibold">{pilotDivisionLabels[item.division]} · {item.label}</p>
@@ -26,7 +27,7 @@ export function HoldingOpportunities({snapshot,stale,onReview}:{snapshot:Snapsho
         {item.reportedResult&&<div><dt className="font-semibold">Gemeld testresultaat</dt><dd>{item.reportedResult}</dd></div>}
         {item.indicativePriceCents!==null&&<div><dt className="font-semibold">Interne prijsraming (geen omzet)</dt><dd>{euro(item.indicativePriceCents)}</dd></div>}
       </dl>
-      {target?<button type="button" className="mt-1 font-semibold text-accent-cyan hover:underline" onClick={()=>onReview({...target})}>{target.kind==="blocker"?"Open deze geblokkeerde case":"Open dit pilotbesluit"}</button>:item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&<a href={"#solutions-case-"+item.reference} className="mt-1 inline-block font-semibold text-accent-cyan">Naar deze klantcase</a>}
+      {target?<button type="button" className="mt-1 font-semibold text-accent-cyan hover:underline" onClick={()=>onReview({...target})}>{target.kind==="blocker"?"Open deze geblokkeerde case":"Open dit pilotbesluit"}</button>:item.division==="mio-solutions"&&item.source.scope==="internal-pilot"&&<button type="button" className="mt-1 font-semibold text-accent-cyan hover:underline" onClick={()=>onReview({id:item.reference,kind:"case"})}>Naar deze klantcase</button>}
     </details>
   </li>;});
   return <section aria-labelledby="holding-opportunities-heading" className="mt-4 rounded-lg border border-studio-line bg-surface-1 p-4 text-sm">

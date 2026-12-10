@@ -95,7 +95,9 @@ gespreksbron, bevestigd probleem, een concreet voorbeeld, impact en een
 succescriterium. Gebruik geanonimiseerde notities; geen klantnamen,
 contactgegevens of inloggegevens. Blokkerende vragen houden de case in discovery.
 Een medewerker bevestigt pas na terugkoppeling van de klant. De werkbank toont
-de 50 recentste cases uit de private SQLite-database. Open pilotbesluiten
+de 50 recentste cases uit de private SQLite-database. Dit is een weergavelimiet,
+geen invoerlimiet. Laad volgende pagina’s via **Toon oudere klantcases**.
+Vanuit een vastgelegd gesprek kun je ook een oudere klantcase rechtstreeks openen. Open pilotbesluiten
 worden ook buiten die lijst geteld. Start en Teams tonen zo nodig maximaal
 50 extra oudere besluiten, met voorrang voor de dossiers die het langst wachten.
 Een geopend besluit vraagt de exacte caseversie op; een intussen gewijzigd

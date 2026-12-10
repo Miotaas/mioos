@@ -13,13 +13,19 @@ const headers={"content-type":"application/json","X-MioOS-Pilot-Action":"solutio
 const button="min-h-10 rounded-md border border-studio-line px-3 text-sm font-semibold disabled:opacity-70";
 const primary=button+" border-transparent bg-accent-cyan text-white";
 
-export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{reload?:number;reviewTarget?:PilotReviewTarget|null;onChanged?:()=>void;onClose?:()=>void}={}){
+type CaseCursor={beforeAt:string;beforeId:string};
+type CasePage={enabled:boolean;autoResearch:boolean;cases:DiscoveryCase[];next:CaseCursor|null};
+export type WorkbenchTarget=PilotReviewTarget|{id:string;kind:"case"};
+
+export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{reload?:number;reviewTarget?:WorkbenchTarget|null;onChanged?:()=>void;onClose?:()=>void}={}){
   const detail=useRef<HTMLDivElement>(null),notice=useRef<HTMLDivElement>(null);
   const [focusReview,setFocusReview]=useState(0);
   const [targetNotice,setTargetNotice]=useState("");
   const [open,setOpen]=useState(false);
   const [pilot,setPilot]=useState(false),[enabled,setEnabled]=useState(false),[autoResearch,setAutoResearch]=useState(false);
   const [cases,setCases]=useState<DiscoveryCase[]>([]),[selected,setSelected]=useState<DiscoveryCase|null>(null);
+  const [firstCursor,setFirstCursor]=useState<CaseCursor|null>(null),[olderCursor,setOlderCursor]=useState<CaseCursor|null|undefined>();
+  const [olderCases,setOlderCases]=useState<DiscoveryCase[]>([]),[loadingOlder,setLoadingOlder]=useState(false),[olderError,setOlderError]=useState("");
   const [notes,setNotes]=useState<Notes>(emptyNotes),[confirmed,setConfirmed]=useState(false),[dirty,setDirty]=useState(false);
   const [testMethod,setTestMethod]=useState(""),[testEvidence,setTestEvidence]=useState("");
   const [scope,setScope]=useState(""),[approved,setApproved]=useState(false);
@@ -31,9 +37,9 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
       try{
         const res=await fetch(url,{cache:"no-store",signal:controller.signal});
         if(!res.ok||controller.signal.aborted)return;
-        const data=await res.json() as {enabled:boolean;autoResearch:boolean;cases:DiscoveryCase[]};
+        const data=await res.json() as CasePage;
         if(controller.signal.aborted)return;
-        setPilot(true);setEnabled(data.enabled);setAutoResearch(data.autoResearch);setCases(data.cases);
+        setPilot(true);setEnabled(data.enabled);setAutoResearch(data.autoResearch);setCases(data.cases);setFirstCursor(data.next);
         setSelected(previous=>{
           const item=data.cases.find(c=>c.id===previous?.id&&c.revision===previous.revision);
           return previous&&item&&(previous.researchJob?.status!==item.researchJob?.status||previous.researchJob?.retryAt!==item.researchJob?.retryAt||previous.proposal!==null&&item.proposal===null||!previous.proposal&&item.proposal)
@@ -50,13 +56,13 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
     setTestMethod(item?.proposal?.acceptancePlan?.draftMethod??"");setTestEvidence("");
     setScope("");setApproved(false);setDirty(false);setError("");setStatus("");
   }
-  const openReviewedCase=useEffectEvent((current:DiscoveryCase[],target:PilotReviewTarget)=>{
+  const openReviewedCase=useEffectEvent((current:DiscoveryCase[],target:WorkbenchTarget)=>{
     if(dirty||busy||scope||testEvidence||approved||
       (selected&&testMethod!==(selected.proposal?.acceptancePlan?.draftMethod??""))){
       setTargetNotice("Rond je huidige casebewerking af voordat je een ander dossier opent.");
       return;
     }
-    const item=currentPilotReview(current,target);
+    const item=target.kind==="case"?current.find(row=>row.id===target.id):currentPilotReview(current,target);
     if(!item){
       setTargetNotice("Dit dossier is intussen gewijzigd of niet meer open. Vernieuw het overzicht.");
       return;
@@ -64,16 +70,18 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
     setTargetNotice("");select(item);setOpen(true);
     setFocusReview(n=>n+1);
   });
+  const [localTarget,setLocalTarget]=useState<WorkbenchTarget|null>(null);
+  const targetRequest=localTarget??reviewTarget;
   useEffect(()=>{
-    if(!reviewTarget)return;
+    if(!targetRequest)return;
     const controller=new AbortController();
-    const target=reviewTarget;
+    const target=targetRequest;
     async function open(){
       try{
-        const params=new URLSearchParams({[target.kind==="blocker"?"blockerId":"reviewId"]:target.id,revision:String(target.revision)});
+        const params=new URLSearchParams(target.kind==="case"?{caseId:target.id}:{[target.kind==="blocker"?"blockerId":"reviewId"]:target.id,revision:String(target.revision)});
         const res=await fetch(url+"?"+params,{cache:"no-store",signal:controller.signal});
         if(controller.signal.aborted)return;
-        if(res.status===409){openReviewedCase([],target);return;}
+        if(res.status===404||res.status===409){openReviewedCase([],target);return;}
         if(!res.ok)throw new Error();
         const data=await res.json() as {case:DiscoveryCase;enabled:boolean;autoResearch:boolean};
         if(!controller.signal.aborted){
@@ -86,7 +94,8 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
     return ()=>controller.abort();
   // Effect events read the current form state without restarting the request.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[reviewTarget]);
+  },[targetRequest]);
+  useEffect(()=>{if(reviewTarget)setLocalTarget(null);},[reviewTarget]);
   useEffect(()=>{
     if(focusReview===0)return;
     detail.current?.scrollIntoView({block:"start"});
@@ -114,7 +123,20 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
   }
   if(!pilot&&!targetNotice)return null;
   const proposal=!dirty?selected?.proposal:null;
-  const queue=companyQueue(cases);
+  const nextCursor=olderCursor===undefined?firstCursor:olderCursor;
+  async function loadOlderCases(){
+    if(!nextCursor||loadingOlder)return;
+    setLoadingOlder(true);setOlderError("");
+    try{
+      const response=await fetch(url+"?"+new URLSearchParams(nextCursor),{cache:"no-store"});
+      if(!response.ok)throw new Error();
+      const page=await response.json() as CasePage;
+      setOlderCases(previous=>[...previous,...page.cases.filter(item=>!previous.some(old=>old.id===item.id))]);
+      setOlderCursor(page.next);
+    }catch{setOlderError("Oudere klantcases konden niet worden geladen. Probeer het opnieuw.");}
+    finally{setLoadingOlder(false);}
+  }
+  const queue=companyQueue([...cases,...olderCases.filter(item=>!cases.some(recent=>recent.id===item.id))]);
   const reviewCount=queue.filter(item=>caseStage(item)==="review").length;
   const stage=selected?departments[caseStage(selected)]:departments.discovery;
   function openCase(item:DiscoveryCase|null){select(item);setOpen(true);}
@@ -129,11 +151,11 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
     </div>}
     <p className="mt-1 text-sm text-text-secondary">Head of Solutions bewaakt de overdracht. Iedere case heeft één eigenaar voor de volgende stap.</p>
     {queue.length>0?<div className="mt-3">
-      <p className="text-sm font-semibold">{queue.length} {queue.length===1?"klantcase":"klantcases"} · {reviewCount} wacht{reviewCount===1?"":"en"} op jouw besluit</p>
+      <p className="text-sm font-semibold">{queue.length} {queue.length===1?"klantcase":"klantcases"} · {reviewCount} wacht{reviewCount===1?"":"en"} op jouw besluit in deze lijst</p>
       <ul className="mt-2 max-h-72 space-y-1.5 overflow-auto">
         {queue.map(item=>{
           const state=caseStage(item),phase=departments[state];
-          return <li key={item.id}><button id={"solutions-case-"+item.id} type="button" onClick={()=>openCase(item)} aria-expanded={open&&selected?.id===item.id}
+          return <li key={item.id}><button id={"solutions-case-"+item.id} type="button" onClick={()=>cases.some(row=>row.id===item.id)?openCase(item):setLocalTarget({id:item.id,kind:"case"})} aria-expanded={open&&selected?.id===item.id}
             aria-controls="solutions-case-detail" disabled={dirty||busy!==null} className={button+" w-full py-2 text-left"}>
             <span className="flex flex-wrap justify-between gap-x-3"><span>{item.notes.label}</span>
             <span className={state==="review"?"text-accent-amber":"text-text-secondary"}>{phase.label}</span></span>
@@ -141,6 +163,8 @@ export function SolutionsWorkbench({reload=0,reviewTarget,onChanged,onClose}:{re
           </button></li>;
         })}
       </ul>
+      {nextCursor&&<button type="button" className={button+" mt-2"} disabled={loadingOlder} onClick={()=>void loadOlderCases()}>{loadingOlder?"Laden…":"Toon oudere klantcases"}</button>}
+      {olderError&&<p role="status" className="text-sm text-accent-amber">{olderError}</p>}
     </div>:<p className="mt-3 text-sm text-text-secondary">Nog geen cases. Begin met een gesprek en leg vast wat voor de klant als succes telt.</p>}
     <div ref={detail} tabIndex={-1} id="solutions-case-detail" hidden={!open} className="mt-4 border-t border-studio-line pt-3">
     {open&&<>

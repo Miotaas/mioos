@@ -92,7 +92,6 @@ export async function POST(request:Request){
         if(item.handoff)return {item,status:200};
         const draft=firstCase(item,input,now);
         if(!draft)return {error:"Leg eerst vast wanneer het gesprek plaatsvond, wat het bedrijf zei, een concreet voorbeeld en het gevolg.",status:422};
-        if(await tx.systemConfig.count({where:{key:{startsWith:casePrefix}}})>=50)return {error:"Er is geen ruimte voor een extra conceptcase.",status:409};
         const next:Scout={...item,handoff:{caseId:draft.id,recordedAt:now}};
         const saved=await tx.systemConfig.updateMany({where:{key,value:row.value},data:{value:JSON.stringify(next)}});
         if(!saved.count)return {error:"Het dossier is intussen gewijzigd. Vernieuw de pagina.",status:409};

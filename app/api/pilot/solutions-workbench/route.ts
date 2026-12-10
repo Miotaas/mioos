@@ -19,6 +19,14 @@ export async function GET(request?:Request){
   if(!pilot()) return json({error:"Niet beschikbaar."},404);
   try{
     const query=request?new URL(request.url).searchParams:null;
+    if(query?.has("caseId")){
+      const id=query.get("caseId");
+      if(!id||!idPattern.test(id)||query.size!==1)return json({error:"Ongeldig klantdossier."},400);
+      const row=await prisma.systemConfig.findUnique({where:{key:prefix+id}});
+      const item=row?JSON.parse(row.value) as DiscoveryCase:null;
+      if(!item||item.id!==id)return json({error:"Klantcase niet gevonden."},404);
+      return json({case:item,enabled:!!model(),autoResearch:autoResearchEnabled()});
+    }
     if(query&&(query.has("reviewId")||query.has("blockerId")||query.has("revision"))){
       const blocker=query.has("blockerId");
       if(blocker&&query.has("reviewId"))return json({error:"Ongeldige caseversie."},400);
@@ -31,8 +39,19 @@ export async function GET(request?:Request){
       if(!item)return json({error:"Dit dossier is intussen gewijzigd of niet meer open. Vernieuw het overzicht."},409);
       return json({case:item,enabled:!!model(),autoResearch:autoResearchEnabled()});
     }
-    const rows=await prisma.systemConfig.findMany({where:{key:{startsWith:prefix}},orderBy:{updatedAt:"desc"},take:50});
-    return json({enabled:!!model(),autoResearch:autoResearchEnabled(),cases:rows.map(row=>JSON.parse(row.value) as DiscoveryCase)});
+    const rawBefore=query?.get("beforeAt"),beforeId=query?.get("beforeId");
+    const before=rawBefore?new Date(rawBefore):null;
+    if((query?.has("beforeAt")||query?.has("beforeId"))&&
+      (!before||!Number.isFinite(before.getTime())||before.toISOString()!==rawBefore||!beforeId||!idPattern.test(beforeId)||query.size!==2))
+      return json({error:"Ongeldige dossierpagina."},400);
+    const rows=await prisma.systemConfig.findMany({
+      where:{key:{startsWith:prefix},...(before&&beforeId?{OR:[
+        {updatedAt:{lt:before}},{updatedAt:before,key:{gt:prefix+beforeId}},
+      ]}:{})},orderBy:[{updatedAt:"desc"},{key:"asc"}],take:51,
+    });
+    const tail=rows[49];
+    return json({enabled:!!model(),autoResearch:autoResearchEnabled(),cases:rows.slice(0,50).map(row=>JSON.parse(row.value) as DiscoveryCase),
+      next:rows.length>50?{beforeAt:tail.updatedAt.toISOString(),beforeId:tail.key.slice(prefix.length)}:null});
   }catch{return json({error:"De klantcases konden niet worden geladen."},503);}
 }
 
@@ -83,12 +102,7 @@ export async function POST(request:Request){
         if(!(await prisma.systemConfig.updateMany({where:{key,value:row.value},data:{value}})).count)
           return json({error:"De case is gewijzigd. Vernieuw de pagina."},409);
       }else{
-        const created=await prisma.$transaction(async tx=>{
-          const count=await tx.systemConfig.count({where:{key:{startsWith:prefix}}});
-          if(count>=50)return false;
-          await tx.systemConfig.create({data:{key,value}});return true;
-        });
-        if(!created)return json({error:"De pilot ondersteunt maximaal 50 klantcases."},409);
+        await prisma.systemConfig.create({data:{key,value}});
       }
       return json({case:next},saved?200:201);
     }

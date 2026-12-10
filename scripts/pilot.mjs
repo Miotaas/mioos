@@ -103,6 +103,9 @@ async function verifyScout(url,headers){
   assert.equal((await post(transfer)).status,200);
   const list=await (await response(cases,{headers})).json();
   const drafts=list.cases.filter(record=>record.id===link.caseId);
+  const exact=cases+"?"+new URLSearchParams({caseId:link.caseId});
+  assert.equal((await response(exact)).status,401);
+  assert.equal((await (await response(exact,{headers})).json()).case.id,link.caseId);
   assert.equal(drafts.length,1);
   assert.deepEqual([drafts[0].confirmed,drafts[0].notes.success,drafts[0].proposal,drafts[0].researchJob],[false,"",null,null]);
   const attempt=await response(cases,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-workbench","content-type":"application/json"},body:JSON.stringify({action:"propose",id:link.caseId,revision:1})});

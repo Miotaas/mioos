@@ -6,10 +6,10 @@ import {useAppStore} from "@/store/appStore";
 import {useFounderSnapshot} from "@/components/company/useFounderSnapshot";
 import {PilotRehearsal} from "./PilotRehearsal";
 import {SolutionsScout} from "./SolutionsScout";
-import {SolutionsWorkbench} from "./SolutionsWorkbench";
+import {SolutionsWorkbench,type WorkbenchTarget} from "./SolutionsWorkbench";
 import {HoldingOpportunities} from "./HoldingOpportunities";
 import {usePilotOpportunities} from "./usePilotOpportunities";
-import {oldestFirst,pilotBlockerTarget,pilotDivisionLabels,pilotDossierId,pilotReviewTarget,type PilotReviewTarget} from "@/lib/divisions/holding-opportunities";
+import {oldestFirst,pilotBlockerTarget,pilotDivisionLabels,pilotDossierId,pilotReviewTarget} from "@/lib/divisions/holding-opportunities";
 import {TodayView} from "./TodayView";
 import type {FounderSnapshot} from "@/lib/founder-dashboard/types";
 
@@ -38,7 +38,7 @@ function SystemLine({data}:{data:FounderSnapshot}) {
 export function FounderHome() {
   const [caseRefresh,setCaseRefresh]=useState(0);
   const [pilotRefresh,setPilotRefresh]=useState(0);
-  const [reviewTarget,setReviewTarget]=useState<PilotReviewTarget|null>(null);
+  const [reviewTarget,setReviewTarget]=useState<WorkbenchTarget|null>(null);
   const pilot=usePilotOpportunities(pilotRefresh);
   const {snapshot,loading,error,refresh}=useFounderSnapshot();
   const setActiveView=useAppStore(s=>s.setActiveView);
@@ -159,7 +159,7 @@ export function FounderHome() {
           </li>)}
         </ul>:<p className={`text-xs ${muted}`}>Divisiestatus nog niet beschikbaar.</p>}
       </section>
-      <SolutionsScout onHandoff={()=>setCaseRefresh(n=>n+1)}/>
+      <SolutionsScout onHandoff={()=>setCaseRefresh(n=>n+1)} onOpenCase={id=>setReviewTarget({id,kind:"case"})}/>
       <SolutionsWorkbench reload={caseRefresh} reviewTarget={reviewTarget} onChanged={()=>setPilotRefresh(n=>n+1)}/>
       <HoldingOpportunities snapshot={pilot.available===false?null:pilot.snapshot} stale={pilot.stale} onReview={setReviewTarget}/>
       <PilotRehearsal onFinished={()=>void refresh()}/>
