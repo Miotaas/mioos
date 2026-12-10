@@ -10,6 +10,9 @@ import {setTimeout as delay} from "node:timers/promises";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const smoke=process.argv.includes("--smoke");
+const cleanSmoke=process.argv.includes("--smoke-clean");
+if(smoke&&cleanSmoke)throw new Error("Choose one smoke mode.");
+const temporary=smoke||cleanSmoke;
 const mode=0o700;
 process.umask(0o077);
 const socketHost="127.0.0.1";
@@ -198,6 +201,35 @@ async function verify(url,env,since) {
   if(smoke)await verifyScout(url,headers);
   assert.equal(view.divisions.length,4);
   assert.equal((await response(url+"/api/autonomy/status",{method:"POST",headers:{...headers,"content-type":"application/json"},body:'{"paused":false}'})).status,423);
+  if(cleanSmoke){
+    const read=async path=>{
+      const result=await response(url+path,{headers});
+      assert.equal(result.status,200,path);
+      return result.json();
+    };
+    assert.deepEqual(view.approvals,{total:0,items:[]});
+    assert.deepEqual(view.queue,{total:0,counts:{queued:0,running:0,blocked:0,completed:0},items:[]});
+    const strategy=await read("/api/company/dashboard");
+    assert.equal(strategy.revenue.total,0);
+    assert.equal(strategy.revenue.potential,0);
+    assert.deepEqual(strategy.revenue.entries,[]);
+    assert.equal(strategy.approvals.pendingCount,0);
+    assert.equal(strategy.opportunities.totalActive,0);
+    assert.equal(strategy.projects.count,0);
+    assert.deepEqual(await read("/api/workforce-approvals?status=pending"),[]);
+    const approval=await response(url+"/api/workforce-approvals/clean-smoke-no-record",{
+      method:"PATCH",headers:{...headers,"content-type":"application/json"},body:'{"status":"approved"}',
+    });
+    assert.equal(approval.status,423);
+    assert.equal((await approval.json()).code,"PILOT_READ_ONLY");
+    assert.deepEqual(await read("/api/drafts?limit=50"),[]);
+    assert.deepEqual((await read("/api/pilot/solutions-workbench")).cases,[]);
+    assert.deepEqual((await read("/api/pilot/opportunities")).items,[]);
+    const demo=url+"/api/pilot/solutions-rehearsal";
+    assert.equal((await response(demo,{headers})).status,404);
+    assert.equal((await response(demo,{method:"POST",headers:{...headers,"sec-fetch-site":"same-origin","X-MioOS-Pilot-Action":"solutions-rehearsal"}})).status,404);
+    console.log("Clean start verified: no business records or revenue and the fictional rehearsal is unavailable.");
+  }
   if(smoke){
     assert.equal(view.queue.counts.queued,1);
     assert.ok(view.approvals.items.some(row=>row.title==="Pilot smoke: interne beoordeling"));
@@ -239,19 +271,19 @@ async function main() {
     if(existsSync(join(root,file))) throw new Error(`Pilot requires a clean checkout: move ${file} outside it.`);
   }
   if(!existsSync(join(root,".next","BUILD_ID"))) throw new Error("Run npm run build before starting the pilot.");
-  const username=smoke?defaults.user:process.env.MIOOS_USERNAME;
-  const password=smoke?defaults.password:process.env.MIOOS_PASSWORD;
-  const secret=smoke?defaults.secret:process.env.SESSION_SECRET;
+  const username=temporary?defaults.user:process.env.MIOOS_USERNAME;
+  const password=temporary?defaults.password:process.env.MIOOS_PASSWORD;
+  const secret=temporary?defaults.secret:process.env.SESSION_SECRET;
   if(!username||!password||password.length<16||!secret||secret.length<32) throw new Error("Set MIOOS_USERNAME, MIOOS_PASSWORD (16+ characters), and SESSION_SECRET (32+ characters) outside the checkout.");
-  const data=smoke?(temp=mkdtempSync(join(tmpdir(),"mioos-pilot-"))):(process.env.MIOOS_PILOT_DATA_DIR??join(homedir(),".local","share","mioos-pilot"));
+  const data=temporary?(temp=mkdtempSync(join(tmpdir(),"mioos-pilot-"))):(process.env.MIOOS_PILOT_DATA_DIR??join(homedir(),".local","share","mioos-pilot"));
   const database=prepare(data);
-  const env={PATH:process.env.PATH??"",HOME:homedir(),NODE_ENV:"production",NEXT_TELEMETRY_DISABLED:"1",DATABASE_URL:`file:${database}`,MIOOS_PILOT:"true", MIOOS_PILOT_BOOT_ID:randomBytes(16).toString("hex"), MIOOS_PILOT_FIXTURE:String(smoke),MIOOS_USERNAME:username,MIOOS_PASSWORD:password,SESSION_SECRET:secret,RUNTIME_INTERVAL_MS:smoke?"1000":"60000"};
+  const env={PATH:process.env.PATH??"",HOME:homedir(),NODE_ENV:"production",NEXT_TELEMETRY_DISABLED:"1",DATABASE_URL:`file:${database}`,MIOOS_PILOT:"true", MIOOS_PILOT_BOOT_ID:randomBytes(16).toString("hex"), MIOOS_PILOT_FIXTURE:String(smoke),MIOOS_USERNAME:username,MIOOS_PASSWORD:password,SESSION_SECRET:secret,RUNTIME_INTERVAL_MS:temporary?"1000":"60000"};
   // Opt in to a local model for the web process only. No provider keys are forwarded.
   const localModel=process.env.MIOOS_PILOT_LOCAL_MODEL;
-  if(!smoke&&localModel){
+  if(!temporary&&localModel){
     if(!/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,80}$/.test(localModel))throw new Error("Invalid MIOOS_PILOT_LOCAL_MODEL.");
   }
-  const port=smoke?await freePort():Number(process.env.MIOOS_PILOT_PORT??"3100");
+  const port=temporary?await freePort():Number(process.env.MIOOS_PILOT_PORT??"3100");
   if(!Number.isInteger(port)||port<1024||port>65535) throw new Error("Invalid MIOOS_PILOT_PORT.");
   const run=args=>execFileSync(process.execPath,args,{cwd:root,env,stdio:"inherit"});
   const url=`http://${socketHost}:${port}`;
@@ -262,22 +294,22 @@ async function main() {
     run(["node_modules/prisma/build/index.js","db","push","--skip-generate"]);
     run(["--import","tsx","scripts/pilot-bootstrap.ts"]);
   }
-  const ted=!smoke&&process.env.MIOOS_PILOT_TED==="true",osm=!smoke&&process.env.MIOOS_PILOT_OSM==="true";
+  const ted=!temporary&&process.env.MIOOS_PILOT_TED==="true",osm=!temporary&&process.env.MIOOS_PILOT_OSM==="true";
   if(osm)env.MIOOS_PILOT_OSM="true";
   if(osm&&process.env.MIOOS_PILOT_SITE_CHECK==="true")env.MIOOS_PILOT_SITE_CHECK="true";
   if(ted)env.MIOOS_PILOT_TED="true";
   if(ted&&localModel&&process.env.MIOOS_PILOT_TED_QUALIFY==="true")env.MIOOS_PILOT_TED_QUALIFY="true";
-  for(let round=1;round<=(smoke?2:1);round++){
+  for(let round=1;round<=(temporary?2:1);round++){
     const since=Date.now();
-    const labs=smoke?"":(process.env.MIOOS_PILOT_LAB_DIVISIONS??"").split(",").map(x=>x.trim()).filter(x=>["mio-media","mio-commerce","mio-capital"].includes(x)).join(",");
-    const nodes=await start(env,port,smoke?undefined:localModel,!smoke&&process.env.MIOOS_PILOT_AUTORESEARCH==="true"&&!!localModel,labs,ted,osm);
+    const labs=temporary?"":(process.env.MIOOS_PILOT_LAB_DIVISIONS??"").split(",").map(x=>x.trim()).filter(x=>["mio-media","mio-commerce","mio-capital"].includes(x)).join(",");
+    const nodes=await start(env,port,temporary?undefined:localModel,!temporary&&process.env.MIOOS_PILOT_AUTORESEARCH==="true"&&!!localModel,labs,ted,osm);
     try {
       const premature=Promise.race(nodes.map(n=>n.done)).then(({code,signal})=>{
         if(!stopping)throw new Error(`Pilot process exited before expected shutdown (${signal??code}).`);
       });
       await Promise.race([verify(url,env,since),premature]);
-      console.log(smoke?`Pilot smoke ${round}/2 succeeded: auth, dashboard, SQLite, worker heartbeat, read-only gate.`:`MioOS pilot ready on ${url}; use HTTPS for browser login. Business execution remains off.`);
-      if(!smoke) await premature;
+      console.log(temporary?`Pilot smoke ${round}/2 succeeded: auth, dashboard, SQLite, worker heartbeat, read-only gate.`:`MioOS pilot ready on ${url}; use HTTPS for browser login. Business execution remains off.`);
+      if(!temporary) await premature;
     }finally{await stop(nodes);}
   }
 }

@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "pilot": "node scripts/pilot.mjs",
     "pilot:smoke": "node scripts/pilot.mjs --smoke",
+    "pilot:smoke-clean": "node scripts/pilot.mjs --smoke-clean",
     "rehearsal:solutions": "node --import tsx scripts/rehearse-solutions.ts",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",

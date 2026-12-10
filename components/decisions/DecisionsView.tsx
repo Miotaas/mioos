@@ -183,6 +183,10 @@ export function DecisionsView() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: action }),
       });
+      if (res.status === 423 && (await res.json().catch(() => null))?.code === "PILOT_READ_ONLY") {
+        showToast("Niet gewijzigd: zakelijke acties staan uit in de privépilot.", "error");
+        return;
+      }
       if (!res.ok) throw new Error();
       showToast(action === "approved" ? "Approved" : "Rejected");
       removeItem(item.id);
@@ -198,6 +202,10 @@ export function DecisionsView() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ draftType: item.draft.draftType, status: action }),
       });
+      if (res.status === 423 && (await res.json().catch(() => null))?.code === "PILOT_READ_ONLY") {
+        showToast("Niet gewijzigd: zakelijke acties staan uit in de privépilot.", "error");
+        return;
+      }
       if (!res.ok) throw new Error();
       showToast(action === "approved" ? "Approved" : action === "rejected" ? "Rejected" : "Archived");
       removeItem(item.id);

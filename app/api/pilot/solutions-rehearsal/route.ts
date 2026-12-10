@@ -6,7 +6,8 @@ import {RESERVATION_CASE_NAME, RESERVATION_CASE_SOLUTION} from "@/lib/divisions/
 export const dynamic="force-dynamic";
 const KEY="pilot:solutions-rehearsal:v1";
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{"Cache-Control":"no-store"}});
-const enabled=()=>process.env.MIOOS_PILOT==="true";
+// This fixed-fiction scenario must never create records in the real pilot.
+const enabled=()=>process.env.MIOOS_PILOT==="true"&&process.env.MIOOS_PILOT_FIXTURE==="true";
 
 async function savedResult() {
   const marker=await prisma.systemConfig.findUnique({where:{key:KEY}});

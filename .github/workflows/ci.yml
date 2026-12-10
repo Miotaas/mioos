@@ -39,7 +39,7 @@ jobs:
       - name: Build (smoke test)
         run: npm run build
       - name: Test private pilot routes through HTTP
-        run: npm run pilot:smoke
+        run: npm run pilot:smoke && npm run pilot:smoke-clean
 
   windows-pilot:
     name: Windows pilot
@@ -69,4 +69,4 @@ jobs:
       - name: Build the pilot
         run: npm run build
       - name: Verify the private pilot and restart
-        run: npm run pilot:smoke
+        run: npm run pilot:smoke && npm run pilot:smoke-clean

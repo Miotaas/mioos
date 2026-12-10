@@ -48,7 +48,7 @@ export function readDirectory(body:unknown,exclude:ReadonlySet<string>=new Set()
     const origin=tags.origin,id=row.id,company=clean(tags.name),sourceUrl=listedHomepage(tags.website);
     if(row.type!=="entry"||!["node","way","relation"].includes(String(origin))||typeof id!=="number"||
       !Number.isSafeInteger(id)||id<1||!company||!sourceUrl)continue;
-    const group=groups.find(group=>typeof tags[group]==="string"&&Object.hasOwn(filters[group],String(tags[group])));
+    const group=groups.find(group=>typeof tags[group]==="string"&&Object.prototype.hasOwnProperty.call(filters[group],String(tags[group])));
     if(!group)continue;
     const category=(filters[group] as Record<string,string>)[String(tags[group])];
     const signal=readScoutSignal({company:company.slice(0,100),sourceUrl,
